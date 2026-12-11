@@ -1,0 +1,31 @@
+[project]
+name = "ns32k-probe"
+version = "0.1.0"
+description = "Tests that record how an NS32016 behaves under Acorn's Pandora, and reports of the results"
+readme = "README.md"
+authors = [
+    { name = "Robert Smallshire", email = "robert@smallshire.org.uk" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "click>=8.5.1",
+    "oaknut-adfs>=15.0.0",
+    "oaknut-file>=15.0.0",
+    "oaknut-zip>=15.0.0",
+    "panasm",
+]
+
+[project.scripts]
+ns32k-probe = "ns32k_probe:main"
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+panasm = { path = "../panasm", editable = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

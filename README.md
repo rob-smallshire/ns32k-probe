@@ -1,0 +1,97 @@
+# ns32k-probe
+
+Tests that record how an NS32016 really behaves, run on an Acorn 32016 second processor under
+its Pandora ROM. The same tests run in an emulator show how faithful the emulation is.
+
+The program boots from an ADFS disc, runs every test without attention, shows its progress on
+the screen, and saves what it found in a file called `RESULTS` on the same disc. Back on a
+modern machine, `ns32k-probe report` explains the results and `ns32k-probe compare` sets two
+runs side by side: real hardware against an emulator, say.
+
+The tests address the open questions of the ns32k-research specification
+(`docs/spec/open-issues.md` there): what the undefined condition codes do (OI-1), displacements
+beyond 24 bits (OI-2), undefined instructions (OI-4), MEI and DEI with an odd register (OI-5),
+long floats in odd F registers (OI-6) and BICPSRD and BISPSRD (OI-13). Controls with known
+results check the harness itself.
+
+## For the person running it
+
+You need a BBC Micro or Master with an Acorn 32016 second processor, and either a disc drive
+(or a floppy emulator) or an Econet file server.
+
+**From the disc image** `probe.adl` (ADFS, 640 KB): write it to a disc, or load it in a floppy
+emulator, and make sure it is **not write-protected**. Then either hold SHIFT and press BREAK,
+or type `*ADFS` and then `*RUN PROBE`.
+
+**From the ZIP** `probe.zip`: unpack it with a RISC OS archiver (SparkFS, SparkPlug or Info-ZIP)
+into a directory you can write to on the file server, so that `PROBE` keeps its load and
+execution addresses (both &1000). Then, with that directory current, type `*RUN PROBE`.
+
+The probe saves its files by plain name, so on a file server they go to the **currently
+selected directory**, not necessarily the one `PROBE` came from (NFS's `*RUN` also searches
+the library). Make sure that directory is current and writable by the user logged on. If a save
+fails, the probe prints "Could not save:" with the reason and carries on. To resume after
+BREAK, the same directory must be current: if a hard reset loses the login, log on again
+(`*I AM`) and select the directory (`*DIR`) before `*RUN PROBE`.
+
+The screen shows the program's title, then one line per group of tests, with one character
+for each test:
+
+| Mark | Meaning |
+|---|---|
+| `.` | As the documentation says |
+| `x` | Different from the documentation |
+| `T` | An unexpected trap |
+| `?` | Recorded: an open question, with no expected answer |
+| `t` | Recorded, and it trapped |
+| `H` | Did not finish on an earlier attempt (see below) |
+
+It takes a minute or two, most of it spent saving to disc, and ends with a summary and the
+`*` prompt. The disc then holds two new files: `RESULTS`, which is what we need, and
+`PROGRESS`.
+
+**If it stops** part way, with no disc activity for a minute: press BREAK, then run it again
+in the same way. It carries on from where it stopped, and records the test that did not
+finish as hung (`H`). Repeat as often as needed.
+
+**Please send back** the disc image, or just the `RESULTS` file (with its `.inf` if your tools
+make one). Notes on the machine help too: the second processor's issue, and the CPU, FPU and
+MMU chips' part numbers and date codes if they can be read.
+
+To start again from scratch, delete `RESULTS` and `PROGRESS` first.
+
+## For the developer
+
+```sh
+uv sync
+uv run ns32k-probe build              # writes build/probe.adl, probe.zip, PROBE, manifest
+uv run ns32k-probe report run.adl      # a disc image, a ZIP, or a RESULTS file
+uv run ns32k-probe compare hardware.adl emulator.adl
+uv run ns32k-probe list
+uv run pytest
+```
+
+Each build has a hash, printed on the 32016's screen and stored in `RESULTS`. The report needs
+the manifest of the build that produced the results: the current catalogue if it is unchanged,
+otherwise `manifest-HASH.json`, which `build` writes beside the disc. Keep the manifest of any
+build that has been sent out.
+
+`tools/bem-run.sh` runs a disc in a private copy of B-Em (BBC Master 128 with the 32016), so
+that a build can be checked before it is sent: see the script.
+
+### How it works
+
+`ns32k_probe/suite.py` defines the tests. Each has panasm code, the registers, flags and
+32-byte sandbox it starts with, and, where a source defines the answer, what should happen.
+`generate.py` turns them into panasm source around the fixed harness, `data/harness.s`, and
+`build.py` assembles it with panasm and writes the disc with oaknut.
+
+The harness enters supervisor mode with `OS_SVR` and installs its own virtual dispatch table
+with `OS_SETVDT`, so every trap comes to it. For each test it loads the starting state, runs
+the code, and records the registers, the PSR, any trap (with its PC and PSR), the sandbox and,
+for FPU tests, the F registers and FSR. Before each test it saves the test's number in
+`PROGRESS`; after each group it saves `RESULTS`. A later run that finds an unfinished
+`RESULTS` of the same build loads it, skips the tests already done, and marks the one named in
+`PROGRESS` as hung.
+
+The layout of `RESULTS` is described at the top of `data/harness.s` and read by `results.py`.
