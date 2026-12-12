@@ -40,7 +40,7 @@ def build(output_dirpath: Path, *, disc_name: str = "probe.adl") -> Built:
     source_filepath.write_text(generated.source)
 
     sink = DiagnosticSink(max_errors=50)
-    with _data_dir() as include_dirpath:
+    with _include_dirpath() as include_dirpath:
         assembly = Assembler("32016", include_dirpaths=[include_dirpath], sink=sink).assemble_file(
             source_filepath)
     errors = [d for d in sink.diagnostics if d.severity == Severity.ERROR]
@@ -131,7 +131,7 @@ def build2(output_dirpath: Path, *, only: set[str] | None = None) -> Built2:
 
 def _assemble(source_filepath: Path):
     sink = DiagnosticSink(max_errors=50)
-    with _data_dir() as include_dirpath:
+    with _include_dirpath() as include_dirpath:
         assembly = Assembler("32016", include_dirpaths=[include_dirpath], sink=sink).assemble_file(
             source_filepath)
     errors = [d for d in sink.diagnostics if d.severity == Severity.ERROR]
@@ -141,7 +141,7 @@ def _assemble(source_filepath: Path):
     return assembly
 
 
-class _data_dir:
+class _include_dirpath:
     """The package's data directory as a real path, for panasm's include search."""
 
     def __enter__(self) -> Path:

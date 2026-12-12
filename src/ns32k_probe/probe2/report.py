@@ -76,7 +76,7 @@ def report(results: Results2, manifest: dict, cpu_hz: int | None = None) -> str:
                     lo, hi = rec.words[4], rec.words[5]
                     step = timing.cycles_per_execution(signed(rec.words[1]) - signed(rec.words[0]), b["loops"])
                     out.append(f"    between H'{a_value:X} and H'{b_value:X}: changes from H'{lo:X} to "
-                               f"H'{hi:X} ({step:+.2f} cycles, {rec.words[6]} measurements)")
+                               f"H'{hi:X} ({step:+.2f} cycles, {rec.words[6]} measurement{"" if rec.words[6] == 1 else "s"})")
                 elif rec.mark == "T":
                     out.append(f"    between H'{a_value:X} and H'{b_value:X}: trapped {rec.trap} at H'{rec.words[4]:X}")
             continue

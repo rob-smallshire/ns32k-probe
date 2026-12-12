@@ -74,31 +74,31 @@ class Results:
     records: tuple[Record, ...]
 
 
-def read_results_bytes(filepath: Path) -> bytes:
-    """The RESULTS file from an ADFS (.adl, .adm, .ads) or DFS (.ssd, .dsd) disc image, a
-    ZIP, or a file."""
+def read_results_bytes(filepath: Path, name: str = RESULTS_NAME) -> bytes:
+    """The results file `name` (RESULTS by default) from an ADFS (.adl, .adm, .ads) or DFS
+    (.ssd, .dsd) disc image, a ZIP, or the file itself."""
     suffix = filepath.suffix.lower()
     if suffix in (".adl", ".adm", ".ads", ".adf"):
         from oaknut.adfs import ADFS
         with ADFS.from_file(filepath, read_only=True) as adfs:
-            path = adfs.root / RESULTS_NAME
+            path = adfs.root / name
             if not path.exists():
-                raise ResultsError(f"{filepath}: no {RESULTS_NAME} file on the disc; has the probe run?")
+                raise ResultsError(f"{filepath}: no {name} file on the disc; has the probe run?")
             return path.read_bytes()
     if suffix in (".ssd", ".dsd"):
         from oaknut.dfs import DFS
         with DFS.from_file(filepath, read_only=True) as dfs:
-            path = dfs.root / "$" / RESULTS_NAME
+            path = dfs.root / "$" / name
             if not path.exists():
-                raise ResultsError(f"{filepath}: no {RESULTS_NAME} file on the disc; has the probe run?")
+                raise ResultsError(f"{filepath}: no {name} file on the disc; has the probe run?")
             return path.read_bytes()
     if suffix == ".zip":
         import zipfile
         with zipfile.ZipFile(filepath) as archive:
-            for name in archive.namelist():
-                if name.rsplit("/", 1)[-1].upper().split(",")[0] == RESULTS_NAME:
-                    return archive.read(name)
-        raise ResultsError(f"{filepath}: no {RESULTS_NAME} file in the archive")
+            for member_name in archive.namelist():
+                if member_name.rsplit("/", 1)[-1].upper().split(",")[0] == name:
+                    return archive.read(member_name)
+        raise ResultsError(f"{filepath}: no {name} file in the archive")
     return filepath.read_bytes()
 
 

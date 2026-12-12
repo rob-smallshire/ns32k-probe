@@ -211,6 +211,7 @@ rr_run:
         CMPQB   0, 0(R0)
         BEQ     rr_measure
         BSR     do_bisect
+        BSR     unprogress
         BR      rr_mark
 rr_measure:
         BSR     do_measure
@@ -223,7 +224,8 @@ rr_next:
         ADDQD   1, row_index
         BR      rr_loop
 
-rr_heading:                             ; save what we have, then print the next heading
+rr_heading:                             ; show the position, save, then print the next heading
+        BSR     show_position
         BSR     save_results
         MOVD    cur_row, R0
         MOVD    8(R0), R1
@@ -238,7 +240,50 @@ rr_heading:                             ; save what we have, then print the next
         MOVD    cur_rec, R1
         MOVB    2, 0(R1)
         BR      rr_next
-rr_end: RET     0
+rr_end: BSR     show_position
+        RET     0
+
+; show_position: " (N of ROW_COUNT)", N being the rows finished, at the end of a group's line.
+; Nothing before the first group.
+
+show_position:
+        CMPQD   0, row_index
+        BEQ     sp_out
+        SVC
+        .byte   OS_INLINE, m_pos_e - m_pos
+m_pos:  .byte   ' ('
+m_pos_e:
+        MOVD    row_index, R2
+        BSR     print_dec
+        SVC
+        .byte   OS_INLINE, m_pos2_e - m_pos2
+m_pos2: .byte   ' of '
+m_pos2_e:
+        MOVD    ROW_COUNT, R2
+        BSR     print_dec
+        MOVB    ')', R1
+        SVC
+        .byte   OS_WRCH
+sp_out: RET     0
+
+; unprogress: rub out the b_steps ':' that a search printed, so that its mark takes their place.
+
+unprogress:
+        MOVD    b_steps, R3
+        CMPQD   0, R3
+        BEQ     up_out
+up_loop:
+        MOVD    8, R1                   ; backspace, space, backspace
+        SVC
+        .byte   OS_WRCH
+        MOVD    ' ', R1
+        SVC
+        .byte   OS_WRCH
+        MOVD    8, R1
+        SVC
+        .byte   OS_WRCH
+        ACBD    -1, R3, up_loop
+up_out: RET     0
 
 ; do_measure: one measurement of cur_row's kernel with its own register values.
 
@@ -265,6 +310,7 @@ dm_trap:
 ; find the two adjacent values between them where the time changes.
 
 do_bisect:
+        MOVQD   0, b_steps
         MOVD    cur_row, R0
         MOVD    cur_rec, R5
         MOVZWD  36(R0), R1              ; row a
@@ -300,7 +346,6 @@ do_bisect:
         QUOD    CPU_HZ / 50, R1          ; = executions * P16 * 50 / CPU_HZ
         MOVD    R1, b_thr
         MOVD    R1, 16(R5)
-        MOVQD   0, b_steps
 
         MOVD    b_mhi, R0
         SUBD    b_mlo, R0
@@ -320,6 +365,9 @@ db_loop:
         BSR     measure
         MOVD    cur_rec, R5
         ADDQD   1, b_steps
+        MOVB    ':', R1                 ; one ':' a measurement, so the screen keeps moving
+        SVC
+        .byte   OS_WRCH
         CMPQB   0, trapped+1
         BNE     db_trap
         MOVD    m_value, R1

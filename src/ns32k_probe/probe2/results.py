@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ns32k_probe.model import TRAPS
-from ns32k_probe.probe2.model import HEADER_SIZE, KIND_BISECT, KIND_HEADING, MAGIC, RECORD_SIZE
-from ns32k_probe.results import ResultsError
+from ns32k_probe.probe2.model import HEADER_SIZE, MAGIC, RECORD_SIZE
+from ns32k_probe.results import ResultsError, read_results_bytes
 
 RESULTS_NAME = "RESULT2"
 
@@ -46,13 +46,7 @@ class Results2:
 
 def read_bytes(filepath: Path) -> bytes:
     """RESULT2 from a disc image, a ZIP, or the file itself."""
-    from ns32k_probe import results as results1
-    old = results1.RESULTS_NAME
-    results1.RESULTS_NAME = RESULTS_NAME
-    try:
-        return results1.read_results_bytes(filepath)
-    finally:
-        results1.RESULTS_NAME = old
+    return read_results_bytes(filepath, RESULTS_NAME)
 
 
 def parse(data: bytes) -> Results2:
@@ -109,10 +103,7 @@ def baselines(manifest: dict, cycles: dict[int, float]) -> dict[str, float]:
     """Each case's time per body: the mean of its measurements that have no sweep."""
     sums: dict[str, list[float]] = {}
     for row in manifest["rows"]:
-        if row["kind"] == 0 and row["index"] in cycles:
+        if row["kind"] == 0 and row.get("sweep") is None and row["index"] in cycles:
             sums.setdefault(row["case"], []).append(cycles[row["index"]])
     return {case: sum(v) / len(v) for case, v in sums.items()}
 
-
-def kinds() -> tuple[int, int]:
-    return KIND_BISECT, KIND_HEADING
