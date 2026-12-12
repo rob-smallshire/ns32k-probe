@@ -1,0 +1,1352 @@
+{
+ "title": "NS32000 probe",
+ "format_version": 1,
+ "groups": [
+  {
+   "name": "basics",
+   "title": "Basics: checks of the harness with known results"
+  },
+  {
+   "name": "traps",
+   "title": "Traps: the harness catches each kind"
+  },
+  {
+   "name": "conditions",
+   "title": "OI-1: condition codes 1110 and 1111"
+  },
+  {
+   "name": "extended",
+   "title": "OI-5: MEIi and DEIi with an odd register"
+  },
+  {
+   "name": "psr",
+   "title": "OI-13: BICPSRD and BISPSRD"
+  },
+  {
+   "name": "fpu",
+   "title": "OI-6: long floats in odd F registers (NS32081)"
+  },
+  {
+   "name": "displacement",
+   "title": "OI-2: displacements beyond 24 bits"
+  },
+  {
+   "name": "undefined",
+   "title": "OI-4: undefined first bytes"
+  }
+ ],
+ "tests": [
+  {
+   "index": 0,
+   "id": "basics.movq",
+   "group": "basics",
+   "title": "MOVQD sets a register",
+   "code": "MOVQD 5, R0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "ISR (1984)",
+    "registers": {
+     "0": 5
+    },
+    "flags": {},
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 1,
+   "id": "basics.add-carry",
+   "group": "basics",
+   "title": "ADDQD carries out of bit 31",
+   "code": "ADDQD 1, R0",
+   "registers": [
+    4294967295,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "ISR (1984)",
+    "registers": {
+     "0": 0
+    },
+    "flags": {
+     "C": 1,
+     "F": 0
+    },
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 2,
+   "id": "basics.add-overflow",
+   "group": "basics",
+   "title": "ADDD overflows into the sign",
+   "code": "ADDD 1, R0",
+   "registers": [
+    2147483647,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 1,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "ISR (1984)",
+    "registers": {
+     "0": 2147483648
+    },
+    "flags": {
+     "C": 0,
+     "F": 1
+    },
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 3,
+   "id": "basics.cmp-isr",
+   "group": "basics",
+   "title": "CMPB as in the ISR's example: -1 against 127",
+   "code": "CMPB R0, R1",
+   "registers": [
+    255,
+    127,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 192,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "ISR (1984) 5-41",
+    "registers": {},
+    "flags": {
+     "L": 1,
+     "N": 0,
+     "Z": 0
+    },
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 4,
+   "id": "basics.cmp-equal",
+   "group": "basics",
+   "title": "CMPD of equal values",
+   "code": "CMPD R0, R1",
+   "registers": [
+    305419896,
+    305419896,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 132,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "ISR (1984)",
+    "registers": {},
+    "flags": {
+     "L": 0,
+     "N": 0,
+     "Z": 1
+    },
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 5,
+   "id": "basics.sandbox",
+   "group": "basics",
+   "title": "Memory writes reach the sandbox",
+   "code": "MOVD H'12345678, sandbox\nMOVD sandbox, R1",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "ISR (1984)",
+    "registers": {
+     "1": 305419896
+    },
+    "flags": {},
+    "trap": null,
+    "sandbox": {
+     "0": "78563412"
+    },
+    "f_same": {}
+   }
+  },
+  {
+   "index": 6,
+   "id": "basics.meiw-isr",
+   "group": "basics",
+   "title": "MEIW R2, R0 as in the ISR's example 2",
+   "code": "MEIW R2, R0",
+   "registers": [
+    3149598721,
+    3435973836,
+    2863267872,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "ISR (1984) MEIi",
+    "registers": {
+     "0": 3149594656,
+     "1": 3435921410,
+     "2": 2863267872
+    },
+    "flags": {},
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 7,
+   "id": "basics.deiw-even",
+   "group": "basics",
+   "title": "DEIW R2, R0: remainder to R0, quotient to R1",
+   "code": "DEIW R2, R0",
+   "registers": [
+    286326817,
+    572653573,
+    2863267856,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "ISR (1984) DEIi",
+    "registers": {
+     "0": 286326785,
+     "1": 572674050
+    },
+    "flags": {},
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 8,
+   "id": "traps.svc-unknown",
+   "group": "traps",
+   "title": "SVC 100: Pandora passes it to the program's VDT",
+   "code": "SVC\n.byte 100",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "This goes through Pandora's software, not a CPU trap, so it shows whether the harness's dispatch table is installed.",
+   "expect": {
+    "source": "the Pandora Definition, 2.3 (PANOSTRM)",
+    "registers": {},
+    "flags": {},
+    "trap": "SVC",
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 9,
+   "id": "traps.bpt",
+   "group": "traps",
+   "title": "BPT traps BPT",
+   "code": "BPT",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "ISR (1984)",
+    "registers": {},
+    "flags": {},
+    "trap": "BPT",
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 10,
+   "id": "traps.flag-set",
+   "group": "traps",
+   "title": "FLAG with F set traps FLG",
+   "code": "FLAG",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 32,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "ISR (1984)",
+    "registers": {},
+    "flags": {},
+    "trap": "FLG",
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 11,
+   "id": "traps.flag-clear",
+   "group": "traps",
+   "title": "FLAG with F clear does nothing",
+   "code": "FLAG\nMOVQD 1, R0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "ISR (1984)",
+    "registers": {
+     "0": 1
+    },
+    "flags": {},
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 12,
+   "id": "traps.dvz",
+   "group": "traps",
+   "title": "DIVD by zero traps DVZ",
+   "code": "DIVD R1, R0",
+   "registers": [
+    100,
+    0,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "ISR (1984)",
+    "registers": {},
+    "flags": {},
+    "trap": "DVZ",
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 13,
+   "id": "traps.und-format10",
+   "group": "traps",
+   "title": "Format 10 (first byte H'7E) traps UND",
+   "code": ".byte H'7E, 0, 0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "the specification, 2.2: format 10 always traps UND",
+    "registers": {},
+    "flags": {},
+    "trap": "UND",
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 14,
+   "id": "cond.buf",
+   "group": "conditions",
+   "title": "BUF (cond 1111) does not branch",
+   "code": "MOVQD 0, R0\nBUF {t}skip\nMOVQD 1, R0\n{t}skip:",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-1",
+   "notes": "",
+   "expect": {
+    "source": "the CPU datasheets (32C032DS 61), unconfirmed on the NS32016",
+    "registers": {
+     "0": 1
+    },
+    "flags": {},
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 15,
+   "id": "cond.buf-flags",
+   "group": "conditions",
+   "title": "BUF with every flag set does not branch",
+   "code": "MOVQD 0, R0\nBUF {t}skip\nMOVQD 1, R0\n{t}skip:",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 229,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-1",
+   "notes": "",
+   "expect": {
+    "source": "the CPU datasheets (32C032DS 61), unconfirmed on the NS32016",
+    "registers": {
+     "0": 1
+    },
+    "flags": {},
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 16,
+   "id": "cond.sutb",
+   "group": "conditions",
+   "title": "SUTB R0 sets R0's low byte to 1",
+   "code": "SUTB R0",
+   "registers": [
+    2863311530,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-1",
+   "notes": "",
+   "expect": {
+    "source": "the CPU datasheets (32C032DS 61), unconfirmed on the NS32016",
+    "registers": {
+     "0": 2863311361
+    },
+    "flags": {},
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 17,
+   "id": "cond.sufb",
+   "group": "conditions",
+   "title": "SUFB R0 sets R0's low byte to 0",
+   "code": "SUFB R0",
+   "registers": [
+    2863311530,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 229,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-1",
+   "notes": "",
+   "expect": {
+    "source": "the CPU datasheets (32C032DS 61), unconfirmed on the NS32016",
+    "registers": {
+     "0": 2863311360
+    },
+    "flags": {},
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 18,
+   "id": "cond.sutw",
+   "group": "conditions",
+   "title": "SUTW R0 sets R0's low word to 1",
+   "code": "SUTW R0",
+   "registers": [
+    2863311530,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-1",
+   "notes": "",
+   "expect": {
+    "source": "the CPU datasheets (32C032DS 61), unconfirmed on the NS32016",
+    "registers": {
+     "0": 2863267841
+    },
+    "flags": {},
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 19,
+   "id": "cond.sufw",
+   "group": "conditions",
+   "title": "SUFW R0 sets R0's low word to 0",
+   "code": "SUFW R0",
+   "registers": [
+    2863311530,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 229,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-1",
+   "notes": "",
+   "expect": {
+    "source": "the CPU datasheets (32C032DS 61), unconfirmed on the NS32016",
+    "registers": {
+     "0": 2863267840
+    },
+    "flags": {},
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 20,
+   "id": "cond.sutd",
+   "group": "conditions",
+   "title": "SUTD R0 sets R0's low double word to 1",
+   "code": "SUTD R0",
+   "registers": [
+    2863311530,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-1",
+   "notes": "",
+   "expect": {
+    "source": "the CPU datasheets (32C032DS 61), unconfirmed on the NS32016",
+    "registers": {
+     "0": 1
+    },
+    "flags": {},
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 21,
+   "id": "cond.sufd",
+   "group": "conditions",
+   "title": "SUFD R0 sets R0's low double word to 0",
+   "code": "SUFD R0",
+   "registers": [
+    2863311530,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 229,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-1",
+   "notes": "",
+   "expect": {
+    "source": "the CPU datasheets (32C032DS 61), unconfirmed on the NS32016",
+    "registers": {
+     "0": 0
+    },
+    "flags": {},
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 22,
+   "id": "ext.deiw-r2-r1",
+   "group": "extended",
+   "title": "DEIW R2, R1, as OI-5 asks",
+   "code": "DEIW R2, R1",
+   "registers": [
+    572653573,
+    286326817,
+    2863267856,
+    858980359,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-5",
+   "notes": "",
+   "expect": null
+  },
+  {
+   "index": 23,
+   "id": "ext.deiw-r4-r1",
+   "group": "extended",
+   "title": "DEIW R4, R1",
+   "code": "DEIW R4, R1",
+   "registers": [
+    572653573,
+    286326817,
+    858980359,
+    3235787571,
+    2863267856,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-5",
+   "notes": "",
+   "expect": null
+  },
+  {
+   "index": 24,
+   "id": "ext.meiw-r2-r1",
+   "group": "extended",
+   "title": "MEIW R2, R1",
+   "code": "MEIW R2, R1",
+   "registers": [
+    3435973836,
+    286330881,
+    2863267872,
+    3722304989,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-5",
+   "notes": "",
+   "expect": null
+  },
+  {
+   "index": 25,
+   "id": "ext.deid-r4-r1",
+   "group": "extended",
+   "title": "DEID R4, R1",
+   "code": "DEID R4, R1",
+   "registers": [
+    3,
+    33,
+    5,
+    3235787571,
+    16,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-5",
+   "notes": "",
+   "expect": null
+  },
+  {
+   "index": 26,
+   "id": "ext.meid-r4-r1",
+   "group": "extended",
+   "title": "MEID R4, R1",
+   "code": "MEID R4, R1",
+   "registers": [
+    15,
+    65537,
+    240,
+    3235787571,
+    65536,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-5",
+   "notes": "",
+   "expect": null
+  },
+  {
+   "index": 27,
+   "id": "psr.bicpsrw",
+   "group": "psr",
+   "title": "BICPSRW 0 (defined) changes nothing",
+   "code": "BICPSRW 0\nMOVQD 1, R0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 65,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "ISR (1984)",
+    "registers": {
+     "0": 1
+    },
+    "flags": {
+     "C": 1,
+     "Z": 1
+    },
+    "trap": null,
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 28,
+   "id": "psr.bicpsrd",
+   "group": "psr",
+   "title": "BICPSRD 0: 7F A1 00 00 00 00",
+   "code": ".byte H'7F, H'A1, 0, 0, 0, 0\nMOVQD 1, R0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 65,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-13",
+   "notes": "",
+   "expect": null
+  },
+  {
+   "index": 29,
+   "id": "psr.bispsrd",
+   "group": "psr",
+   "title": "BISPSRD 0: 7F A3 00 00 00 00",
+   "code": ".byte H'7F, H'A3, 0, 0, 0, 0\nMOVQD 1, R0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-13",
+   "notes": "",
+   "expect": null
+  },
+  {
+   "index": 30,
+   "id": "fpu.movf",
+   "group": "fpu",
+   "title": "MOVF F0, F1: the FPU responds",
+   "code": "MOVF F0, F1",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": true,
+   "issue": null,
+   "notes": "Traps UND if the FPU is absent or not enabled in CFG.",
+   "expect": {
+    "source": "the NS32081 datasheet",
+    "registers": {},
+    "flags": {},
+    "trap": null,
+    "sandbox": {},
+    "f_same": {
+     "1": 0
+    }
+   }
+  },
+  {
+   "index": 31,
+   "id": "fpu.movl-even",
+   "group": "fpu",
+   "title": "MOVL F0, F2 (defined)",
+   "code": "MOVL F0, F2",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": true,
+   "issue": null,
+   "notes": "",
+   "expect": {
+    "source": "ISR (1984) 2-11",
+    "registers": {},
+    "flags": {},
+    "trap": null,
+    "sandbox": {},
+    "f_same": {
+     "2": 0,
+     "3": 1
+    }
+   }
+  },
+  {
+   "index": 32,
+   "id": "fpu.movl-odd-source",
+   "group": "fpu",
+   "title": "MOVL F1, F2",
+   "code": ".byte H'BE, H'84, H'08    ; MOVL F1, F2",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": true,
+   "issue": "OI-6",
+   "notes": "",
+   "expect": null
+  },
+  {
+   "index": 33,
+   "id": "fpu.movl-odd-dest",
+   "group": "fpu",
+   "title": "MOVL F0, F3",
+   "code": ".byte H'BE, H'C4, H'00    ; MOVL F0, F3",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": true,
+   "issue": "OI-6",
+   "notes": "",
+   "expect": null
+  },
+  {
+   "index": 34,
+   "id": "disp.abs-control",
+   "group": "displacement",
+   "title": "MOVD @H'100, R0 (the value to compare with)",
+   "code": ".byte H'17, H'A8, H'C0, H'00, H'01, H'00    ; MOVD @H'100, R0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-2",
+   "notes": "",
+   "expect": null
+  },
+  {
+   "index": 35,
+   "id": "disp.abs-2p28",
+   "group": "displacement",
+   "title": "MOVD @(2^28 + H'100), R0",
+   "code": ".byte H'17, H'A8, H'D0, H'00, H'01, H'00    ; MOVD @H'10000100, R0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-2",
+   "notes": "Same R0 as disp.abs-control if the address is truncated to 24 bits.",
+   "expect": null
+  },
+  {
+   "index": 36,
+   "id": "disp.abs-e0",
+   "group": "displacement",
+   "title": "MOVD @(-2^29 + H'100), R0: first byte H'E0",
+   "code": ".byte H'17, H'A8, H'E0, H'00, H'01, H'00    ; MOVD @H'E0000100, R0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-2",
+   "notes": "",
+   "expect": null
+  },
+  {
+   "index": 37,
+   "id": "disp.br-2p28",
+   "group": "displacement",
+   "title": "BR with displacement 2^28 + d",
+   "code": "MOVQD 0, R0\n{t}a: .byte H'EA, H'C0 OR ((H'10000000 + ({t}b - {t}a)) SHR 24 AND H'3F), (H'10000000 + ({t}b - {t}a)) SHR 16 AND H'FF, (H'10000000 + ({t}b - {t}a)) SHR 8 AND H'FF, (H'10000000 + ({t}b - {t}a)) AND H'FF\nMOVQD 1, R0\nBR {t}end\n{t}b: MOVQD 2, R0\n{t}end:",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-2",
+   "notes": "R0 = 2: the displacement was truncated to 24 bits and reached the label d bytes on. R0 = 1: the branch was not taken.",
+   "expect": null
+  },
+  {
+   "index": 38,
+   "id": "disp.br-e0",
+   "group": "displacement",
+   "title": "BR with displacement -2^29 + d: first byte H'E0",
+   "code": "MOVQD 0, R0\n{t}a: .byte H'EA, H'C0 OR ((-H'20000000 + ({t}b - {t}a)) SHR 24 AND H'3F), (-H'20000000 + ({t}b - {t}a)) SHR 16 AND H'FF, (-H'20000000 + ({t}b - {t}a)) SHR 8 AND H'FF, (-H'20000000 + ({t}b - {t}a)) AND H'FF\nMOVQD 1, R0\nBR {t}end\n{t}b: MOVQD 2, R0\n{t}end:",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-2",
+   "notes": "R0 = 2: truncated to 24 bits.",
+   "expect": null
+  },
+  {
+   "index": 39,
+   "id": "und.format13",
+   "group": "undefined",
+   "title": "First byte H'9E (format 13)",
+   "code": ".byte H'9E, 0, 0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-4",
+   "notes": "",
+   "expect": {
+    "source": "the datasheets' Trap (UND) entries (OI-4)",
+    "registers": {},
+    "flags": {},
+    "trap": "UND",
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 40,
+   "id": "und.format16",
+   "group": "undefined",
+   "title": "First byte H'5E (format 16)",
+   "code": ".byte H'5E, 0, 0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-4",
+   "notes": "",
+   "expect": {
+    "source": "the datasheets' Trap (UND) entries (OI-4)",
+    "registers": {},
+    "flags": {},
+    "trap": "UND",
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 41,
+   "id": "und.format17",
+   "group": "undefined",
+   "title": "First byte H'DE (format 17)",
+   "code": ".byte H'DE, 0, 0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-4",
+   "notes": "",
+   "expect": {
+    "source": "the datasheets' Trap (UND) entries (OI-4)",
+    "registers": {},
+    "flags": {},
+    "trap": "UND",
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 42,
+   "id": "und.format18",
+   "group": "undefined",
+   "title": "First byte H'8E (format 18, the GX320's)",
+   "code": ".byte H'8E, 0, 0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-4",
+   "notes": "",
+   "expect": {
+    "source": "the datasheets' Trap (UND) entries (OI-4)",
+    "registers": {},
+    "flags": {},
+    "trap": "UND",
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 43,
+   "id": "und.format19-06",
+   "group": "undefined",
+   "title": "First byte H'06 (format 19)",
+   "code": ".byte H'06, 0, 0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-4",
+   "notes": "",
+   "expect": {
+    "source": "the datasheets' Trap (UND) entries (OI-4)",
+    "registers": {},
+    "flags": {},
+    "trap": "UND",
+    "sandbox": {},
+    "f_same": {}
+   }
+  },
+  {
+   "index": 44,
+   "id": "und.format19-a6",
+   "group": "undefined",
+   "title": "First byte H'A6 (format 19)",
+   "code": ".byte H'A6, 0, 0",
+   "registers": [
+    3235774464,
+    3235778833,
+    3235783202,
+    3235787571,
+    3235791940,
+    3235796309,
+    3235800678,
+    3235805047
+   ],
+   "flags": 0,
+   "sandbox": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fpu": false,
+   "issue": "OI-4",
+   "notes": "",
+   "expect": {
+    "source": "the datasheets' Trap (UND) entries (OI-4)",
+    "registers": {},
+    "flags": {},
+    "trap": "UND",
+    "sandbox": {},
+    "f_same": {}
+   }
+  }
+ ],
+ "hash": 1632257774
+}
