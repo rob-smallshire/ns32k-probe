@@ -19,6 +19,7 @@ PROGRAM_NAME = "PROBE"
 class Built:
     binary_filepath: Path
     disc_filepath: Path
+    ssd_filepath: Path
     zip_filepath: Path
     manifest_filepath: Path
     size: int
@@ -56,14 +57,88 @@ def build(output_dirpath: Path, *, disc_name: str = "probe.adl") -> Built:
     program = [(PROGRAM_NAME, assembly.image, assembly.origin, assembly.entry)]
     disc_filepath = output_dirpath / disc_name
     write_disc(disc_filepath, program, boot=PROGRAM_NAME, new=True)
+    ssd_filepath = output_dirpath / "probe.ssd"
+    write_ssd(ssd_filepath, assembly.image, assembly.origin, assembly.entry)
     zip_filepath = output_dirpath / "probe.zip"
     write_zip(zip_filepath, program, new=True)
 
     manifest_filepath = output_dirpath / f"manifest-{generated.suite_hash:08X}.json"
     manifest_filepath.write_text(json.dumps(generated.manifest, indent=1))
-    return Built(binary_filepath, disc_filepath, zip_filepath, manifest_filepath,
+    return Built(binary_filepath, disc_filepath, ssd_filepath, zip_filepath, manifest_filepath,
                  len(assembly.image), assembly.origin, generated.suite_hash,
                  len(generated.manifest["tests"]), len(warnings))
+
+
+def write_ssd(ssd_filepath: Path, image: bytes, load: int, exec_address: int, *,
+              name: str = PROGRAM_NAME) -> None:
+    """An 80-track single-sided Acorn DFS image holding PROBE and a !BOOT that runs it.
+    DFS keeps 18-bit addresses: &1000 fits. Its names have at most seven characters, which
+    is why the harness's files are RESULTS and RUNNING."""
+    from oaknut.dfs import ACORN_DFS_80T_SINGLE_SIDED, DFS
+    from oaknut.file.boot_option import BootOption
+
+    if ssd_filepath.exists():
+        ssd_filepath.unlink()
+    with DFS.create_file(ssd_filepath, ACORN_DFS_80T_SINGLE_SIDED, title="NS32K PROBE") as dfs:
+        (dfs.root / name).write_bytes(image, load_address=load, exec_address=exec_address)
+        (dfs.root / "!BOOT").write_bytes(f"*RUN {name}\r".encode("ascii"))
+        dfs.boot_option = BootOption.EXEC
+
+
+@dataclass(frozen=True)
+class Built2:
+    binary_filepath: Path
+    disc_filepath: Path
+    ssd_filepath: Path
+    zip_filepath: Path
+    manifest_filepath: Path
+    size: int
+    suite_hash: int
+    row_count: int
+    estimated_seconds: float
+
+
+def build2(output_dirpath: Path, *, only: set[str] | None = None) -> Built2:
+    """PROBE2, the timing probe: its own program, discs, ZIP and manifest. `only` keeps just
+    the named groups, for trial runs."""
+    from ns32k_probe.probe2.generate import estimated_seconds, generate as generate2
+    from ns32k_probe.probe2.suite import CASES, GROUPS as GROUPS2
+
+    name = "PROBE2"
+    output_dirpath.mkdir(parents=True, exist_ok=True)
+    groups = tuple(g for g in GROUPS2 if only is None or g.name in only)
+    generated = generate2(CASES, groups)
+    source_filepath = output_dirpath / "probe2.s"
+    source_filepath.write_text(generated.source)
+    assembly = _assemble(source_filepath)
+    binary_filepath = output_dirpath / name
+    write_binary(assembly, binary_filepath)
+    write_inf(binary_filepath, name, assembly.origin, assembly.entry, len(assembly.image))
+    (output_dirpath / "probe2.lst").write_text(format_listing(assembly))
+    program = [(name, assembly.image, assembly.origin, assembly.entry)]
+    disc_filepath = output_dirpath / "probe2.adl"
+    write_disc(disc_filepath, program, boot=name, new=True)
+    ssd_filepath = output_dirpath / "probe2.ssd"
+    write_ssd(ssd_filepath, assembly.image, assembly.origin, assembly.entry, name=name)
+    zip_filepath = output_dirpath / "probe2.zip"
+    write_zip(zip_filepath, program, new=True)
+    manifest_filepath = output_dirpath / f"manifest2-{generated.suite_hash:08X}.json"
+    manifest_filepath.write_text(json.dumps(generated.manifest, indent=1))
+    return Built2(binary_filepath, disc_filepath, ssd_filepath, zip_filepath, manifest_filepath,
+                  len(assembly.image), generated.suite_hash, len(generated.manifest["rows"]),
+                  estimated_seconds(generated.manifest, CASES))
+
+
+def _assemble(source_filepath: Path):
+    sink = DiagnosticSink(max_errors=50)
+    with _data_dir() as include_dirpath:
+        assembly = Assembler("32016", include_dirpaths=[include_dirpath], sink=sink).assemble_file(
+            source_filepath)
+    errors = [d for d in sink.diagnostics if d.severity == Severity.ERROR]
+    if assembly is None or errors:
+        from panasm.diagnostics import render
+        raise BuildError("\n".join(render(d, color=False) for d in sink.diagnostics))
+    return assembly
 
 
 class _data_dir:

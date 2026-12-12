@@ -75,12 +75,20 @@ class Results:
 
 
 def read_results_bytes(filepath: Path) -> bytes:
-    """The RESULTS file from a disc image (.adl, .adm, .ads), a ZIP, or a file."""
+    """The RESULTS file from an ADFS (.adl, .adm, .ads) or DFS (.ssd, .dsd) disc image, a
+    ZIP, or a file."""
     suffix = filepath.suffix.lower()
     if suffix in (".adl", ".adm", ".ads", ".adf"):
         from oaknut.adfs import ADFS
         with ADFS.from_file(filepath, read_only=True) as adfs:
             path = adfs.root / RESULTS_NAME
+            if not path.exists():
+                raise ResultsError(f"{filepath}: no {RESULTS_NAME} file on the disc; has the probe run?")
+            return path.read_bytes()
+    if suffix in (".ssd", ".dsd"):
+        from oaknut.dfs import DFS
+        with DFS.from_file(filepath, read_only=True) as dfs:
+            path = dfs.root / "$" / RESULTS_NAME
             if not path.exists():
                 raise ResultsError(f"{filepath}: no {RESULTS_NAME} file on the disc; has the probe run?")
             return path.read_bytes()

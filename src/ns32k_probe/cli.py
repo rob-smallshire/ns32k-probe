@@ -19,17 +19,30 @@ def main():
 @click.option("-o", "--output", "output_dirpath", type=click.Path(file_okay=False, path_type=Path),
               default=Path("build"), show_default=True, help="Directory for the program and its disc.")
 def build_command(output_dirpath):
-    """Build the probe program: a bootable ADFS disc (probe.adl), a ZIP of the program for
-    an Econet file server (probe.zip), and the manifest that the report needs."""
+    """Build the probes. For each, PROBE and PROBE2: bootable ADFS (.adl) and DFS (.ssd)
+    discs, a ZIP of the program for an Econet file server, and the manifest that the report
+    needs."""
     from ns32k_probe.build import BuildError, build
     try:
         built = build(output_dirpath)
     except BuildError as exc:
         click.echo(str(exc), err=True)
         sys.exit(1)
-    click.echo(f"Build {built.suite_hash:08X}: {built.test_count} tests, {built.size} bytes at "
+    click.echo(f"PROBE build {built.suite_hash:08X}: {built.test_count} tests, {built.size} bytes at "
                f"H'{built.load_address:X}")
-    for filepath in (built.disc_filepath, built.zip_filepath, built.binary_filepath, built.manifest_filepath):
+    for filepath in (built.disc_filepath, built.ssd_filepath, built.zip_filepath, built.binary_filepath,
+                     built.manifest_filepath):
+        click.echo(f"  {filepath}")
+    from ns32k_probe.build import build2
+    try:
+        built2 = build2(output_dirpath)
+    except BuildError as exc:
+        click.echo(str(exc), err=True)
+        sys.exit(1)
+    click.echo(f"PROBE2 build {built2.suite_hash:08X}: {built2.row_count} rows, {built2.size} bytes; "
+               f"at most about {built2.estimated_seconds / 60:.0f} minutes at 6 MHz")
+    for filepath in (built2.disc_filepath, built2.ssd_filepath, built2.zip_filepath, built2.binary_filepath,
+                     built2.manifest_filepath):
         click.echo(f"  {filepath}")
 
 
@@ -37,15 +50,51 @@ def build_command(output_dirpath):
 @click.argument("results_filepath", metavar="RESULTS", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @click.option("--manifest", "manifest_filepath", type=click.Path(exists=True, dir_okay=False, path_type=Path),
               help="The manifest of the build that produced the results.")
-def report_command(results_filepath, manifest_filepath):
-    """Report the results in RESULTS: a disc image, a ZIP, or the RESULTS file itself."""
-    from ns32k_probe.report import find_manifest, report
-    from ns32k_probe.results import ResultsError, load
+@click.option("--cpu-hz", "cpu_hz", type=int, help="PROBE2: the CPU clock, for cycles (default 6000000).")
+def report_command(results_filepath, manifest_filepath, cpu_hz):
+    """Report the results of PROBE or PROBE2 in RESULTS: an ADFS or DFS disc image, a ZIP, or
+    the RESULTS or RESULT2 file itself."""
+    from ns32k_probe.results import ResultsError
     try:
-        results = load(results_filepath)
-        click.echo(report(results, find_manifest(results, results_filepath, manifest_filepath)), nl=False)
+        probe, results, manifest = _load_any(results_filepath, manifest_filepath)
+        if probe == 2:
+            from ns32k_probe.probe2.report import report as report2
+            click.echo(report2(results, manifest, cpu_hz), nl=False)
+        else:
+            from ns32k_probe.report import report
+            click.echo(report(results, manifest), nl=False)
     except ResultsError as exc:
         raise click.ClickException(str(exc)) from None
+
+
+def _load_any(results_filepath: Path, manifest_filepath: Path | None):
+    """Results of PROBE or PROBE2, whichever the file holds, with their manifest."""
+    import json
+    from ns32k_probe.results import ResultsError, read_results_bytes
+    from ns32k_probe.probe2 import results as results2
+    if results_filepath.suffix.lower() in (".adl", ".adm", ".ads", ".adf", ".ssd", ".dsd", ".zip"):
+        try:
+            data = results2.read_bytes(results_filepath)
+        except ResultsError:
+            data = read_results_bytes(results_filepath)
+    else:
+        data = results_filepath.read_bytes()
+    if data[:4] == b"NSP2":
+        results = results2.parse(data)
+        if manifest_filepath is None:
+            beside = results_filepath.with_name(f"manifest2-{results.suite_hash:08X}.json")
+            built = Path("build") / beside.name
+            manifest_filepath = beside if beside.exists() else built if built.exists() else None
+        if manifest_filepath is None:
+            raise ResultsError(f"give the manifest of PROBE2 build {results.suite_hash:08X} with --manifest")
+        manifest = json.loads(manifest_filepath.read_text())
+        if manifest["hash"] != results.suite_hash:
+            raise ResultsError("the manifest is for a different build")
+        return 2, results, manifest
+    from ns32k_probe.report import find_manifest
+    from ns32k_probe.results import parse
+    results = parse(data)
+    return 1, results, find_manifest(results, results_filepath, manifest_filepath)
 
 
 @main.command("compare")

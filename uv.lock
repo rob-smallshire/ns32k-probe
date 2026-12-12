@@ -122,6 +122,7 @@ source = { editable = "." }
 dependencies = [
     { name = "click" },
     { name = "oaknut-adfs" },
+    { name = "oaknut-dfs" },
     { name = "oaknut-file" },
     { name = "oaknut-zip" },
     { name = "panasm" },
@@ -136,6 +137,7 @@ dev = [
 requires-dist = [
     { name = "click", specifier = ">=8.5.1" },
     { name = "oaknut-adfs", specifier = ">=15.0.0" },
+    { name = "oaknut-dfs", specifier = ">=15.0.0" },
     { name = "oaknut-file", specifier = ">=15.0.0" },
     { name = "oaknut-zip", specifier = ">=15.0.0" },
     { name = "panasm", editable = "../panasm" },
@@ -199,6 +201,22 @@ source = { registry = "https://sixtynorthartifactory1.jfrog.io/artifactory/api/p
 sdist = { url = "https://sixtynorthartifactory1.jfrog.io/artifactory/api/pypi/python-packages/packages/packages/65/40/c8e0b4a379dbbf1a5b4b944085ed3f49807b90cca54ee85123afd1f658a1/oaknut_codecs-15.0.0.tar.gz", hash = "sha256:a69961a8b71db843568f74d225e29b39212c9fd555d297e8538a398ea2a56446" }
 wheels = [
     { url = "https://sixtynorthartifactory1.jfrog.io/artifactory/api/pypi/python-packages/packages/packages/45/9a/2b6405587404f0537a7d389fcb83497f5ecdbf9cdecc62c175bb65dc955a/oaknut_codecs-15.0.0-py3-none-any.whl", hash = "sha256:0fa6f75bfeef686dc13ce9c656766de4274a388ce070c2dcc4acdff4820b96c4" },
+]
+
+[[package]]
+name = "oaknut-dfs"
+version = "15.0.0"
+source = { registry = "https://sixtynorthartifactory1.jfrog.io/artifactory/api/pypi/python-packages/simple" }
+dependencies = [
+    { name = "oaknut-basic" },
+    { name = "oaknut-discimage" },
+    { name = "oaknut-file" },
+    { name = "oaknut-filesystem" },
+    { name = "typename" },
+]
+sdist = { url = "https://sixtynorthartifactory1.jfrog.io/artifactory/api/pypi/python-packages/packages/packages/f5/0b/aac0b496b1bf40b82acb4c876e18fa609d53b309cd18618b45e8ab56d437/oaknut_dfs-15.0.0.tar.gz", hash = "sha256:2a7c432df06eea6ebd68eb2c97471c86aa1b5e4e946190a4c3856af50faf491a" }
+wheels = [
+    { url = "https://sixtynorthartifactory1.jfrog.io/artifactory/api/pypi/python-packages/packages/packages/d3/4d/2b99bada7488e469ea13223a7569a8709820448ca1c342f0aa96b2b5414b/oaknut_dfs-15.0.0-py3-none-any.whl", hash = "sha256:c7a7bdc08c025fc89b2f3ee0726d42880526323bf8fcb756296bac0150275c03" },
 ]
 
 [[package]]

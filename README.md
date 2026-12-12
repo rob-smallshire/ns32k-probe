@@ -17,11 +17,15 @@ results check the harness itself.
 ## For the person running it
 
 You need a BBC Micro or Master with an Acorn 32016 second processor, and either a disc drive
-(or a floppy emulator) or an Econet file server.
+(or a floppy emulator) or an Econet file server. There are three ways to bring the probe to the
+machine; use whichever suits it. They run the same program.
 
-**From the disc image** `probe.adl` (ADFS, 640 KB): write it to a disc, or load it in a floppy
+**From the ADFS disc image** `probe.adl` (ADFS, 640 KB): write it to a disc, or load it in a floppy
 emulator, and make sure it is **not write-protected**. Then either hold SHIFT and press BREAK,
 or type `*ADFS` and then `*RUN PROBE`.
+
+**From the DFS disc image** `probe.ssd` (Acorn DFS, 80 tracks, single-sided, 200 KB): the same,
+on a disc that is not write-protected; SHIFT-BREAK, or `*DISC` and then `*RUN PROBE`.
 
 **From the ZIP** `probe.zip`: unpack it with a RISC OS archiver (SparkFS, SparkPlug or Info-ZIP)
 into a directory you can write to on the file server, so that `PROBE` keeps its load and
@@ -47,8 +51,8 @@ for each test:
 | `H` | Did not finish on an earlier attempt (see below) |
 
 It takes a minute or two, most of it spent saving to disc, and ends with a summary and the
-`*` prompt. The disc then holds two new files: `RESULTS`, which is what we need, and
-`PROGRESS`.
+`*` prompt. The disc (or directory) then holds two new files: `RESULTS`, which is what we need, and
+`RUNNING`.
 
 **If it stops** part way, with no disc activity for a minute: press BREAK, then run it again
 in the same way. It carries on from where it stopped, and records the test that did not
@@ -58,14 +62,14 @@ finish as hung (`H`). Repeat as often as needed.
 make one). Notes on the machine help too: the second processor's issue, and the CPU, FPU and
 MMU chips' part numbers and date codes if they can be read.
 
-To start again from scratch, delete `RESULTS` and `PROGRESS` first.
+To start again from scratch, delete `RESULTS` and `RUNNING` first.
 
 ## For the developer
 
 ```sh
 uv sync
-uv run ns32k-probe build              # writes build/probe.adl, probe.zip, PROBE, manifest
-uv run ns32k-probe report run.adl      # a disc image, a ZIP, or a RESULTS file
+uv run ns32k-probe build              # writes build/probe.adl, probe.ssd, probe.zip, PROBE, manifest
+uv run ns32k-probe report run.adl      # an ADFS or DFS disc image, a ZIP, or a RESULTS file
 uv run ns32k-probe compare hardware.adl emulator.adl
 uv run ns32k-probe list
 uv run pytest
@@ -84,14 +88,14 @@ that a build can be checked before it is sent: see the script.
 `ns32k_probe/suite.py` defines the tests. Each has panasm code, the registers, flags and
 32-byte sandbox it starts with, and, where a source defines the answer, what should happen.
 `generate.py` turns them into panasm source around the fixed harness, `data/harness.s`, and
-`build.py` assembles it with panasm and writes the disc with oaknut.
+`build.py` assembles it with panasm and writes the discs and ZIP with oaknut.
 
 The harness enters supervisor mode with `OS_SVR` and installs its own virtual dispatch table
 with `OS_SETVDT`, so every trap comes to it. For each test it loads the starting state, runs
 the code, and records the registers, the PSR, any trap (with its PC and PSR), the sandbox and,
 for FPU tests, the F registers and FSR. Before each test it saves the test's number in
-`PROGRESS`; after each group it saves `RESULTS`. A later run that finds an unfinished
+`RUNNING`; after each group it saves `RESULTS`. A later run that finds an unfinished
 `RESULTS` of the same build loads it, skips the tests already done, and marks the one named in
-`PROGRESS` as hung.
+`RUNNING` as hung. The names have at most seven characters, so that DFS can hold them.
 
 The layout of `RESULTS` is described at the top of `data/harness.s` and read by `results.py`.

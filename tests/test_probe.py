@@ -71,6 +71,16 @@ def test_build_assembles(built):
         assert [i.filename for i in archive.infolist()] == ["PROBE"]
 
 
+def test_ssd_boots_probe(built):
+    from oaknut.dfs import DFS
+    with DFS.from_file(built.ssd_filepath, read_only=True) as dfs:
+        assert int(dfs.boot_option) == 3
+        assert (dfs.root / "$" / "!BOOT").read_bytes() == b"*RUN PROBE\r"
+        probe = dfs.root / "$" / "PROBE"
+        assert probe.read_bytes() == built.binary_filepath.read_bytes()
+        assert (probe.stat().load_address, probe.stat().exec_address) == (0x1000, 0x1000)
+
+
 def test_results_template_is_in_the_binary(built):
     image = built.binary_filepath.read_bytes()
     offset = image.index(b"NSPR")

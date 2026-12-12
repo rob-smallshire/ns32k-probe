@@ -6,9 +6,9 @@
 ; own virtual dispatch table (OS_SETVDT) so that every trap comes here, runs each test with a
 ; known register and flag state, and records the outcome in the results buffer, which it
 ; saves to the file RESULTS after each group. Before each test it saves the test's number in
-; PROGRESS, so that after a hang the next run can mark that test as hung and carry on.
+; RUNNING, so that after a hang the next run can mark that test as hung and carry on.
 ;
-; Layouts shared with the host (ns32k_probe/layout.py):
+; Layouts shared with the host (ns32k_probe/model.py, results.py):
 ;
 ;   results header (256 bytes)          record (128 bytes), and the capture area
 ;     0  'NSPR'                           0  status: 0 not run, 2 done, 3 trapped, 4 hung
@@ -296,7 +296,7 @@ save_results:
 save_progress:
         MOVQD   0, R1
         ADDR    pname, R2
-        MOVD    8, R3
+        MOVD    pname_e - pname, R3
         ADDR    progress, R4
         MOVD    R4, R5
         MOVD    R4, R6
@@ -323,7 +323,7 @@ m_ferr_e:
         RET     0
 
 ; try_resume: if RESULTS holds an unfinished run of this suite, load it, and mark the test
-; named in PROGRESS as hung if it has no result.
+; named in RUNNING as hung if it has no result.
 
 try_resume:
         MOVQB   0, resumed
@@ -356,7 +356,7 @@ m_res:  .byte   'Continuing the run saved in RESULTS', 13, 10
 m_res_e:
         MOVQD   5, R1                   ; which test was running when it stopped?
         ADDR    pname, R2
-        MOVD    8, R3
+        MOVD    pname_e - pname, R3
         SVC
         .byte   OS_FILE
         BFS     tr_out
@@ -366,7 +366,7 @@ m_res_e:
         BNE     tr_out
         MOVD    -1, R1
         ADDR    pname, R2
-        MOVD    8, R3
+        MOVD    pname_e - pname, R3
         ADDR    progress, R4
         MOVQD   0, R5
         SVC
@@ -399,7 +399,7 @@ tr_foreign:
         SVC
         .byte   OS_INLINE, m_for_e - m_for
 m_for:  .byte   'RESULTS on this disc is not from this build of the probe.', 13, 10
-        .byte   'Rename or delete it (and PROGRESS), then run again.', 13, 10
+        .byte   'Rename or delete it (and RUNNING), then run again.', 13, 10
 m_for_e:
         MOVD    H'F00044, R1
         SVC
@@ -505,7 +505,8 @@ pd_out: MOVD    TOS, R1
 hexdigits:
         .byte   '0123456789ABCDEF'
 rname:  .byte   'RESULTS'
-pname:  .byte   'PROGRESS'
+pname:  .byte   'RUNNING'                ; at most 7 characters, for DFS
+pname_e:
 
         .align  8
 fconst: .long   1.0, 2.0, 3.0, 4.0      ; F0/F1, F2/F3, F4/F5, F6/F7 before an FPU test
