@@ -8,5 +8,6 @@ FPU, and free memory from &100 to &FF9BC (a 1 MB board). Received 2026-12-11 as 
 - Build: `614A46EE`, whose manifest is beside the results.
 - CPU: NS32016, revision K (from the tester, via the user, 2026-12-11).
 - FPU: present (the configuration switches say so, and `fpu.movf` passed); part not yet known.
+- MMU: none (from the tester, via the user, 2026-12-14; the configuration switches, H'1, agree).
 
 `uv run ns32k-probe report results/2026-12-11-cruxinc/RESULTS`
