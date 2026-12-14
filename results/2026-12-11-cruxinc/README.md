@@ -23,3 +23,15 @@ both the start and the end.
 - `20261214-cruxinc-probe2-findings.md` describes what they show.
 
 `uv run ns32k-probe report results/2026-12-11-cruxinc/RESULT2 --manifest results/2026-12-11-cruxinc/manifest2-84428AC6.json`
+
+## PROBE3
+
+Received 2026-12-14 as a bare `RESULT3` file, 28768 bytes, SHA-256
+`86323d7eaae002672d06c32c38918b50c89282d873a7a87d58ee8de7e19d8a71`. One run, finished; the clock
+read 423 times in 16 ticks and 6745 and 6742 times in 256, at the start and the end.
+
+- Build: `3A57B202`, whose manifest (`manifest3-3A57B202.json`) is beside the results.
+- `RESULT3-report.txt` is the report generated from them.
+- `20261214-cruxinc-probe3-findings.md` describes what they show.
+
+`uv run ns32k-probe report results/2026-12-11-cruxinc/RESULT3`
