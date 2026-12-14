@@ -11,3 +11,14 @@ FPU, and free memory from &100 to &FF9BC (a 1 MB board). Received 2026-12-11 as 
 - MMU: none (from the tester, via the user, 2026-12-14; the configuration switches, H'1, agree).
 
 `uv run ns32k-probe report results/2026-12-11-cruxinc/RESULTS`
+
+## PROBE2
+
+Received 2026-12-14 as a bare `RESULT2` file, 42688 bytes, SHA-256
+`11fe9881edf5a788189b45edae0b633b2c1d1bb659489a74536544d51d5d9ca5`. One run, finished; the clock read 425 times in 16 ticks at
+both the start and the end.
+
+- Build: `84428AC6`, whose manifest (`manifest2-84428AC6.json`) is beside the results.
+- `RESULT2-report.txt` is the report generated from them.
+
+`uv run ns32k-probe report results/2026-12-11-cruxinc/RESULT2 --manifest results/2026-12-11-cruxinc/manifest2-84428AC6.json`

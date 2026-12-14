@@ -20,7 +20,7 @@ from ns32k_probe.probe2.model import (
     Sweep,
 )
 from ns32k_probe.probe2.report import report
-from ns32k_probe.probe2.results import parse
+from ns32k_probe.probe2.results import parse, signed
 from ns32k_probe.probe2.suite import CASES, GROUPS
 from ns32k_probe.results import ResultsError
 
@@ -171,6 +171,29 @@ def test_report_gives_cycles_net_of_the_baseline_and_the_threshold(small):
     assert "50.00 cycles" in values["H'3"] and "50.00 cycles" in values["H'7"]
     assert "between H'1 and H'3: changes from H'1 to H'2 (+10.00 cycles" in text
     assert "between H'3 and H'7" not in text      # no change there: nothing to report
+
+
+def test_a_threshold_where_the_time_falls_is_reported_as_a_fall(small):
+    """Elliot's QUOD results fell by 1.4 cycles at some thresholds; the report once gave
+    about -10 million, by sign-extending a difference that was already negative."""
+    def falling(multiplier):
+        return 50 - (10 if multiplier >= 2 else 0)
+
+    def record_for(row):
+        if row["kind"] == KIND_BISECT:
+            a, b = small["rows"][row["a"]]["value"], small["rows"][row["b"]]["value"]
+            lo_m = m_for(5 + falling(a), row["loops"])
+            hi_m = m_for(5 + falling(b), row["loops"])
+            mark = b"b" if lo_m != hi_m else b"-"
+            return b"\x00" + mark + b"\x00" + struct.pack("<7I", lo_m, hi_m, 0, 0, 1, 2, 1)
+        return plausible(small)(row)
+
+    text = report(parse(synthetic(small, record_for)), small)
+    assert "between H'1 and H'3: changes from H'1 to H'2 (-10.00 cycles" in text
+
+
+def test_signed_accepts_words_and_negative_ints():
+    assert signed(0xFFFFFFFF) == -1 and signed(-585) == -585 and signed(5) == 5
 
 
 def test_a_trapped_row_and_an_unfinished_run_are_reported(small):

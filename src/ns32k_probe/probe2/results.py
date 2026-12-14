@@ -72,6 +72,8 @@ def load(filepath: Path) -> Results2:
 
 
 def signed(value: int) -> int:
+    """A 32-bit word as a signed value; an already negative Python int is returned unchanged."""
+    value &= 0xFFFFFFFF
     return value - (1 << 32) if value & 0x80000000 else value
 
 
