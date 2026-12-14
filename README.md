@@ -78,9 +78,12 @@ is the data a cycle-accurate emulator needs, and the documentation does not give
 **Running it** is like running PROBE, with `PROBE2` in place of `PROBE`: the discs are
 `probe2.adl` and `probe2.ssd` (SHIFT-BREAK, or `*ADFS` or `*DISC` then `*RUN PROBE2`), and the
 ZIP is `probe2.zip`. The same notes about write protection and the current directory apply.
-It runs on its own, but **it takes a long time: up to about four hours** on a 6 MHz Acorn
-board, usually less. Each measurement runs for about a second, and some are repeated many
-times while the program searches for the operand value at which the timing changes.
+It runs on its own, but **it takes a while**. On a 6 MHz Acorn board saving to an Econet file
+server it takes a little over an hour (1 h 10 min on the first real hardware run). From a
+floppy disc it takes longer, perhaps three or four hours, because the program saves its place
+to disc before every measurement. Each measurement runs for about a second, and some are
+repeated many times while the program searches for the operand value at which the timing
+changes.
 
 The screen shows the build, a calibration of the clock, then one line per group with one
 character per measurement:
@@ -135,13 +138,54 @@ method checks come out as whole numbers of cycles (`NOP` 3, `ADDD R1,R0` 4, `MOV
 address 4 more than from an aligned one), so the method recovers exact counts. B-Em charges
 every instruction the same, so it serves only to check that the program runs.
 
+## PROBE3: more instruction timings
+
+PROBE3 uses PROBE2's program and method, with a new catalogue. It follows up what PROBE2
+found:
+
+- **The 3% loss.** It compares kernels that mostly execute with kernels that keep the bus busy,
+  to tell a slow clock from stolen bus cycles.
+- **The prefetch queue.**
+  - Instructions of 1 to 6 bytes, run 1 to 16 times a loop, and with the loop at each
+    alignment.
+  - Short instructions after a long one, to see how far the queue refills.
+- **Control flow.** Branches taken and not taken, `BSR`, `JSR`, `JUMP`, `CXP`, `CASE`, `ACB`,
+  `ENTER`/`EXIT` and `SAVE`/`RESTORE`.
+- **The NS32081.** Add's alignment and normalisation shifts apart, and divide over set bits
+  and random mantissas.
+- **Integer divide** by the signs of its operands, exactness and size.
+- **Addressing modes and memory operands.** Every addressing mode, aligned and not, and the
+  memory forms of integer and FP instructions against their register forms.
+- **Overlap.** Whether the CPU does anything while the FPU computes.
+- **Instructions PROBE2 did not time.** Bits and bit fields, `CHECK`, `INDEX`, packed
+  decimal, `MOVM`, `CMPM`, the other string instructions, the remaining FP conversions,
+  underflow and the rounding modes.
+
+**Running it** is the same as PROBE2, with `PROBE3` in place of `PROBE2`:
+- the discs are `probe3.adl` and `probe3.ssd`;
+- the ZIP is `probe3.zip`;
+- the files it writes are `RESULT3` and `RUN3`.
+
+It has no searches, so the `:`, `b`, `-` and `~` marks don't appear; nearly every mark is `.`.
+It takes about half an hour on a 6 MHz board saving to an Econet file server, and perhaps two
+hours from a floppy disc. As with PROBE2, leave the machine alone while it runs, and send back
+the disc image or `RESULT3`.
+
+PROBE3 starts every loop at a known alignment (0 modulo 4 unless a case says otherwise),
+which PROBE2 did not. A case may also give set-up code to run once before its loop, and the
+number of bodies a loop (8 unless it says otherwise). The harness restores SB, FP, SP and MOD
+after each kernel, so kernels may change them. The catalogue is in
+`ns32k_probe/probe2/suite3.py`, and each build writes `manifest3-HASH.json`.
+
 ## For the developer
 
 ```sh
 uv sync
 uv run ns32k-probe build              # writes build/probe.adl, probe.ssd, probe.zip, PROBE, manifest,
-                                      # and the same for PROBE2 (probe2.adl, ..., manifest2-HASH.json)
-uv run ns32k-probe report run.adl      # an ADFS or DFS disc image, a ZIP, or a RESULTS or RESULT2 file
+                                      # and the same for PROBE2 and PROBE3 (probe2.adl, ...,
+                                      # manifest2-HASH.json; probe3.adl, ..., manifest3-HASH.json)
+uv run ns32k-probe report run.adl      # an ADFS or DFS disc image, a ZIP, or a RESULTS, RESULT2
+                                      # or RESULT3 file
 uv run ns32k-probe compare hardware.adl emulator.adl
 uv run ns32k-probe list
 uv run pytest
@@ -154,8 +198,9 @@ build that has been sent out.
 
 `tools/bem-run.sh DISC [SECONDS [PROGRAM]]` runs a disc in a private copy of B-Em (BBC Master
 128 with the 32016, sound off), so that a build can be checked before it is sent; give
-`PROBE2` as the program, and enough seconds, for PROBE2. `build2(..., only={"method"})` in
-`build.py` makes a PROBE2 of just the named groups, for quick trials.
+`PROBE2` or `PROBE3` as the program, and enough seconds, for the timing probes.
+`build2(..., only={"method"})` and `build3(..., only={"loss"})` in `build.py` make a timing
+probe of just the named groups, for quick trials.
 
 ### How it works
 

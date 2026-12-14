@@ -1,4 +1,5 @@
-"""The timing catalogue: cases (kernels), and the measurements and sweeps made with them."""
+"""The timing catalogue: cases (kernels), and the measurements and sweeps made with them.
+PROBE2 and PROBE3 share it, and the harness; each has its own catalogue and file names."""
 from __future__ import annotations
 
 import struct
@@ -7,13 +8,49 @@ from dataclasses import dataclass, field
 ROW_SIZE = 80
 RECORD_SIZE = 32
 HEADER_SIZE = 256
-MAGIC = b"NSP2"
 FORMAT_VERSION = 1
 CPU_HZ = 6_000_000              # the Acorn board: 12 MHz crystal divided by two
 TARGET_CYCLES = 6_000_000       # about a second of kernel per measurement
 MAX_LOOPS = 1 << 20
 
 KIND_MEASURE, KIND_BISECT, KIND_HEADING = 0, 1, 2
+UNROLL = 8                      # bodies a loop, unless a case says otherwise
+
+
+@dataclass(frozen=True)
+class Probe:
+    """A timing probe's identity: PROBE2 or PROBE3."""
+
+    number: int
+
+    @property
+    def program(self) -> str:
+        return f"PROBE{self.number}"
+
+    @property
+    def results_name(self) -> str:
+        return f"RESULT{self.number}"
+
+    @property
+    def progress_name(self) -> str:
+        return f"RUN{self.number}"
+
+    @property
+    def magic(self) -> bytes:
+        return f"NSP{self.number}".encode()
+
+    @property
+    def title(self) -> str:
+        return f"NS32000 timing probe ({self.program})"
+
+    @property
+    def lower(self) -> str:
+        return self.program.lower()
+
+
+PROBE2 = Probe(2)
+PROBE3 = Probe(3)
+PROBES = {p.magic: p for p in (PROBE2, PROBE3)}
 FPU_NONE, FPU_SINGLE, FPU_LONG = 0, 1, 2
 
 
@@ -32,10 +69,11 @@ def ones(bits: int) -> int:
 
 @dataclass(frozen=True)
 class Case:
-    """A kernel: `body` runs eight times a loop, `loops` times. It may use R0-R6 and F0-F7,
-    and the buffers buf1 and buf2, but not R7. `baseline` names the case whose time is
-    subtracted, and `cycles` is a rough estimate of one body, used only to choose the loop
-    count."""
+    """A kernel: `body` runs `unroll` times a loop, `loops` times. It may use R0-R6 and
+    F0-F7, the buffers buf1 and buf2, and SB, FP, SP and MOD, but not R7. `setup` runs once
+    before the loop. With `align`, the loop starts at an address that is `align` modulo 4.
+    `baseline` names the case whose time is subtracted; it should have the same unroll and
+    alignment. `cycles` is a rough estimate of one body, used only to choose the loop count."""
 
     name: str
     body: str
@@ -43,9 +81,12 @@ class Case:
     baseline: str | None = "empty"
     fpu: int = FPU_NONE
     title: str = ""
+    setup: str = ""
+    unroll: int = UNROLL
+    align: int | None = None
 
     def loops(self) -> int:
-        return max(1, min(MAX_LOOPS, TARGET_CYCLES // (8 * (self.cycles + 2))))
+        return max(1, min(MAX_LOOPS, TARGET_CYCLES // (self.unroll * (self.cycles + 2))))
 
 
 @dataclass(frozen=True)

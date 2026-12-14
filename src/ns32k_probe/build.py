@@ -99,34 +99,46 @@ class Built2:
 
 
 def build2(output_dirpath: Path, *, only: set[str] | None = None) -> Built2:
-    """PROBE2, the timing probe: its own program, discs, ZIP and manifest. `only` keeps just
-    the named groups, for trial runs."""
-    from ns32k_probe.probe2.generate import estimated_seconds, generate as generate2
+    """PROBE2, the first timing probe. `only` keeps just the named groups, for trial runs."""
+    from ns32k_probe.probe2.model import PROBE2
     from ns32k_probe.probe2.suite import CASES, GROUPS as GROUPS2
+    return build_timing(output_dirpath, PROBE2, CASES, GROUPS2, only=only)
 
-    name = "PROBE2"
+
+def build3(output_dirpath: Path, *, only: set[str] | None = None) -> Built2:
+    """PROBE3, the second timing probe. `only` keeps just the named groups, for trial runs."""
+    from ns32k_probe.probe2.model import PROBE3
+    from ns32k_probe.probe2.suite3 import CASES, GROUPS as GROUPS3
+    return build_timing(output_dirpath, PROBE3, CASES, GROUPS3, only=only)
+
+
+def build_timing(output_dirpath: Path, probe, cases, groups, *, only: set[str] | None = None) -> Built2:
+    """A timing probe: its program, discs, ZIP and manifest, all named after it."""
+    from ns32k_probe.probe2.generate import estimated_seconds, generate as generate2
+
+    name, stem = probe.program, probe.lower
     output_dirpath.mkdir(parents=True, exist_ok=True)
-    groups = tuple(g for g in GROUPS2 if only is None or g.name in only)
-    generated = generate2(CASES, groups)
-    source_filepath = output_dirpath / "probe2.s"
+    groups = tuple(g for g in groups if only is None or g.name in only)
+    generated = generate2(cases, groups, probe)
+    source_filepath = output_dirpath / f"{stem}.s"
     source_filepath.write_text(generated.source)
     assembly = _assemble(source_filepath)
     binary_filepath = output_dirpath / name
     write_binary(assembly, binary_filepath)
     write_inf(binary_filepath, name, assembly.origin, assembly.entry, len(assembly.image))
-    (output_dirpath / "probe2.lst").write_text(format_listing(assembly))
+    (output_dirpath / f"{stem}.lst").write_text(format_listing(assembly))
     program = [(name, assembly.image, assembly.origin, assembly.entry)]
-    disc_filepath = output_dirpath / "probe2.adl"
+    disc_filepath = output_dirpath / f"{stem}.adl"
     write_disc(disc_filepath, program, boot=name, new=True)
-    ssd_filepath = output_dirpath / "probe2.ssd"
+    ssd_filepath = output_dirpath / f"{stem}.ssd"
     write_ssd(ssd_filepath, assembly.image, assembly.origin, assembly.entry, name=name)
-    zip_filepath = output_dirpath / "probe2.zip"
+    zip_filepath = output_dirpath / f"{stem}.zip"
     write_zip(zip_filepath, program, new=True)
-    manifest_filepath = output_dirpath / f"manifest2-{generated.suite_hash:08X}.json"
+    manifest_filepath = output_dirpath / f"manifest{probe.number}-{generated.suite_hash:08X}.json"
     manifest_filepath.write_text(json.dumps(generated.manifest, indent=1))
     return Built2(binary_filepath, disc_filepath, ssd_filepath, zip_filepath, manifest_filepath,
                   len(assembly.image), generated.suite_hash, len(generated.manifest["rows"]),
-                  estimated_seconds(generated.manifest, CASES))
+                  estimated_seconds(generated.manifest, cases))
 
 
 def _assemble(source_filepath: Path):

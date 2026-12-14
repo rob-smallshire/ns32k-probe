@@ -1,7 +1,7 @@
-"""PROBE2 reports: cycles per instruction, sweeps as tables, and the thresholds found."""
+"""Timing probe reports: cycles per instruction, sweeps as tables, and the thresholds found."""
 from __future__ import annotations
 
-from ns32k_probe.probe2.model import KIND_BISECT, KIND_HEADING, KIND_MEASURE, register_name
+from ns32k_probe.probe2.model import KIND_BISECT, KIND_HEADING, KIND_MEASURE, UNROLL, register_name
 from ns32k_probe.probe2.results import Results2, Timing, baselines, measurement_cycles, signed
 
 
@@ -35,8 +35,9 @@ def report(results: Results2, manifest: dict, cpu_hz: int | None = None) -> str:
         f"{manifest['title']} results: build {results.suite_hash:08X}, {results.count} rows",
         f"Pandora H'{results.pandora_version:X}; configuration H'{results.config:X}; runs started "
         f"{results.runs}; {'finished' if results.complete else 'NOT finished'}",
-        f"Clock: {results.p16_start} and {results.p16_end} reads in 16 ticks "
-        f"({0.16 / results.p16 * 1e6:.0f} us a read). Cycles assume a {cpu_hz / 1e6:g} MHz CPU clock.",
+        f"Clock: {results.p16_start} and {results.p16_end} reads in 16 ticks"
+        + (f", {results.p256_start} and {results.p256_end} in 256" if results.p256 else "")
+        + f" ({0.01 / results.reads_per_tick * 1e6:.0f} us a read). Cycles assume a {cpu_hz / 1e6:g} MHz CPU clock.",
         "Cycles are per execution of the instruction, after subtracting its baseline kernel.",
     ]
     sweep_rows: dict[int, list[dict]] = {}
@@ -74,7 +75,8 @@ def report(results: Results2, manifest: dict, cpu_hz: int | None = None) -> str:
                 b_value = rows[b["b"]]["value"]
                 if rec.mark == "b":
                     lo, hi = rec.words[4], rec.words[5]
-                    step = timing.cycles_per_execution(signed(rec.words[1]) - signed(rec.words[0]), b["loops"])
+                    step = timing.cycles_per_execution(signed(rec.words[1]) - signed(rec.words[0]), b["loops"],
+                                                       b.get("unroll", UNROLL))
                     out.append(f"    between H'{a_value:X} and H'{b_value:X}: changes from H'{lo:X} to "
                                f"H'{hi:X} ({step:+.2f} cycles, {rec.words[6]} measurement{"" if rec.words[6] == 1 else "s"})")
                 elif rec.mark == "T":

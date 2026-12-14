@@ -1,6 +1,8 @@
-; timing.s: the fixed part of PROBE2, which times instructions. The generated source defines
-; ROW_COUNT, SUITE_HASH, CPU_HZ, rows, ktable, kdispatch's cases, suite_title,
-; suite_title_end, results and results_end, then includes this file.
+; timing.s: the fixed part of the timing probes (PROBE2, PROBE3), which time instructions.
+; The generator copies it into each probe's source, replacing {{PROGRAM}}, {{RESULTS}}, {{RUN}}
+; and {{MAGIC}} with the probe's program name, results file, progress file and magic. The
+; generated source defines ROW_COUNT, SUITE_HASH, CPU_HZ, rows, ktable, kdispatch's cases,
+; suite_title, suite_title_end, results and results_end.
 ;
 ; Timing uses the BBC's centisecond clock, read with OS_WORD 1. To measure a kernel, the
 ; program waits for the clock to tick, runs the kernel with interrupts disabled, then counts
@@ -14,20 +16,23 @@
 ;
 ; Layouts shared with the host (ns32k_probe/probe2/):
 ;
-;   row (80 bytes, in the program)        record (32 bytes, in RESULT2)
+;   row (80 bytes, in the program)        record (32 bytes, in {{RESULTS}})
 ;     0  kind: 0 measure, 1 bisect,         0  status: 0 not run, 2 done, 3 trapped, 4 hung
 ;        2 heading                          1  trap (vector number)
 ;     1  bisect: the register varied        2  mark printed on screen
 ;        (0-6 R0-R6, 8-15 F0-F7 words)      4  measure: ticks; bisect: M at lo
 ;     2  case number (word)                 8  measure: spins; bisect: M at hi
-;     4  loop count L (8 bodies a loop)    12  measure: M
+;     4  loop count L (U bodies a loop)    12  measure: M
 ;     8  R0-R6; heading: text, length      16  bisect: threshold used (M units)
 ;    36  bisect: rows a and b (words)      20  bisect: lo
 ;    40  F0-F7 (32-bit words)              24  bisect: hi
 ;    72  FPU: 0 none, 1 single, 2 long     28  bisect: measurements made
+;    73  U, the bodies a loop
 ;
-;   results header (256 bytes): as PROBE's to byte 100, with 'NSP2'; then
+;   results header (256 bytes): as PROBE's to byte 100, with '{{MAGIC}}'; then
 ;     100 P16 at the start of the latest run   104 P16 at its end   108 CPU_HZ assumed
+;     112 P256, the reads in 256 ticks, at the start of the latest run   116 P256 at its end
+;     (the report prefers P256 to P16: it is 16 times as fine)
 
         .org    H'1000
         .entry  start
@@ -74,6 +79,19 @@ h_und:  MOVB    10, trapped
 trap_common:
         ADDR    kernel_done, 0(SP)
         RETT    0
+
+; For kernels: a subroutine and an external procedure that return at once, and a module
+; whose link table gives external addressing buf1 (entry 0) and buf1+1 (entry 1), and CXP
+; t_rxp (entry 2). A kernel selects the module with LPRW MOD; the harness restores MOD, SB
+; and FP afterwards. MOD is 16 bits, so these stay near the start of the program.
+
+t_ret:  RET     0
+t_rxp:  RXP     0
+
+        .align  4
+xmod:   .double buf1, xlink, 0, 0       ; static base, link table, program base
+xlink:  .double buf1, buf1+1
+        .word   xmod, t_rxp             ; module, then offset from the program base
 
 ; ---------------------------------------------------------------------------------------
 
@@ -154,6 +172,8 @@ m_cal:  .byte   'Calibrating the clock: '
 m_cal_e:
         BSR     calibrate
         MOVD    p16, results+100
+        BSR     calibrate_fine
+        MOVD    p256, results+112
         MOVD    p16, R2
         BSR     print_dec
         SVC
@@ -165,13 +185,15 @@ m_cal2_e:
 
         BSR     calibrate
         MOVD    p16, results+104
+        BSR     calibrate_fine
+        MOVD    p256, results+116
         MOVQD   1, results+20
         MOVQD   -1, progress
         BSR     save_progress
         BSR     save_results
         SVC
         .byte   OS_INLINE, m_done_e - m_done
-m_done: .byte   13, 10, 13, 10, 'Finished. The results are in the file RESULT2.', 13, 10
+m_done: .byte   13, 10, 13, 10, 'Finished. The results are in the file {{RESULTS}}.', 13, 10
 m_done_e:
         MOVD    H'F00044, R1
         SVC
@@ -341,7 +363,8 @@ do_bisect:
         MOVD    R1, b_hi
 
         MOVD    4(R0), R1               ; threshold: half a cycle per execution, in M units
-        ASHD    3, R1                   ; executions = 8 L
+        MOVZBD  73(R0), R2
+        MULD    R2, R1                  ; executions = U L
         MULD    p16, R1
         QUOD    CPU_HZ / 50, R1          ; = executions * P16 * 50 / CPU_HZ
         MOVD    R1, b_thr
@@ -469,6 +492,9 @@ ms_long:
 ms_regs:
         MOVZWD  2(R0), R7
         SPRD    SP, saved_sp
+        SPRD    SB, saved_sb            ; kernels may change SB, FP and MOD too
+        SPRD    FP, saved_fp
+        SPRW    MOD, saved_mod
         MOVD    wregs, R0
         MOVD    wregs+4, R1
         MOVD    wregs+8, R2
@@ -483,6 +509,9 @@ kdispatch:
 kernel_done:
         BISPSRW H'800
         LPRD    SP, saved_sp
+        LPRD    SB, saved_sb
+        LPRD    FP, saved_fp
+        LPRW    MOD, saved_mod
         CMPQB   0, trapped
         BEQ     ms_spin
         MOVQB   1, trapped+1
@@ -527,6 +556,18 @@ cl_l:   BSR     read_clock
         SUBD    t0, R0
         CMPD    16, R0
         BHI     cl_l
+        RET     0
+
+; calibrate_fine: p256 = the number of clock reads in 256 ticks, for the report.
+
+calibrate_fine:
+        BSR     sync
+        MOVQD   0, p256
+cf_l:   BSR     read_clock
+        ADDQD   1, p256
+        SUBD    t0, R0
+        CMPD    256, R0
+        BHI     cf_l
         RET     0
 
 ; read_clock: R0 = the low 32 bits of the BBC's centisecond clock (OS_WORD 1).
@@ -584,7 +625,7 @@ m_ferr_e:
         .byte   OS_NEWL
         RET     0
 
-; try_resume: as PROBE's. A row named in RUN2 with no result is marked hung.
+; try_resume: as PROBE's. A row named in {{RUN}} with no result is marked hung.
 
 try_resume:
         MOVQB   0, resumed
@@ -606,14 +647,14 @@ try_resume:
         SVC
         .byte   OS_FILE
         BFS     tr_foreign
-        CMPD    'NSP2', results
+        CMPD    '{{MAGIC}}', results
         BNE     tr_foreign
         CMPD    SUITE_HASH, results+12
         BNE     tr_foreign
         MOVQB   1, resumed
         SVC
         .byte   OS_INLINE, m_res_e - m_res
-m_res:  .byte   'Continuing the run saved in RESULT2', 13, 10
+m_res:  .byte   'Continuing the run saved in {{RESULTS}}', 13, 10
 m_res_e:
         MOVQD   5, R1
         ADDR    pname, R2
@@ -658,8 +699,8 @@ tr_out: RET     0
 tr_foreign:
         SVC
         .byte   OS_INLINE, m_for_e - m_for
-m_for:  .byte   'RESULT2 on this disc is not from this build of PROBE2.', 13, 10
-        .byte   'Rename or delete it (and RUN2), then run again.', 13, 10
+m_for:  .byte   '{{RESULTS}} on this disc is not from this build of {{PROGRAM}}.', 13, 10
+        .byte   'Rename or delete it (and {{RUN}}), then run again.', 13, 10
 m_for_e:
         MOVD    H'F00044, R1
         SVC
@@ -704,9 +745,9 @@ pd_out: MOVD    TOS, R1
 
 hexdigits:
         .byte   '0123456789ABCDEF'
-rname:  .byte   'RESULT2'
+rname:  .byte   '{{RESULTS}}'
 rname_e:
-pname:  .byte   'RUN2'
+pname:  .byte   '{{RUN}}'
 pname_e:
 
         .align  4
@@ -715,10 +756,14 @@ cur_row:        .double 0
 cur_rec:        .double 0
 cur_l:          .double 0
 saved_sp:       .double 0
+saved_sb:       .double 0
+saved_fp:       .double 0
+saved_mod:      .double 0
 progress:       .double 0
 t0:             .double 0
 prev:           .double 0
 p16:            .double 0
+p256:           .double 0
 m_ticks:        .double 0
 m_spins:        .double 0
 m_value:        .double 0

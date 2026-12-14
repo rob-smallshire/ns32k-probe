@@ -55,6 +55,14 @@ def m_for(cycles: float, loops: int) -> int:
     return round(cycles * 8 * loops * P16 / (0.01 * CPU_HZ))
 
 
+def measurement(m: int) -> bytes:
+    """A measurement's ticks, spins and M, consistent with each other, for an M of about `m`:
+    M = ticks * P16 - 16 * spins."""
+    ticks = m // P16 + 1
+    spins = round((ticks * P16 - m) / 16)
+    return struct.pack("<III", ticks, spins, ticks * P16 - 16 * spins)
+
+
 def synthetic(manifest, record_for):
     """A RESULT2 file as the program would write it; `record_for(row)` gives each row's
     record bytes after the status byte, or None for a row not run."""
@@ -92,7 +100,7 @@ def plausible(manifest):
             cycles = {"empty": 2, "base-r2": 5}.get(row["case"])
             if cycles is None:
                 cycles = 5 + muld_cycles(row["value"])
-            return b"\x00." + b"\x00" + struct.pack("<III", 100, 0, m_for(cycles, row["loops"]))
+            return b"\x00." + b"\x00" + measurement(m_for(cycles, row["loops"]))
         a, b = rows[row["a"]]["value"], rows[row["b"]]["value"]
         lo_m = m_for(5 + muld_cycles(a), row["loops"])
         hi_m = m_for(5 + muld_cycles(b), row["loops"])
@@ -155,7 +163,7 @@ def test_bad_cases_are_refused(case, message):
 
 
 def test_bisected_values_must_rise():
-    groups = (Group("g", "g", (Sweep("muld", 1, (3, 1), bisect=True),)),)
+    groups = (Group("g", "g", (Measure("empty"), Measure("base-r2"), Sweep("muld", 1, (3, 1), bisect=True))),)
     with pytest.raises(ValueError, match="must rise"):
         generate(SMALL_CASES, groups)
 
