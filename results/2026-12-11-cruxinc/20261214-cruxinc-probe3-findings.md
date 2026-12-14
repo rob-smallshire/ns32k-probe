@@ -3,7 +3,7 @@
 These findings come from one run of PROBE3 build `3A57B202` on Elliot's (Cruxinc's) Acorn 32016
 second processor, received 2026-12-14. The board has:
 - an NS32016 Rev K CPU (central processing unit);
-- an NS32081 FPU (floating-point unit);
+- an NS32081 Rev D FPU (floating-point unit);
 - no MMU (memory management unit).
 
 The raw results, their manifest and the generated report are beside this file: `RESULT3`,
@@ -52,11 +52,16 @@ length, not of PC-relative mode (see "Addressing modes").
 | 22 × MOVD R1, R2 (fetch-bound: 44 bytes = 88 cycles) | 91.90 | 66 | 1.044 vs 88 |
 | 4 × MOVD 0(R3), 4(R3) | 107.19 | 100 | 1.072 |
 
-MULD barely uses the bus, yet it is still 3.8% slower than the ISR. If the ISR is right about
-MULD, that points to a slow clock (about 5.78 MHz rather than 6) rather than to cycles stolen
-from the bus. A refresh cycle could not slow an instruction that isn't using the bus. The other
-possibility is that the ISR's MULD figure is simply 3 cycles short. One question would settle
-it: what frequency is the crystal on Elliot's board?
+MULD barely uses the bus, yet it is still 3.8% slower than the ISR.
+
+**The clock isn't slow.** Elliot reports a crystal marked 12 MHz. The TCU (timing control unit)
+halves it, so the CPU runs at 6 MHz. A quartz crystal is accurate to a few parts in 100,000, far
+better than the 3.8% that a slow clock would need. So:
+- MULD really takes about 86 cycles on this chip. The ISR's 83 is 3 cycles short, and the
+  ISR's figure, not a stolen 4%, explains MULD.
+- The steady loss on fetch-bound code (4.12 for a 2-byte MOVD, 12.49 for 6 bytes, both about
+  3% over 2 cycles a byte) happens while the bus is busy. That fits cycles taken from the bus,
+  such as DRAM (dynamic random-access memory) refresh. It doesn't fit a uniform slowdown.
 
 **The loop costs more than its instructions.** The loop is closed by an ACBD, which is taken.
 It costs 20.3 cycles a loop, against the ISR's 17. With one body per loop, it adds 20.3 cycles
@@ -159,7 +164,8 @@ In it, shift(s) = (s mod 8) + (s div 8): a byte shifter followed by a bit shifte
 - MOVLF: 33.1 (ISR 28).
 - TRUNCLD/ROUNDLD: 64–67, a cycle or so less for larger values.
 - FLOOR: 66 for a positive value. A negative value costs 84 if it isn't whole (−2.5) and 78 if
-  it is (−3.0).
+  it is (−3.0). National's errata for this Rev D FPU say that a conversion of any negative whole
+  value sets the inexact flag in error (UI85 [pdf 8], item 3). That may be why −3.0 is slow.
 - CMPL: 43.1 if the operands are equal, 35.2 if one is greater, 34.3 if the signs differ, 33.0
   for zeros. The ISR gives 50.
 - NEGL/ABSL 28.3 and MOVL 26.1, as for single precision.
@@ -380,12 +386,21 @@ an assembler should reject lengths over 16 bytes.
 4. **The FPU is serial.** It needs the shifter model for ADD/SUB and the two-level DIV.
 5. **Data-dependent integer operations.** Divide depends on the signs and on exactness. Bit
    fields depend on the offset within a byte. Shifts depend on the count (PROBE2).
-6. **The remaining 3–4%** is either a slow clock or a systematic error in the ISR. The crystal
-   frequency would tell us which.
+6. **The clock is 6 MHz** (a 12 MHz crystal, halved). The 3% loss on bus-bound code is cycles
+   taken from the bus, probably by refresh. It should be modelled as bus stalls, not by slowing
+   the clock. Where an execution-bound instruction exceeds the ISR (MULD at 86 against 83), it
+   is the ISR that is short.
 
 ## Further work
 
-- Ask Elliot what frequency the board's crystal runs at.
+- Find out how the second processor's DRAM refresh works (from the circuit diagram or Acorn's
+  documentation), to model the bus stalls exactly.
+- Check the Rev D errata (UI85 [pdf 8]) with functional tests:
+  - MOVLF of zero sets the underflow flag, and traps if UEN is set;
+  - ROUND, TRUNC and FLOOR set the inexact flag wrongly for some odd whole values (1.0, 3.0)
+    and for every negative whole value.
+
+  The second may be why FLOORFD of −3.0 takes 12 cycles more than of 3.0.
 - Correct the catalogue for any PROBE4: legal block lengths, longer equal buffers for CMPS, and
   a 2-byte displacement for the program-memory rows.
 - Fix MAME's block length (modulo 16), or at least record it as a known difference.

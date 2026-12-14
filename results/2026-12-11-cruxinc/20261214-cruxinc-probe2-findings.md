@@ -2,7 +2,7 @@
 
 From one run of PROBE2 build `84428AC6` on Elliot's (Cruxinc's) Acorn 32016 second processor,
 received 2026-12-14. The CPU (central processing unit) is an NS32016 Rev K, with an NS32081
-FPU (floating-point unit) and no MMU (memory management unit). The raw results, their manifest
+Rev D FPU (floating-point unit) and no MMU (memory management unit). The raw results, their manifest
 and the generated report are beside this file (`RESULT2`, `manifest2-84428AC6.json`,
 `RESULT2-report.txt`).
 
@@ -78,6 +78,9 @@ There are two possible causes, and this run can't tell them apart:
   refresh scheme isn't described in our sources.
 - **A CPU clock about 3% slower than 6 MHz.** PROBE2 converts seconds to cycles at a nominal
   6 MHz.
+
+*Update, 2026-12-14:* the crystal is marked 12 MHz, and the TCU halves it to give 6 MHz, so the
+clock isn't slow. The loss is cycles taken from the bus (see the PROBE3 findings).
 
 Some instructions are well above their ISR figures, for example MULD at 87.1 against 83. That
 excess is larger than the 3% either cause explains. Wait states are ruled out: a wait state on

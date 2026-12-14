@@ -7,7 +7,10 @@ FPU, and free memory from &100 to &FF9BC (a 1 MB board). Received 2026-12-11 as 
 
 - Build: `614A46EE`, whose manifest is beside the results.
 - CPU: NS32016, revision K (from the tester, via the user, 2026-12-11).
-- FPU: present (the configuration switches say so, and `fpu.movf` passed); part not yet known.
+- FPU: NS32081, revision D (from the tester, via the user, 2026-12-14). National's errata for
+  that revision (UI85 [pdf 8], in ns32k-research) apply.
+- Clock: the crystal is marked 12 MHz (from the tester, via the user, 2026-12-14). The TCU
+  halves it, so the CPU and FPU clock (CTTL) is the nominal 6 MHz.
 - MMU: none (from the tester, via the user, 2026-12-14; the configuration switches, H'1, agree).
 
 `uv run ns32k-probe report results/2026-12-11-cruxinc/RESULTS`
