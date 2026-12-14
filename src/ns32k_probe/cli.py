@@ -19,7 +19,7 @@ def main():
 @click.option("-o", "--output", "output_dirpath", type=click.Path(file_okay=False, path_type=Path),
               default=Path("build"), show_default=True, help="Directory for the program and its disc.")
 def build_command(output_dirpath):
-    """Build the probes. For each, PROBE, PROBE2 and PROBE3: bootable ADFS (.adl) and DFS (.ssd)
+    """Build the probes. For each, PROBE and PROBE2 to PROBE4: bootable ADFS (.adl) and DFS (.ssd)
     discs, a ZIP of the program for an Econet file server, and the manifest that the report
     needs."""
     from ns32k_probe.build import BuildError, build
@@ -33,8 +33,8 @@ def build_command(output_dirpath):
     for filepath in (built.disc_filepath, built.ssd_filepath, built.zip_filepath, built.binary_filepath,
                      built.manifest_filepath):
         click.echo(f"  {filepath}")
-    from ns32k_probe.build import build2, build3
-    for name, builder in (("PROBE2", build2), ("PROBE3", build3)):
+    from ns32k_probe.build import build2, build3, build4
+    for name, builder in (("PROBE2", build2), ("PROBE3", build3), ("PROBE4", build4)):
         try:
             built2 = builder(output_dirpath)
         except BuildError as exc:
@@ -51,10 +51,10 @@ def build_command(output_dirpath):
 @click.argument("results_filepath", metavar="RESULTS", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @click.option("--manifest", "manifest_filepath", type=click.Path(exists=True, dir_okay=False, path_type=Path),
               help="The manifest of the build that produced the results.")
-@click.option("--cpu-hz", "cpu_hz", type=int, help="PROBE2 and PROBE3: the CPU clock, for cycles (default 6000000).")
+@click.option("--cpu-hz", "cpu_hz", type=int, help="PROBE2 to PROBE4: the CPU clock, for cycles (default 6000000).")
 def report_command(results_filepath, manifest_filepath, cpu_hz):
-    """Report the results of PROBE, PROBE2 or PROBE3 in RESULTS: an ADFS or DFS disc image, a
-    ZIP, or the RESULTS, RESULT2 or RESULT3 file itself."""
+    """Report the results of PROBE or PROBE2 to PROBE4 in RESULTS: an ADFS or DFS disc image, a
+    ZIP, or the RESULTS, RESULT2, RESULT3 or RESULT4 file itself."""
     from ns32k_probe.results import ResultsError
     try:
         probe, results, manifest = _load_any(results_filepath, manifest_filepath)

@@ -1,7 +1,9 @@
-"""Timing probe reports: cycles per instruction, sweeps as tables, and the thresholds found."""
+"""Timing probe reports: cycles per instruction, sweeps as tables, the thresholds found, and
+checks against the documentation and the errata."""
 from __future__ import annotations
 
-from ns32k_probe.probe2.model import KIND_BISECT, KIND_HEADING, KIND_MEASURE, UNROLL, register_name
+from ns32k_probe.model import FLAGS
+from ns32k_probe.probe2.model import KIND_BISECT, KIND_CHECK, KIND_HEADING, KIND_MEASURE, UNROLL, register_name
 from ns32k_probe.probe2.results import Results2, Timing, baselines, measurement_cycles, signed
 
 
@@ -57,6 +59,9 @@ def report(results: Results2, manifest: dict, cpu_hz: int | None = None) -> str:
             continue
         if row["kind"] == KIND_BISECT:
             continue
+        if row["kind"] == KIND_CHECK:
+            out += check_lines(row, cases[row["case"]], record)
+            continue
         sweep = row.get("sweep")
         if sweep is not None:
             if sweep in shown:
@@ -98,3 +103,63 @@ def _cell(record, net: float | None, raw: float | None) -> str:
     if net is None:
         return f"{raw:8.2f} (no baseline)"
     return f"{net:8.2f} cycles  (kernel {raw:.2f})"
+
+
+FSR_BITS = (("UEN", 3), ("UF", 4), ("IEN", 5), ("IF", 6))
+TT_NAMES = {0: "none", 1: "underflow", 2: "overflow", 3: "divide by zero", 4: "illegal",
+            5: "invalid", 6: "inexact", 7: "reserved"}
+
+
+def describe_fsr(fsr: int) -> str:
+    """The FSR's trap type, its flag and enable bits that are set, and its rounding mode."""
+    bits = [name for name, bit in FSR_BITS if fsr >> bit & 1]
+    rm = ("nearest", "toward zero", "toward +inf", "toward -inf")[fsr >> 7 & 3]
+    return f"H'{fsr:X}: TT {fsr & 7} ({TT_NAMES[fsr & 7]})" + "".join(f", {b}" for b in bits) + \
+        (f", RM {rm}" if fsr >> 7 & 3 else "")
+
+
+def matches(outcome: dict, record) -> bool:
+    """Whether a check's record shows `outcome` (a manifest's documented or erratum entry)."""
+    if record.status == 3:
+        return outcome["trap"] == record.trap and \
+            record.words[0] & outcome["fsr_mask"] == outcome["fsr"] & outcome["fsr_mask"]
+    if not record.done or outcome["trap"] is not None:
+        return False
+    fsr, r0, r1, f0, _f1, psr = record.words[:6]
+    if fsr & outcome["fsr_mask"] != outcome["fsr"] & outcome["fsr_mask"]:
+        return False
+    for key, value in (("r0", r0), ("r1", r1), ("f0", f0)):
+        if outcome[key] is not None and outcome[key] & 0xFFFFFFFF != value:
+            return False
+    return all(psr >> FLAGS[name] & 1 == bit for name, bit in outcome["flags"].items())
+
+
+def verdict(row: dict, record) -> str:
+    """'as documented', 'as the erratum says', 'differs from the documentation', or why there
+    is no verdict."""
+    if record.status == 4:
+        return "hung"
+    if record.status not in (2, 3):
+        return "not run"
+    if matches(row["documented"], record):
+        return "as documented"
+    if row.get("erratum") and matches(row["erratum"], record):
+        return "as the erratum says"
+    return "differs from the documentation"
+
+
+def check_lines(row: dict, case: dict, record) -> list[str]:
+    label = case["title"] + (f" ({row['note']})" if row["note"] else "")
+    lines = [f"{label:<58} {verdict(row, record)}"]
+    if record.status == 3:
+        lines.append(f"    trapped {record.trap}" + (f"; FSR {describe_fsr(record.words[0])}" if case["fpu"] else ""))
+    elif record.done:
+        fsr, r0, r1, f0, f1, psr = record.words[:6]
+        flags = "".join(name for name in ("C", "F", "Z", "N", "L") if psr >> FLAGS[name] & 1) or "none"
+        parts = [f"R0 H'{r0:X}", f"R1 H'{r1:X}", f"flags {flags}"]
+        if case["fpu"]:
+            parts = [f"FSR {describe_fsr(fsr)}"] + parts + [f"F0 H'{f0:X}", f"F1 H'{f1:X}"]
+        lines.append("    " + "; ".join(parts))
+    if row.get("source"):
+        lines.append(f"    erratum: {row['source']}")
+    return lines

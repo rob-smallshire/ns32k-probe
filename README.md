@@ -177,15 +177,52 @@ number of bodies a loop (8 unless it says otherwise). The harness restores SB, F
 after each kernel, so kernels may change them. The catalogue is in
 `ns32k_probe/probe2/suite3.py`, and each build writes `manifest3-HASH.json`.
 
+## PROBE4: errata checks, and PROBE3's rows corrected
+
+PROBE4 uses the same program again. Besides timings, it runs **checks**: code run once, whose
+results the program records (the FSR, R0, R1, F0, F1 and the PSR it leaves, or the trap it
+causes). The report compares each with what the manuals say and, where there is one, with what
+National's errata say happens instead (UI85, *User Information*, August 1985).
+
+- **NS32081 Rev D errata.**
+  - `MOVLF` of zero, which is said to set the underflow flag, and to trap if underflow traps
+    are enabled.
+  - `ROUND`, `TRUNC` and `FLOOR` of whole values, which are said to set the inexact flag for
+    some odd values and all negative ones.
+  - How the FSR's trap-type field behaves.
+- **NS32016 Rev N errata that are safe to run.**
+  - `ADDR`, `CHECK` and `CVTP` with a register-plus-index operand after an instruction that
+    reads and writes an operand.
+  - Shifts with `TOS` as the destination.
+
+  Two Rev N errata are left out on purpose because they lock up the CPU and FPU until a reset:
+  `FLOOR`, `ROUND` and `TRUNC` to a byte or word from an immediate, and `CMPF`/`CMPL` on a
+  reserved operand.
+- **PROBE3's rows corrected.**
+  - PC-relative operands with 1-, 2- and 4-byte displacements, against register-relative and
+    absolute ones.
+  - `MOVM` and `CMPM` with legal lengths (at most 16 bytes), and `CMPM` with a difference.
+  - `CMPS` over buffers made equal first, and stopping at a difference.
+
+**Running it** is the same as PROBE2 and PROBE3:
+- the discs are `probe4.adl` and `probe4.ssd`;
+- the ZIP is `probe4.zip`;
+- the files it writes are `RESULT4` and `RUN4`.
+
+It has 220 rows, and should take about five minutes on a 6 MHz board saving to an Econet file
+server, and perhaps half an hour from a floppy disc. A check is marked `.` or, if it trapped,
+`T`; several checks are expected to trap. The catalogue is in `ns32k_probe/probe2/suite4.py`,
+and each build writes `manifest4-HASH.json`.
+
 ## For the developer
 
 ```sh
 uv sync
 uv run ns32k-probe build              # writes build/probe.adl, probe.ssd, probe.zip, PROBE, manifest,
-                                      # and the same for PROBE2 and PROBE3 (probe2.adl, ...,
-                                      # manifest2-HASH.json; probe3.adl, ..., manifest3-HASH.json)
-uv run ns32k-probe report run.adl      # an ADFS or DFS disc image, a ZIP, or a RESULTS, RESULT2
-                                      # or RESULT3 file
+                                      # and the same for PROBE2 to PROBE4 (probe2.adl, ...,
+                                      # manifest2-HASH.json; and so on)
+uv run ns32k-probe report run.adl      # an ADFS or DFS disc image, a ZIP, or a RESULTS, RESULT2,
+                                      # RESULT3 or RESULT4 file
 uv run ns32k-probe compare hardware.adl emulator.adl
 uv run ns32k-probe list
 uv run pytest
@@ -198,9 +235,9 @@ build that has been sent out.
 
 `tools/bem-run.sh DISC [SECONDS [PROGRAM]]` runs a disc in a private copy of B-Em (BBC Master
 128 with the 32016, sound off), so that a build can be checked before it is sent; give
-`PROBE2` or `PROBE3` as the program, and enough seconds, for the timing probes.
-`build2(..., only={"method"})` and `build3(..., only={"loss"})` in `build.py` make a timing
-probe of just the named groups, for quick trials.
+`PROBE2`, `PROBE3` or `PROBE4` as the program, and enough seconds, for the timing probes.
+`build2(..., only={"method"})`, `build3(..., only={"loss"})` and `build4(..., only={"errata-fpu"})`
+in `build.py` make a timing probe of just the named groups, for quick trials.
 
 ### How it works
 

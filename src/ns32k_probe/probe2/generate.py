@@ -1,7 +1,8 @@
-"""Turn a timing probe's catalogue (PROBE2's or PROBE3's) into panasm source and a manifest."""
+"""Turn a timing probe's catalogue (PROBE2's, PROBE3's or PROBE4's) into panasm source and a manifest."""
 from __future__ import annotations
 
 import json
+import re
 import zlib
 from dataclasses import dataclass
 from importlib import resources
@@ -11,11 +12,13 @@ from ns32k_probe.probe2.model import (
     FORMAT_VERSION,
     HEADER_SIZE,
     KIND_BISECT,
+    KIND_CHECK,
     KIND_HEADING,
     KIND_MEASURE,
     PROBE2,
     RECORD_SIZE,
     Case,
+    Check,
     Group,
     Measure,
     Probe,
@@ -66,6 +69,11 @@ def _rows(cases: dict[str, Case], groups: tuple[Group, ...]) -> list[dict]:
             if isinstance(item, Measure):
                 measure(item.case, item.registers, item.f_words, group.name, item.note, None)
                 continue
+            if isinstance(item, Check):
+                row = measure(item.case, item.registers, item.f_words, group.name, item.note, None)
+                row.update(kind=KIND_CHECK, documented=item.documented.as_dict(),
+                           erratum=item.erratum.as_dict() if item.erratum else None, source=item.source)
+                continue
             assert isinstance(item, Sweep)
             points = [measure(item.case, item.registers, item.f_words, group.name, item.note,
                               sweep_number, item.register, v) for v in item.values]
@@ -94,11 +102,16 @@ def _check(cases: dict[str, Case], groups: tuple[Group, ...]) -> None:
         base = cases.get(case.baseline) if case.baseline else None
         if base is not None and (base.unroll, base.align) != (case.unroll, case.align):
             raise ValueError(f"{case.name}: its baseline {base.name} has a different unroll or alignment")
+        if case.check and case.baseline:
+            raise ValueError(f"{case.name}: a check has no baseline")
     measured = {item.case for group in groups for item in group.items if isinstance(item, Measure)}
     for group in groups:
         for item in group.items:
             if item.case not in cases:
                 raise ValueError(f"{group.name}: no case {item.case}")
+            if cases[item.case].check != isinstance(item, Check):
+                raise ValueError(f"{group.name}/{item.case}: only a Check may use a check case, "
+                                 "and a Check must use one")
             baseline = cases[item.case].baseline
             if baseline and baseline not in measured:
                 raise ValueError(f"{group.name}/{item.case}: its baseline {baseline} is never measured")
@@ -123,7 +136,8 @@ def generate(cases: dict[str, Case], groups: tuple[Group, ...], probe: Probe = P
         "cpu_hz": CPU_HZ,
         "cases": {c.name: {"number": case_names.index(c.name), "body": c.body, "title": c.title,
                            "baseline": c.baseline, "fpu": c.fpu, "setup": c.setup,
-                           "unroll": c.unroll, "align": c.align} for c in cases.values()},
+                           "unroll": c.unroll, "align": c.align, "data": c.data, "check": c.check}
+                  for c in cases.values()},
         "groups": [{"name": g.name, "title": g.title} for g in groups],
         "rows": rows,
     }
@@ -144,21 +158,37 @@ def generate(cases: dict[str, Case], groups: tuple[Group, ...], probe: Probe = P
         "; ---- end of timing.s ----",
         "",
         "; The kernels. kdispatch (in the harness) is CASEW ktable[R7:W]; each kernel runs its",
-        "; setup, then its body U times a loop, cur_l loops, then returns to kernel_done.",
+        "; setup, then its body U times a loop, cur_l loops, then returns to kernel_done. A check",
+        "; runs its body once, then stores what it left for do_check.",
         "        .align  2",
         "ktable:",
     ]
     out += [f"        .word   case_{n} - kdispatch    ; {name}" for n, name in enumerate(case_names)]
     for n, case in enumerate(cases.values()):
-        body = [line.strip() for line in case.body.splitlines() if line.strip()]
+        prefix = f"case_{n}_"
+
+        def text_lines(text: str) -> list[str]:
+            return [line.strip().replace("{k}", prefix) for line in text.splitlines() if line.strip()]
+
+        body = text_lines(case.body)
         out += ["", f"; {case.name}: {case.title}", f"case_{n}:", "        MOVD    cur_l, R7"]
-        out += [f"        {line.strip()}" for line in case.setup.splitlines() if line.strip()]
+        out += [f"        {line}" for line in text_lines(case.setup)]
         if case.align is not None:
             out += [f"        BR      case_{n}_loop", f"        .align  4, {case.align}"]
         out += [f"case_{n}_loop:"]
-        for _ in range(case.unroll):
+        if case.check:
             out += [f"        {line}" for line in body]
-        out += [f"        ACBD    -1, R7, case_{n}_loop", "        BR      kernel_done"]
+            if case.fpu:
+                out += ["        SFSR    chk_fsr"]   # first: every other FP instruction resets TT
+            out += ["        SPRW    PSR, chk_psr", "        MOVD    R0, chk_r0", "        MOVD    R1, chk_r1"]
+            if case.fpu:
+                out += ["        MOVF    F0, chk_f0", "        MOVF    F1, chk_f1"]
+            out += ["        BR      kernel_done"]
+        else:
+            for _ in range(case.unroll):
+                out += [f"        {line}" for line in body]
+            out += [f"        ACBD    -1, R7, case_{n}_loop", "        BR      kernel_done"]
+        out += [line if re.match(r"[A-Za-z_]\w*:", line) else f"        {line}" for line in text_lines(case.data)]
 
     out += ["", "; The rows: see timing.s for their layout.", "        .align  4", "rows:"]
     texts = []
@@ -172,7 +202,7 @@ def generate(cases: dict[str, Case], groups: tuple[Group, ...], probe: Probe = P
                     "        .double 0, 0"]
             continue
         case = cases[row["case"]]
-        if row["kind"] == KIND_MEASURE:
+        if row["kind"] in (KIND_MEASURE, KIND_CHECK):
             regs, words, register, a, b = row["registers"], row["f_words"], 0, 0, 0
         else:
             source = rows[row["a"]]
@@ -212,6 +242,9 @@ def estimated_seconds(manifest: dict, cases: dict[str, Case]) -> float:
     total = 0.0
     for row in manifest["rows"]:
         if row["kind"] == KIND_HEADING:
+            continue
+        if row["kind"] == KIND_CHECK:
+            total += 0.03 + ROW_OVERHEAD_SECONDS
             continue
         case = cases[row["case"]]
         kernel = row["loops"] * case.unroll * (case.cycles + 2) / CPU_HZ + 0.03

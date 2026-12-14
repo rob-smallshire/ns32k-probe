@@ -1,4 +1,5 @@
-; timing.s: the fixed part of the timing probes (PROBE2, PROBE3), which time instructions.
+; timing.s: the fixed part of the timing probes (PROBE2, PROBE3, PROBE4), which time
+; instructions, and run checks: code run once, whose results are recorded.
 ; The generator copies it into each probe's source, replacing {{PROGRAM}}, {{RESULTS}}, {{RUN}}
 ; and {{MAGIC}} with the probe's program name, results file, progress file and magic. The
 ; generated source defines ROW_COUNT, SUITE_HASH, CPU_HZ, rows, ktable, kdispatch's cases,
@@ -18,7 +19,7 @@
 ;
 ;   row (80 bytes, in the program)        record (32 bytes, in {{RESULTS}})
 ;     0  kind: 0 measure, 1 bisect,         0  status: 0 not run, 2 done, 3 trapped, 4 hung
-;        2 heading                          1  trap (vector number)
+;        2 heading, 3 check                 1  trap (vector number)
 ;     1  bisect: the register varied        2  mark printed on screen
 ;        (0-6 R0-R6, 8-15 F0-F7 words)      4  measure: ticks; bisect: M at lo
 ;     2  case number (word)                 8  measure: spins; bisect: M at hi
@@ -28,6 +29,9 @@
 ;    40  F0-F7 (32-bit words)              24  bisect: hi
 ;    72  FPU: 0 none, 1 single, 2 long     28  bisect: measurements made
 ;    73  U, the bodies a loop
+;
+;   A check's record holds, from offset 4: the FSR, R0, R1, F0, F1 and the PSR it left. After
+;   a trap, only the FSR (read after the trap) is meaningful.
 ;
 ;   results header (256 bytes): as PROBE's to byte 100, with '{{MAGIC}}'; then
 ;     100 P16 at the start of the latest run   104 P16 at its end   108 CPU_HZ assumed
@@ -232,11 +236,16 @@ rr_run:
         MOVD    cur_row, R0
         CMPQB   0, 0(R0)
         BEQ     rr_measure
+        CMPB    3, 0(R0)
+        BEQ     rr_check
         BSR     do_bisect
         BSR     unprogress
         BR      rr_mark
 rr_measure:
         BSR     do_measure
+        BR      rr_mark
+rr_check:
+        BSR     do_check
 rr_mark:
         MOVD    cur_rec, R1
         MOVZBD  2(R1), R1
@@ -326,6 +335,44 @@ dm_trap:
         MOVB    trapped, 1(R1)
         MOVB    'T', 2(R1)
         RET     0
+
+; do_check: run cur_row's check once, and record what it left (see the layout above).
+
+do_check:
+        ADDR    chk_fsr, R1
+        MOVQD   0, R0
+        MOVQD   6, R2
+dc_clr: MOVQD   0, 0(R1)
+        ADDQD   4, R1
+        ACBD    -1, R2, dc_clr
+        MOVQB   -1, over_reg
+        BSR     measure
+        MOVD    cur_rec, R1
+        CMPQB   0, trapped+1
+        BEQ     dc_done
+        MOVB    3, 0(R1)
+        MOVB    trapped, 1(R1)
+        MOVB    'T', 2(R1)
+        MOVD    cur_row, R0
+        CMPQB   0, 72(R0)
+        BEQ     dc_store
+        SFSR    chk_fsr                 ; the FSR after the trap
+        BR      dc_store
+dc_done:
+        MOVB    2, 0(R1)
+        MOVB    '.', 2(R1)
+dc_store:
+        MOVD    chk_fsr, 4(R1)
+        MOVD    chk_r0, 8(R1)
+        MOVD    chk_r1, 12(R1)
+        MOVD    chk_f0, 16(R1)
+        MOVD    chk_f1, 20(R1)
+        MOVZWD  chk_psr, 24(R1)
+        MOVD    cur_row, R0
+        CMPQB   0, 72(R0)
+        BEQ     dc_out
+        LFSR    0                       ; leave no trap enabled
+dc_out: RET     0
 
 ; do_bisect: rows a and b are earlier measurements of the same kernel, differing only in the
 ; register this row names. If their times differ by more than half a cycle per execution,
@@ -768,6 +815,12 @@ m_ticks:        .double 0
 m_spins:        .double 0
 m_value:        .double 0
 over_val:       .double 0
+chk_fsr:        .double 0               ; what a check left: these six, in this order
+chk_r0:         .double 0
+chk_r1:         .double 0
+chk_f0:         .double 0
+chk_f1:         .double 0
+chk_psr:        .double 0
 b_rowa:         .double 0
 b_lo:           .double 0
 b_hi:           .double 0

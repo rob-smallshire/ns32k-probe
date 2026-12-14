@@ -112,6 +112,14 @@ def build3(output_dirpath: Path, *, only: set[str] | None = None) -> Built2:
     return build_timing(output_dirpath, PROBE3, CASES, GROUPS3, only=only)
 
 
+def build4(output_dirpath: Path, *, only: set[str] | None = None) -> Built2:
+    """PROBE4: PROBE3's corrected rows, and checks of the published errata. `only` keeps
+    just the named groups, for trial runs."""
+    from ns32k_probe.probe2.model import PROBE4
+    from ns32k_probe.probe2.suite4 import CASES, GROUPS as GROUPS4
+    return build_timing(output_dirpath, PROBE4, CASES, GROUPS4, only=only)
+
+
 def build_timing(output_dirpath: Path, probe, cases, groups, *, only: set[str] | None = None) -> Built2:
     """A timing probe: its program, discs, ZIP and manifest, all named after it."""
     from ns32k_probe.probe2.generate import estimated_seconds, generate as generate2
