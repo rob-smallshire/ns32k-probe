@@ -20,5 +20,6 @@ both the start and the end.
 
 - Build: `84428AC6`, whose manifest (`manifest2-84428AC6.json`) is beside the results.
 - `RESULT2-report.txt` is the report generated from them.
+- `20261214-cruxinc-probe2-findings.md` describes what they show.
 
 `uv run ns32k-probe report results/2026-12-11-cruxinc/RESULT2 --manifest results/2026-12-11-cruxinc/manifest2-84428AC6.json`

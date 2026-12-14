@@ -33,8 +33,8 @@ CASES = {c.name: c for c in (
     Case("addd-rr", "ADDD R1, R0", 3, title="ADDD R1, R0"),
     Case("movqd", "MOVQD 1, R0", 3, title="MOVQD 1, R0"),
     Case("movd-imm", "MOVD H'12345678, R0", 6, title="MOVD H'12345678, R0"),
-    Case("movd-abs", "MOVD buf1, R0", 12, title="MOVD from an aligned absolute address"),
-    Case("movd-abs-odd", "MOVD buf1+1, R0", 16, title="MOVD from an odd absolute address"),
+    Case("movd-abs", "MOVD buf1, R0", 12, title="MOVD from program memory (PC relative), aligned"),
+    Case("movd-abs-odd", "MOVD buf1+1, R0", 16, title="MOVD from program memory (PC relative), odd"),
     Case("movd-rel", "MOVD 4(R3), R0", 12, title="MOVD from register relative, aligned"),
     Case("movd-rel-odd", "MOVD 5(R3), R0", 16, title="MOVD from register relative, odd"),
 
