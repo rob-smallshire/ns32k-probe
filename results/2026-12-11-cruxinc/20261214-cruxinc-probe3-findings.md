@@ -334,6 +334,10 @@ The time doesn't depend on the number of digits, and byte and double-word forms 
 
 ## Blocks and strings
 
+*Update, 2026-12-15:* PROBE4 timed blocks and `CMPS` again. Both operands of the block rows below
+had 4-byte displacements, which makes them 4 to 9 cycles slower than with 2-byte ones. PROBE4's
+findings also replace the `CMPSD` figure here.
+
 **Blocks.** MOVM and CMPM by length:
 
 | Instruction | Time |

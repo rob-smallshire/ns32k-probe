@@ -1,0 +1,446 @@
+NS32000 timing probe (PROBE4) results: build 1FAF34A8, 220 rows
+Pandora H'200; configuration H'1; runs started 2; finished
+Clock: 428 and 427 reads in 16 ticks, 6797 and 6800 in 256 (377 us a read). Cycles assume a 6 MHz CPU clock.
+Cycles are per execution of the instruction, after subtracting its baseline kernel.
+
+== errata-fpu: NS32081 Rev D errata, and how the FSR's TT field behaves
+MOVLF F2, F0 (0.0)                                         as the erratum says
+    FSR H'11: TT 1 (underflow), UF; R0 H'0; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 1: MOVLF of zero sets UF, and traps if UEN is set
+MOVLF F2, F0 (-0.0)                                        as the erratum says
+    FSR H'11: TT 1 (underflow), UF; R0 H'0; R1 H'0; flags Z; F0 H'80000000; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 1: MOVLF of zero sets UF, and traps if UEN is set
+MOVLF F2, F0 (1.5, a control)                              as documented
+    FSR H'0: TT 0 (none); R0 H'0; R1 H'0; flags Z; F0 H'3FC00000; F1 H'0
+MOVLF F2, F0 (2^-140: a real underflow, a control)         as documented
+    FSR H'11: TT 1 (underflow), UF; R0 H'0; R1 H'0; flags Z; F0 H'0; F1 H'0
+MOVLF F2, F0 with UEN set (0.0)                            as the erratum says
+    trapped FPU; FSR H'19: TT 1 (underflow), UEN, UF
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 1: MOVLF of zero sets UF, and traps if UEN is set
+MOVLF F2, F0 with UEN set (2^-140: a real underflow, a control) as documented
+    trapped FPU; FSR H'19: TT 1 (underflow), UEN, UF
+TRUNCFD F1, R0 (0)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'0; R1 H'0; flags NL; F0 H'0; F1 H'0
+TRUNCFD F1, R0 (1)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'1; R1 H'0; flags NL; F0 H'0; F1 H'3F800000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCFD F1, R0 (2)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'2; R1 H'0; flags NL; F0 H'0; F1 H'40000000
+TRUNCFD F1, R0 (3)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'3; R1 H'0; flags NL; F0 H'0; F1 H'40400000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCFD F1, R0 (4)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'4; R1 H'0; flags NL; F0 H'0; F1 H'40800000
+TRUNCFD F1, R0 (5)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'5; R1 H'0; flags NL; F0 H'0; F1 H'40A00000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCFD F1, R0 (7)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'7; R1 H'0; flags NL; F0 H'0; F1 H'40E00000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCFD F1, R0 (100)                                       as documented
+    FSR H'0: TT 0 (none); R0 H'64; R1 H'0; flags NL; F0 H'0; F1 H'42C80000
+TRUNCFD F1, R0 (101)                                       as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'65; R1 H'0; flags NL; F0 H'0; F1 H'42CA0000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCFD F1, R0 (-1)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFF; R1 H'0; flags NL; F0 H'0; F1 H'BF800000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCFD F1, R0 (-2)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFE; R1 H'0; flags NL; F0 H'0; F1 H'C0000000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCFD F1, R0 (-3)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFD; R1 H'0; flags NL; F0 H'0; F1 H'C0400000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCFD F1, R0 (-100)                                      as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFF9C; R1 H'0; flags NL; F0 H'0; F1 H'C2C80000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCFD F1, R0 (2.5, inexact: a control)                   as documented
+    FSR H'46: TT 6 (inexact), IF; R0 H'2; R1 H'0; flags NL; F0 H'0; F1 H'40200000
+TRUNCFD F1, R0 (-2.5, inexact: a control)                  as documented
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFE; R1 H'0; flags NL; F0 H'0; F1 H'C0200000
+TRUNCLD F2, R0 (0)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'0; R1 H'0; flags Z; F0 H'0; F1 H'0
+TRUNCLD F2, R0 (1)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'1; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCLD F2, R0 (2)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'2; R1 H'0; flags Z; F0 H'0; F1 H'0
+TRUNCLD F2, R0 (3)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'3; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCLD F2, R0 (4)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'4; R1 H'0; flags Z; F0 H'0; F1 H'0
+TRUNCLD F2, R0 (5)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'5; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCLD F2, R0 (7)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'7; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCLD F2, R0 (100)                                       as documented
+    FSR H'0: TT 0 (none); R0 H'64; R1 H'0; flags Z; F0 H'0; F1 H'0
+TRUNCLD F2, R0 (101)                                       as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'65; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCLD F2, R0 (-1)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFF; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCLD F2, R0 (-2)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFE; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCLD F2, R0 (-3)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFD; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCLD F2, R0 (-100)                                      as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFF9C; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+TRUNCLD F2, R0 (2.5, inexact: a control)                   as documented
+    FSR H'46: TT 6 (inexact), IF; R0 H'2; R1 H'0; flags Z; F0 H'0; F1 H'0
+TRUNCLD F2, R0 (-2.5, inexact: a control)                  as documented
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFE; R1 H'0; flags Z; F0 H'0; F1 H'0
+ROUNDFD F1, R0 (0)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'0; R1 H'0; flags NL; F0 H'0; F1 H'0
+ROUNDFD F1, R0 (1)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'1; R1 H'0; flags NL; F0 H'0; F1 H'3F800000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDFD F1, R0 (2)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'2; R1 H'0; flags NL; F0 H'0; F1 H'40000000
+ROUNDFD F1, R0 (3)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'3; R1 H'0; flags NL; F0 H'0; F1 H'40400000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDFD F1, R0 (4)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'4; R1 H'0; flags NL; F0 H'0; F1 H'40800000
+ROUNDFD F1, R0 (5)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'5; R1 H'0; flags NL; F0 H'0; F1 H'40A00000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDFD F1, R0 (7)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'7; R1 H'0; flags NL; F0 H'0; F1 H'40E00000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDFD F1, R0 (100)                                       as documented
+    FSR H'0: TT 0 (none); R0 H'64; R1 H'0; flags NL; F0 H'0; F1 H'42C80000
+ROUNDFD F1, R0 (101)                                       as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'65; R1 H'0; flags NL; F0 H'0; F1 H'42CA0000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDFD F1, R0 (-1)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFF; R1 H'0; flags NL; F0 H'0; F1 H'BF800000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDFD F1, R0 (-2)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFE; R1 H'0; flags NL; F0 H'0; F1 H'C0000000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDFD F1, R0 (-3)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFD; R1 H'0; flags NL; F0 H'0; F1 H'C0400000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDFD F1, R0 (-100)                                      as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFF9C; R1 H'0; flags NL; F0 H'0; F1 H'C2C80000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDFD F1, R0 (2.5, inexact: a control)                   as documented
+    FSR H'46: TT 6 (inexact), IF; R0 H'2; R1 H'0; flags NL; F0 H'0; F1 H'40200000
+ROUNDFD F1, R0 (-2.5, inexact: a control)                  as documented
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFE; R1 H'0; flags NL; F0 H'0; F1 H'C0200000
+ROUNDLD F2, R0 (0)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'0; R1 H'0; flags Z; F0 H'0; F1 H'0
+ROUNDLD F2, R0 (1)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'1; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDLD F2, R0 (2)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'2; R1 H'0; flags Z; F0 H'0; F1 H'0
+ROUNDLD F2, R0 (3)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'3; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDLD F2, R0 (4)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'4; R1 H'0; flags Z; F0 H'0; F1 H'0
+ROUNDLD F2, R0 (5)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'5; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDLD F2, R0 (7)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'7; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDLD F2, R0 (100)                                       as documented
+    FSR H'0: TT 0 (none); R0 H'64; R1 H'0; flags Z; F0 H'0; F1 H'0
+ROUNDLD F2, R0 (101)                                       as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'65; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDLD F2, R0 (-1)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFF; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDLD F2, R0 (-2)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFE; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDLD F2, R0 (-3)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFD; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDLD F2, R0 (-100)                                      as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFF9C; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+ROUNDLD F2, R0 (2.5, inexact: a control)                   as documented
+    FSR H'46: TT 6 (inexact), IF; R0 H'2; R1 H'0; flags Z; F0 H'0; F1 H'0
+ROUNDLD F2, R0 (-2.5, inexact: a control)                  as documented
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFE; R1 H'0; flags Z; F0 H'0; F1 H'0
+FLOORFD F1, R0 (0)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'0; R1 H'0; flags NL; F0 H'0; F1 H'0
+FLOORFD F1, R0 (1)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'1; R1 H'0; flags NL; F0 H'0; F1 H'3F800000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORFD F1, R0 (2)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'2; R1 H'0; flags NL; F0 H'0; F1 H'40000000
+FLOORFD F1, R0 (3)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'3; R1 H'0; flags NL; F0 H'0; F1 H'40400000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORFD F1, R0 (4)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'4; R1 H'0; flags NL; F0 H'0; F1 H'40800000
+FLOORFD F1, R0 (5)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'5; R1 H'0; flags NL; F0 H'0; F1 H'40A00000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORFD F1, R0 (7)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'7; R1 H'0; flags NL; F0 H'0; F1 H'40E00000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORFD F1, R0 (100)                                       as documented
+    FSR H'0: TT 0 (none); R0 H'64; R1 H'0; flags NL; F0 H'0; F1 H'42C80000
+FLOORFD F1, R0 (101)                                       as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'65; R1 H'0; flags NL; F0 H'0; F1 H'42CA0000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORFD F1, R0 (-1)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFF; R1 H'0; flags NL; F0 H'0; F1 H'BF800000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORFD F1, R0 (-2)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFE; R1 H'0; flags NL; F0 H'0; F1 H'C0000000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORFD F1, R0 (-3)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFD; R1 H'0; flags NL; F0 H'0; F1 H'C0400000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORFD F1, R0 (-100)                                      as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFF9C; R1 H'0; flags NL; F0 H'0; F1 H'C2C80000
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORFD F1, R0 (2.5, inexact: a control)                   as documented
+    FSR H'46: TT 6 (inexact), IF; R0 H'2; R1 H'0; flags NL; F0 H'0; F1 H'40200000
+FLOORFD F1, R0 (-2.5, inexact: a control)                  as documented
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFD; R1 H'0; flags NL; F0 H'0; F1 H'C0200000
+FLOORLD F2, R0 (0)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'0; R1 H'0; flags Z; F0 H'0; F1 H'0
+FLOORLD F2, R0 (1)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'1; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORLD F2, R0 (2)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'2; R1 H'0; flags Z; F0 H'0; F1 H'0
+FLOORLD F2, R0 (3)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'3; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORLD F2, R0 (4)                                         as documented
+    FSR H'0: TT 0 (none); R0 H'4; R1 H'0; flags Z; F0 H'0; F1 H'0
+FLOORLD F2, R0 (5)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'5; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORLD F2, R0 (7)                                         as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'7; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORLD F2, R0 (100)                                       as documented
+    FSR H'0: TT 0 (none); R0 H'64; R1 H'0; flags Z; F0 H'0; F1 H'0
+FLOORLD F2, R0 (101)                                       as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'65; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORLD F2, R0 (-1)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFF; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORLD F2, R0 (-2)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFE; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORLD F2, R0 (-3)                                        as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFD; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORLD F2, R0 (-100)                                      as the erratum says
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFF9C; R1 H'0; flags Z; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF
+FLOORLD F2, R0 (2.5, inexact: a control)                   as documented
+    FSR H'46: TT 6 (inexact), IF; R0 H'2; R1 H'0; flags Z; F0 H'0; F1 H'0
+FLOORLD F2, R0 (-2.5, inexact: a control)                  as documented
+    FSR H'46: TT 6 (inexact), IF; R0 H'FFFFFFFD; R1 H'0; flags Z; F0 H'0; F1 H'0
+TRUNCFD F1, R0 with IEN set (-3.0)                         as the erratum says
+    trapped FPU; FSR H'66: TT 6 (inexact), IEN, IF
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF; with IEN set, so it would trap
+TRUNCFD F1, R0 with IEN set (3.0)                          as the erratum says
+    trapped FPU; FSR H'66: TT 6 (inexact), IEN, IF
+    erratum: UI85 [pdf 8], NS32081 Rev D, item 3: some odd whole values and all negative ones set IF; with IEN set, so it would trap
+TRUNCFD F1, R0 with IEN set (2.0, a control)               as documented
+    FSR H'20: TT 0 (none), IEN; R0 H'2; R1 H'0; flags NL; F0 H'0; F1 H'40000000
+TRUNCFD F1, R0 with IEN set (2.5: really inexact, a control) as documented
+    trapped FPU; FSR H'66: TT 6 (inexact), IEN, IF
+ADDF F1, F0 (1 + 1.5 x 2^-30: inexact, trap disabled)      as documented
+    FSR H'46: TT 6 (inexact), IF; R0 H'0; R1 H'0; flags NL; F0 H'3F800000; F1 H'30C00000
+    erratum: UI85 [pdf 9], NS32081 documentation clarification, item 3: TT is set anyway
+ADDF F1, F0 then MOVF F0, F2 (the MOVF clears TT; IF stays) as documented
+    FSR H'40: TT 0 (none), IF; R0 H'0; R1 H'0; flags NL; F0 H'3F800000; F1 H'30C00000
+    erratum: UI85 [pdf 9], NS32081 documentation clarification, item 4
+LFSR H'3 (TT = 3) (LFSR loads TT as given)                 as documented
+    FSR H'3: TT 3 (divide by zero); R0 H'0; R1 H'0; flags NL; F0 H'0; F1 H'0
+    erratum: UI85 [pdf 9], NS32081 documentation clarification, item 4
+
+== errata-cpu: NS32016 Rev N errata that are safe to run
+ADDR R2[R4:B], R0, alone (R2 = 1000, R4 = 5)               as documented
+    R0 H'3ED; R1 H'3; flags Z
+ADDR R2[R4:D], R0, alone (R2 = 1000, R4 = 5)               as documented
+    R0 H'3FC; R1 H'3; flags Z
+CVTP R1, R2[R4:B], R0, alone (R1 = 3, R2 = 1000, R4 = 5)   as documented
+    R0 H'1F6B; R1 H'3; flags Z
+CHECKD R0, R2[R4:B], R1, alone (bounds 100 and 10, R1 = 50) as documented
+    R0 H'28; R1 H'32; flags Z
+ADDR R2[R4:B], R0, after ADDQD 1, R5 (R2 = 1000, R4 = 5)   as documented
+    R0 H'3ED; R1 H'3; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 5: after an operand of access class rmw, Rj[Rx:i] may give the wrong address
+ADDR R2[R4:D], R0, after ADDQD 1, R5 (R2 = 1000, R4 = 5)   as documented
+    R0 H'3FC; R1 H'3; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 5: after an operand of access class rmw, Rj[Rx:i] may give the wrong address
+CVTP R1, R2[R4:B], R0, after ADDQD 1, R5 (R1 = 3, R2 = 1000, R4 = 5) as documented
+    R0 H'1F6B; R1 H'3; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 5: after an operand of access class rmw, Rj[Rx:i] may give the wrong address
+CHECKD R0, R2[R4:B], R1, after ADDQD 1, R5 (bounds 100 and 10, R1 = 50) as documented
+    R0 H'28; R1 H'32; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 5: after an operand of access class rmw, Rj[Rx:i] may give the wrong address
+ADDR R2[R4:B], R0, after ADDD R1, 0(R3) (R2 = 1000, R4 = 5) as documented
+    R0 H'3ED; R1 H'3; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 5: after an operand of access class rmw, Rj[Rx:i] may give the wrong address
+ADDR R2[R4:D], R0, after ADDD R1, 0(R3) (R2 = 1000, R4 = 5) as documented
+    R0 H'3FC; R1 H'3; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 5: after an operand of access class rmw, Rj[Rx:i] may give the wrong address
+CVTP R1, R2[R4:B], R0, after ADDD R1, 0(R3) (R1 = 3, R2 = 1000, R4 = 5) as documented
+    R0 H'1F6B; R1 H'3; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 5: after an operand of access class rmw, Rj[Rx:i] may give the wrong address
+CHECKD R0, R2[R4:B], R1, after ADDD R1, 0(R3) (bounds 100 and 10, R1 = 50) as documented
+    R0 H'28; R1 H'32; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 5: after an operand of access class rmw, Rj[Rx:i] may give the wrong address
+ADDR 0(R2)[R4:B], R0, after ADDD R1, 0(R3) (the erratum's workaround) as documented
+    R0 H'3ED; R1 H'3; flags Z
+ASHD R2, TOS (H'1 by 3)                                    as documented
+    R0 H'8; R1 H'1; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 6: a shift to TOS may get the count's sign and size wrong
+ASHD 3, TOS (H'1 by 3)                                     as documented
+    R0 H'8; R1 H'1; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 6: a shift to TOS may get the count's sign and size wrong
+ASHD R2, TOS (H'FFFFFFF0 by -2)                            as documented
+    R0 H'FFFFFFFC; R1 H'FFFFFFF0; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 6: a shift to TOS may get the count's sign and size wrong
+ASHD -2, TOS (H'FFFFFFF0 by -2)                            as documented
+    R0 H'FFFFFFFC; R1 H'FFFFFFF0; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 6: a shift to TOS may get the count's sign and size wrong
+ASHD R2, 0(SP) (H'FFFFFFF0 by -2, the erratum's workaround) as documented
+    R0 H'FFFFFFFC; R1 H'FFFFFFF0; flags Z
+LSHD R2, TOS (H'80000000 by -4)                            as documented
+    R0 H'8000000; R1 H'80000000; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 6: a shift to TOS may get the count's sign and size wrong
+LSHD -4, TOS (H'80000000 by -4)                            as documented
+    R0 H'8000000; R1 H'80000000; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 6: a shift to TOS may get the count's sign and size wrong
+LSHD R2, TOS (H'1 by 31)                                   as documented
+    R0 H'80000000; R1 H'1; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 6: a shift to TOS may get the count's sign and size wrong
+LSHD 31, TOS (H'1 by 31)                                   as documented
+    R0 H'80000000; R1 H'1; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 6: a shift to TOS may get the count's sign and size wrong
+ASHW R2, TOS (H'1 by 3)                                    as documented
+    R0 H'8; R1 H'1; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 6: a shift to TOS may get the count's sign and size wrong
+ASHW 3, TOS (H'1 by 3)                                     as documented
+    R0 H'8; R1 H'1; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 6: a shift to TOS may get the count's sign and size wrong
+LSHW R2, TOS (H'8000 by -4)                                as documented
+    R0 H'800; R1 H'8000; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 6: a shift to TOS may get the count's sign and size wrong
+LSHW -4, TOS (H'8000 by -4)                                as documented
+    R0 H'800; R1 H'8000; flags Z
+    erratum: UI85 [pdf 3], NS32016 Rev N, item 6: a shift to TOS may get the count's sign and size wrong
+
+== modes: PC-relative, register-relative and absolute, by displacement length
+the loop alone (ACBD per 8 bodies)                             2.54 cycles  (kernel 2.54)
+MOVD from program memory, 1-byte displacement, aligned        16.06 cycles  (kernel 18.60)
+MOVD from register relative, 1-byte displacement, aligned     16.06 cycles  (kernel 18.60)
+MOVD from program memory, 1-byte displacement, odd            19.96 cycles  (kernel 22.49)
+MOVD from register relative, 1-byte displacement, odd         19.96 cycles  (kernel 22.49)
+MOVD from program memory, 2-byte displacement, aligned        16.70 cycles  (kernel 19.24)
+MOVD from register relative, 2-byte displacement, aligned     16.70 cycles  (kernel 19.24)
+MOVD from absolute, 2-byte displacement, aligned              16.70 cycles  (kernel 19.24)
+MOVD from program memory, 2-byte displacement, odd            20.93 cycles  (kernel 23.47)
+MOVD from register relative, 2-byte displacement, odd         20.94 cycles  (kernel 23.47)
+MOVD from absolute, 2-byte displacement, odd                  20.93 cycles  (kernel 23.47)
+MOVD from program memory, 4-byte displacement, aligned        20.87 cycles  (kernel 23.41)
+MOVD from register relative, 4-byte displacement, aligned     20.87 cycles  (kernel 23.41)
+MOVD from absolute, 4-byte displacement, aligned              20.87 cycles  (kernel 23.41)
+MOVD from program memory, 4-byte displacement, odd            24.98 cycles  (kernel 27.52)
+MOVD from register relative, 4-byte displacement, odd         24.98 cycles  (kernel 27.52)
+MOVD from absolute, 4-byte displacement, odd                  24.98 cycles  (kernel 27.52)
+
+== blocks: MOVM and CMPM with legal lengths
+the loop alone (ACBD per 8 bodies)                             2.54 cycles  (kernel 2.54)
+MOVMB buf1, buf2: 1 element                                   39.45 cycles  (kernel 41.99)
+MOVMB buf1, buf2: 2 elements                                  49.88 cycles  (kernel 52.41)
+MOVMB buf1, buf2: 3 elements                                  60.03 cycles  (kernel 62.57)
+MOVMB buf1, buf2: 4 elements                                  69.81 cycles  (kernel 72.34)
+MOVMB buf1, buf2: 5 elements                                  80.52 cycles  (kernel 83.06)
+MOVMB buf1, buf2: 8 elements                                 111.43 cycles  (kernel 113.97)
+MOVMB buf1, buf2: 12 elements                                151.35 cycles  (kernel 153.89)
+MOVMB buf1, buf2: 15 elements                                182.28 cycles  (kernel 184.81)
+MOVMB buf1, buf2: 16 elements                                191.73 cycles  (kernel 194.27)
+MOVMW buf1, buf2: 1 element                                   42.42 cycles  (kernel 44.95)
+MOVMW buf1, buf2: 2 elements                                  52.54 cycles  (kernel 55.07)
+MOVMW buf1, buf2: 3 elements                                  63.29 cycles  (kernel 65.83)
+MOVMW buf1, buf2: 4 elements                                  72.95 cycles  (kernel 75.48)
+MOVMW buf1, buf2: 6 elements                                  93.78 cycles  (kernel 96.31)
+MOVMW buf1, buf2: 8 elements                                 114.91 cycles  (kernel 117.44)
+MOVMD buf1, buf2: 1 element                                   51.86 cycles  (kernel 54.40)
+MOVMD buf1, buf2: 2 elements                                  70.03 cycles  (kernel 72.57)
+MOVMD buf1, buf2: 3 elements                                  89.38 cycles  (kernel 91.92)
+MOVMD buf1, buf2: 4 elements                                 107.51 cycles  (kernel 110.05)
+MOVMW buf1+1, buf2+1: 4 elements, odd                        107.14 cycles  (kernel 109.68)
+MOVMD buf1+1, buf2+1: 1 element, odd                          60.15 cycles  (kernel 62.69)
+MOVMD buf1+1, buf2+1: 4 elements, odd                        140.66 cycles  (kernel 143.20)
+CMPMB buf1, buf2: 1 element, equal                            46.57 cycles  (kernel 49.11)
+CMPMB buf1, buf2: 2 elements, equal                           62.95 cycles  (kernel 65.49)
+CMPMB buf1, buf2: 4 elements, equal                           95.64 cycles  (kernel 98.18)
+CMPMB buf1, buf2: 8 elements, equal                          161.33 cycles  (kernel 163.87)
+CMPMB buf1, buf2: 16 elements, equal                         292.88 cycles  (kernel 295.42)
+CMPMW buf1, buf2: 1 element, equal                            49.87 cycles  (kernel 52.41)
+CMPMW buf1, buf2: 4 elements, equal                           99.43 cycles  (kernel 101.97)
+CMPMW buf1, buf2: 8 elements, equal                          165.34 cycles  (kernel 167.88)
+CMPMD buf1, buf2: 1 element, equal                            58.86 cycles  (kernel 61.40)
+CMPMD buf1, buf2: 2 elements, equal                           83.29 cycles  (kernel 85.83)
+CMPMD buf1, buf2: 3 elements, equal                          108.07 cycles  (kernel 110.61)
+CMPMD buf1, buf2: 4 elements, equal                          133.21 cycles  (kernel 135.75)
+CMPMB buf1, buf2: 16 elements, differing at byte 0            44.89 cycles  (kernel 47.43)
+CMPMB buf1, buf2: 16 elements, differing at byte 8           175.54 cycles  (kernel 178.07)
+CMPMB buf1, buf2: 16 elements, differing at byte 15          291.54 cycles  (kernel 294.08)
+CMPMD buf1, buf2: 4 elements, differing in the first          57.25 cycles  (kernel 59.78)
+
+== strings: CMPS over equal buffers, and stopping at a difference
+the loop alone (ACBD per 8 bodies)                             2.54 cycles  (kernel 2.54)
+string set-up, two strings (baseline)                         20.87 cycles  (kernel 23.40)
+
+CMPSB, R5 elements, equal: R5 varied (count R5)
+             H'0     14.29 cycles  (kernel 37.69)
+             H'1    101.31 cycles  (kernel 124.72)
+             H'2    143.53 cycles  (kernel 166.94)
+             H'4    229.96 cycles  (kernel 253.36)
+             H'8    403.71 cycles  (kernel 427.11)
+            H'10    746.05 cycles  (kernel 769.45)
+            H'20   1434.07 cycles  (kernel 1457.48)
+            H'40   2810.43 cycles  (kernel 2833.83)
+            H'80   5563.88 cycles  (kernel 5587.28)
+
+CMPSW, R5 elements, equal: R5 varied (count R5)
+             H'0     14.59 cycles  (kernel 37.99)
+             H'1    101.01 cycles  (kernel 124.42)
+             H'2    143.53 cycles  (kernel 166.94)
+             H'4    229.96 cycles  (kernel 253.36)
+             H'8    404.01 cycles  (kernel 427.42)
+            H'10    746.05 cycles  (kernel 769.45)
+            H'20   1434.07 cycles  (kernel 1457.48)
+            H'40   2810.13 cycles  (kernel 2833.53)
+
+CMPSD, R5 elements, equal: R5 varied (count R5)
+             H'0     14.29 cycles  (kernel 37.69)
+             H'1    108.43 cycles  (kernel 131.83)
+             H'2    160.18 cycles  (kernel 183.59)
+             H'4    263.25 cycles  (kernel 286.66)
+             H'8    473.62 cycles  (kernel 497.02)
+            H'10    885.90 cycles  (kernel 909.30)
+            H'20   1713.61 cycles  (kernel 1737.02)
+CMPSB, count 64, differing at byte 0                          82.88 cycles  (kernel 106.29)
+CMPSB, count 64, differing at byte 1                         125.86 cycles  (kernel 149.27)
+CMPSB, count 64, differing at byte 8                         427.65 cycles  (kernel 451.06)
+CMPSB, count 64, differing at byte 32                       1460.43 cycles  (kernel 1483.83)

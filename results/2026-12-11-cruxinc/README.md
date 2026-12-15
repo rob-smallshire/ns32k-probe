@@ -38,3 +38,16 @@ read 423 times in 16 ticks and 6745 and 6742 times in 256, at the start and the 
 - `20261214-cruxinc-probe3-findings.md` describes what they show.
 
 `uv run ns32k-probe report results/2026-12-11-cruxinc/RESULT3`
+
+## PROBE4
+
+Received 2026-12-15 as a bare `RESULT4` file, 7296 bytes, SHA-256
+`3ff6f694a79aaf1dfb345dda5358ba0958f03e14da880359697a8378d6935064`. Finished. Elliot ran it twice;
+the second run kept the rows already saved, so it isn't an independent repeat. The clock read 428 and 427 times in 16 ticks and 6797 and 6800
+times in 256, at the start and the end.
+
+- Build: `1FAF34A8`, whose manifest (`manifest4-1FAF34A8.json`) is beside the results.
+- `RESULT4-report.txt` is the report generated from them.
+- `20261215-cruxinc-probe4-findings.md` describes what they show.
+
+`uv run ns32k-probe report results/2026-12-11-cruxinc/RESULT4`
