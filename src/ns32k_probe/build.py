@@ -120,6 +120,21 @@ def build4(output_dirpath: Path, *, only: set[str] | None = None) -> Built2:
     return build_timing(output_dirpath, PROBE4, CASES, GROUPS4, only=only)
 
 
+def build5(output_dirpath: Path, *, only: set[str] | None = None) -> Built2:
+    """PROBE5: the Tube's speed. `only` keeps just the named groups, for trial runs."""
+    from ns32k_probe.probe5.generate import HostBuildError, generate as generate5
+    from ns32k_probe.probe5.suite import GROUPS as GROUPS5
+
+    output_dirpath.mkdir(parents=True, exist_ok=True)
+    try:
+        source, manifest = generate5(tuple(g for g in GROUPS5 if only is None or g.name in only))
+    except HostBuildError as exc:
+        raise BuildError(str(exc)) from None
+    source_filepath = output_dirpath / "probe5.s"
+    source_filepath.write_text(source)
+    return _package(output_dirpath, "PROBE5", 5, _assemble(source_filepath), manifest, 300.0)
+
+
 def build_timing(output_dirpath: Path, probe, cases, groups, *, only: set[str] | None = None) -> Built2:
     """A timing probe: its program, discs, ZIP and manifest, all named after it."""
     from ns32k_probe.probe2.generate import estimated_seconds, generate as generate2
@@ -131,6 +146,14 @@ def build_timing(output_dirpath: Path, probe, cases, groups, *, only: set[str] |
     source_filepath = output_dirpath / f"{stem}.s"
     source_filepath.write_text(generated.source)
     assembly = _assemble(source_filepath)
+    return _package(output_dirpath, name, probe.number, assembly, generated.manifest,
+                    estimated_seconds(generated.manifest, cases))
+
+
+def _package(output_dirpath: Path, name: str, number: int, assembly, manifest: dict,
+             seconds: float) -> Built2:
+    """A probe's program, discs, ZIP and manifest."""
+    stem = name.lower()
     binary_filepath = output_dirpath / name
     write_binary(assembly, binary_filepath)
     write_inf(binary_filepath, name, assembly.origin, assembly.entry, len(assembly.image))
@@ -142,11 +165,11 @@ def build_timing(output_dirpath: Path, probe, cases, groups, *, only: set[str] |
     write_ssd(ssd_filepath, assembly.image, assembly.origin, assembly.entry, name=name)
     zip_filepath = output_dirpath / f"{stem}.zip"
     write_zip(zip_filepath, program, new=True)
-    manifest_filepath = output_dirpath / f"manifest{probe.number}-{generated.suite_hash:08X}.json"
-    manifest_filepath.write_text(json.dumps(generated.manifest, indent=1))
+    manifest_filepath = output_dirpath / f"manifest{number}-{manifest['hash']:08X}.json"
+    manifest_filepath.write_text(json.dumps(manifest, indent=1))
     return Built2(binary_filepath, disc_filepath, ssd_filepath, zip_filepath, manifest_filepath,
-                  len(assembly.image), generated.suite_hash, len(generated.manifest["rows"]),
-                  estimated_seconds(generated.manifest, cases))
+                  len(assembly.image), manifest["hash"], len(manifest["rows"]),
+                  seconds)
 
 
 def _assemble(source_filepath: Path):

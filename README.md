@@ -214,12 +214,60 @@ server, and perhaps half an hour from a floppy disc. A check is marked `.` or, i
 `T`; several checks are expected to trap. The catalogue is in `ns32k_probe/probe2/suite4.py`,
 and each build writes `manifest4-HASH.json`.
 
+## PROBE5: the speed of the Tube
+
+PROBE5 has a program at each end. `data/tube.s` runs on the 32016 and `data/tubehost.6502` on
+the BBC. They are one file to run: the 32016 program carries the 6502 code, writes it into the
+BBC at &2000 with `OS_WORD` 6, checks it, and calls it through `USERV` with `*LINE`.
+
+It measures:
+- **Streams:** bytes a second each way through registers 1 to 4, with both ends polling, and
+  through register 3 in pairs.
+- **Round trips:** a byte there and back, by polling and by NMI, and the cost of setting up a
+  transfer.
+- **Contention:** whether the 32016 slows down when both processors use the Tube at once. Acorn's
+  service manual says that its clock can pause.
+- **System calls:** what `OS_BYTE`, `OS_WORD`, `OS_WRCH` and others cost under Pandora.
+- **Pace limits:** the fastest the BBC can go without polling before bytes are lost. This is done
+  for the six transfer types of the BBC's Tube code (&0406), with Pandora's own handlers, and for
+  register 3 with a plain polling loop on the 32016. Every byte is checked.
+- **Lead times:** how long the BBC must wait before a transfer's first byte.
+
+**Running it** is like the others, with `PROBE5` as the program:
+- the discs are `probe5.adl` and `probe5.ssd`, and the ZIP is `probe5.zip`;
+- the only file it writes is `RESULT5`.
+
+It takes four or five minutes. It works on a Model B or a Master, and uses &2000 to &2FFF and
+&70 to &7E in the BBC, and timer 2 of the user VIA. It turns the BBC's interrupts off during each
+test, so **the BBC's clock loses time**. Econet NMIs can't be turned off, so each test is repeated
+and the report uses the shortest time.
+
+| Mark | Meaning |
+|---|---|
+| `.` | Every byte was right |
+| `x` | Some bytes were wrong. Expected at the fast end of the pace sweeps |
+| `-` | Skipped: the eight slower paces before it all failed |
+| `H` | Did not finish on an earlier run |
+
+**If nothing new appears for a minute**, press BREAK and run it again. It marks the rest of the
+group it was in as hung, and goes on to the next. It won't start if `RESULT5` is from a finished
+run or another build, so rename that first to repeat a run.
+
+**In emulators** the programs work, but the speeds mean little:
+- **B-Em** runs every test without an error, but doesn't time the 32016's instructions accurately.
+- **MAME** shows errors that come from its model of the Tube. In pairs to the BBC, register 3's
+  status doesn't show that a pair is waiting. In types 6 and 7, the status's unused bits read 0
+  and not 1, which Pandora takes as ready.
+
+Building it needs `beebasm` on the PATH. The catalogue is in `ns32k_probe/probe5/suite.py`, and
+each build writes `manifest5-HASH.json`.
+
 ## For the developer
 
 ```sh
 uv sync
 uv run ns32k-probe build              # writes build/probe.adl, probe.ssd, probe.zip, PROBE, manifest,
-                                      # and the same for PROBE2 to PROBE4 (probe2.adl, ...,
+                                      # and the same for PROBE2 to PROBE5 (probe2.adl, ...,
                                       # manifest2-HASH.json; and so on)
 uv run ns32k-probe report run.adl      # an ADFS or DFS disc image, a ZIP, or a RESULTS, RESULT2,
                                       # RESULT3 or RESULT4 file
@@ -235,7 +283,7 @@ build that has been sent out.
 
 `tools/bem-run.sh DISC [SECONDS [PROGRAM]]` runs a disc in a private copy of B-Em (BBC Master
 128 with the 32016, sound off), so that a build can be checked before it is sent; give
-`PROBE2`, `PROBE3` or `PROBE4` as the program, and enough seconds, for the timing probes.
+`PROBE2` to `PROBE5` as the program, and enough seconds, for the timing probes.
 `build2(..., only={"method"})`, `build3(..., only={"loss"})` and `build4(..., only={"errata-fpu"})`
 in `build.py` make a timing probe of just the named groups, for quick trials.
 

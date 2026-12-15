@@ -1,0 +1,472 @@
+\ tubehost.6502: the BBC's half of PROBE5, which measures the Tube.
+\
+\ The 32016 half (tube.s) carries this code, writes it to &2000 in the BBC with OS_WORD 6, and
+\ points USERV at it. "*LINE T" then starts a session of one test. The session answers the
+\ *LINE at once, as the Tube host would, so that Pandora returns to tube.s while this code still
+\ has the BBC. The two then talk through register 2. When the session ends, the MOS answers the
+\ *LINE a second time, and tube.s discards that byte.
+\
+\ A session: the 32016 sends six parameters; this sends ACK; then for each repetition the 32016
+\ sends READY, this sends GO and runs the test, and sends five bytes: the time taken in
+\ microseconds (2), &20 if the timer ran out (1), and the bytes received wrongly (2).
+\ At the end this sends ACK, and the 32016 puts a dummy byte in register 3 and sends READY.
+\
+\ Times come from timer 2 of the user VIA, which counts microseconds. Interrupts are off
+\ throughout, so the BBC's clock loses time. NMIs (Econet, disc) can't be stopped.
+
+USERV = &0200
+TUBE_ENTRY = &0406
+S1 = &FEE0 : D1 = &FEE1 : S2 = &FEE2 : D2 = &FEE3
+S3 = &FEE4 : D3 = &FEE5
+T2L = &FE68 : T2H = &FE69 : ACR = &FE6B : IFR = &FE6D : IER = &FE6E
+
+CLAIM = &CE                     \ claim and release the Tube as user &0E
+RELEASE = &8E
+
+SLIDE = 100                     \ bytes in a clock slide: waits of 2 to 101 cycles
+
+ORG &70
+.ptr        SKIP 2
+.params
+.kind       SKIP 1              \ which test: an index into tests
+.reg        SKIP 1              \ status register's low byte (&E0...), or transfer type 0-7
+.wait       SKIP 1              \ extra cycles in each turn of a paced loop, 0 to SLIDE-1
+.pages      SKIP 1              \ 256-byte pages, 1 to 4
+.reps       SKIP 1
+.aux        SKIP 1              \ echo: the register to answer on; contention: how the BBC
+                                \ behaves; paced: units of about 10 us before the first byte
+.flags      SKIP 1              \ the Tube's control flags as found
+.old_acr    SKIP 1
+.elapsed    SKIP 2
+.ran_out    SKIP 1
+.wrong      SKIP 2
+.ZP_END
+
+ORG &2000
+.begin
+\ Filled in by tube.s.
+.old_userv  EQUW 0              \ &2000
+.source     EQUD 0              \ &2002: 32016 address of the data it sends
+.target     EQUD 0              \ &2006: and of the buffer it receives into
+\ &200A
+.userv
+        CMP #1 : BEQ line
+        CMP #&E0 : BCS unknown  \ OSWORD &E0 and up: do nothing, for timing
+        JMP (old_userv)
+.line
+        STX ptr : STY ptr+1
+        LDY #0 : LDA (ptr),Y
+        CMP #'T' : BEQ session
+.unknown
+        RTS
+
+.session
+        PHP : SEI : CLD
+        LDA #&7F : JSR send     \ the answer to *LINE: Pandora returns to tube.s
+        LDX #0
+.get_params
+        JSR receive : STA params,X
+        INX : CPX #6 : BNE get_params
+
+        LDA #&20 : STA IER      \ no interrupt from timer 2
+        LDA ACR : STA old_acr
+        AND #&DF : STA ACR      \ timer 2 counts microseconds
+        LDA S1 : AND #&1F : STA flags
+        LDX kind
+        LDA raw_tests,X : BEQ official
+        LDA #&1E : STA S1       \ no parasite interrupts, one-byte register 3
+        BIT D3 : BIT D3         \ empty register 3 towards the BBC
+.official
+        LDA #'A' : JSR send
+
+.repetition
+        LDA #0 : STA wrong : STA wrong+1
+        JSR receive             \ READY
+        LDA kind : ASL A : TAX
+        LDA tests,X : STA ptr
+        LDA tests+1,X : STA ptr+1
+        JSR call
+        LDA elapsed : JSR send
+        LDA elapsed+1 : JSR send
+        LDA ran_out : JSR send
+        LDA wrong : JSR send
+        LDA wrong+1 : JSR send
+        DEC reps : BNE repetition
+
+        LDA #&1E : STA S1       \ flags off, then leave register 3 towards the BBC holding
+        BIT D3 : BIT D3         \ a byte, as a reset does: otherwise setting M causes an NMI
+        LDA #'A' : JSR send
+        JSR receive             \ READY: the byte is there
+        LDA flags : ORA #&80 : STA S1
+        LDA old_acr : STA ACR
+        PLP
+        RTS
+.call   JMP (ptr)
+
+.tests
+        EQUW t_null, t_stream_in, t_stream_out, t_pair_in, t_pair_out
+        EQUW t_echo, t_nmi, t_contend, t_official, t_paced, t_setup
+.raw_tests                      \ 1: the 32016's interrupts from the Tube are turned off
+        EQUB 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0
+
+.send   BIT S2 : BVC send : STA D2 : RTS
+.receive BIT S2 : BPL receive : LDA D2 : RTS
+
+\ Start the timer and say GO.
+.go     LDA #&FF : STA T2L : STA T2H
+        STA D2                  \ register 2 is empty: the 32016 is waiting for this
+        RTS
+
+.stop
+        LDA IFR : AND #&20 : STA ran_out
+.stop_read
+        LDX T2H : LDA T2L : CPX T2H : BNE stop_read
+        EOR #&FF : STA elapsed  \ &FFFF - count
+        TXA : EOR #&FF : STA elapsed+1
+        RTS
+
+\ Count the bytes of the buffer that differ from the pattern.
+.check
+{
+        LDA #HI(buffer) : STA compare+2
+        LDX pages : LDY #0
+.loop   LDA pattern,Y
+.compare CMP buffer,Y
+        BEQ same
+        INC wrong : BNE same : INC wrong+1
+.same   INY : BNE loop
+        INC compare+2
+        DEX : BNE loop
+        RTS
+}
+
+\ Spoil the buffer, so that bytes that never came are counted.
+.spoil
+{
+        LDA #HI(buffer) : STA store+2
+        LDX pages : LDY #0
+.loop   LDA pattern,Y : EOR #&FF
+.store  STA buffer,Y
+        INY : BNE loop
+        INC store+2
+        DEX : BNE loop
+        RTS
+}
+
+\ 0: nothing: the cost of starting and stopping the timer.
+.t_null JSR go
+        JMP stop
+
+\ 1: receive pages from register reg, polling for each byte.
+.t_stream_in
+{
+        JSR spoil
+        LDA reg : STA poll+1 : ORA #1 : STA data+1
+        LDA #HI(buffer) : STA store+2
+        JSR go
+        LDX pages : LDY #0
+.poll   BIT S1 : BPL poll
+.data   LDA D1
+.store  STA buffer,Y
+        INY : BNE poll
+        INC store+2
+        DEX : BNE poll
+        JSR stop
+        JMP check
+}
+
+\ 2: send pages to register reg, polling for each byte.
+.t_stream_out
+{
+        LDA reg : STA poll+1 : ORA #1 : STA data+1
+        JSR go
+        LDX pages : LDY #0
+.poll   BIT S1 : BVC poll
+        LDA pattern,Y
+.data   STA D1
+        INY : BNE poll
+        DEX : BNE poll
+        JMP stop
+}
+
+\ 3: receive pages through register 3, two bytes to a poll. The 32016 says when it has sent
+\ everything, so that this ends even if bytes were lost: the ULA's status in two-byte mode is
+\ not the same in every emulator.
+.t_pair_in
+{
+        JSR spoil
+        LDA #&90 : STA S1
+        LDA #HI(buffer) : STA store1+2 : STA store2+2
+        JSR go
+        LDX pages : LDY #0
+.poll   BIT S3 : BMI got
+        BIT S1 : BPL poll
+        BIT S3 : BPL lost       \ finished, and nothing is waiting
+.got    LDA D3
+.store1 STA buffer,Y
+        INY
+        LDA D3
+.store2 STA buffer,Y
+        INY : BNE poll
+        INC store1+2 : INC store2+2
+        DEX : BNE poll
+.lost   JSR stop
+.finished
+        BIT S1 : BPL finished
+        LDA D1
+        JMP check
+}
+
+\ 4: send pages through register 3, two bytes to a poll.
+.t_pair_out
+{
+        LDA #&90 : STA S1
+        JSR go
+        LDX pages : LDY #0
+.poll   BIT S3 : BVC poll
+        LDA pattern,Y : STA D3
+        INY
+        LDA pattern,Y : STA D3
+        INY : BNE poll
+        DEX : BNE poll
+        JMP stop
+}
+
+\ 6: send a byte on register 3, which interrupts the 32016 (NMI), and wait for its handler to
+\ answer on register 1, pages * 256 times. After each answer, wait 20.5 us (41 cycles) for the
+\ handler to return, so that NMIs never nest.
+.t_nmi
+{
+        LDA #&88 : STA S1       \ M on
+        LDA pages : STA wait
+        JSR go
+.taken  BIT S2 : BVC taken
+        LDY #0
+.out    STY D3
+.poll   BIT S1 : BPL poll
+        CPY D1 : BEQ right
+        INC wrong
+.right  LDX #8
+.delay  DEX : BNE delay
+        INY : BNE out
+        DEC wait : BNE out
+        JSR stop
+        LDA #&08 : STA S1
+        LDA #'S' : JMP send     \ the 32016 is waiting for this
+}
+
+\ 5: send a byte on register reg and wait for it to come back on register aux, pages * 256
+\ times.
+.t_echo
+{
+        LDA reg : ORA #1 : STA out+1
+        LDA aux : STA poll+1 : ORA #1 : STA in+1
+        JSR go
+.taken  BIT S2 : BVC taken      \ GO has been read
+        LDX pages : LDY #0
+.out    STY D1
+.poll   BIT S1 : BPL poll
+.in     CPY D1 : BEQ right
+        INC wrong
+.right  INY : BNE out
+        DEX : BNE out
+        JMP stop
+}
+
+\ 7: the 32016 runs a loop, and says when it has finished through register 1. Meanwhile:
+\ aux 0, look only every 50 us or so; 1, poll without pause; 2, read the Tube every 2 us.
+.t_contend
+{
+        JSR go
+        LDA aux : BEQ quiet
+        CMP #1 : BEQ poll
+.dense  FOR n, 1, 16 : BIT S1 : NEXT
+        BPL dense
+        BMI finished
+.poll   BIT S1 : BPL poll
+        BMI finished
+.quiet  LDX #19
+.delay  DEX : BNE delay
+        BIT S1 : BPL quiet
+.finished
+        JSR stop
+        LDA D1
+        RTS
+}
+
+\ 10: pages * 32 times: claim the Tube, start a transfer of type 1, and release it.
+.t_setup
+{
+        JSR go
+        LDA pages : ASL A : ASL A : ASL A : ASL A : ASL A : STA wait
+.again  JSR claim
+        LDA #1 : LDX #LO(target) : LDY #HI(target) : JSR TUBE_ENTRY
+        LDA #RELEASE : JSR TUBE_ENTRY
+        DEC wait : BNE again
+        JSR stop
+        JMP sent
+}
+
+.claim  LDA #CLAIM : JSR TUBE_ENTRY : BCC claim : RTS
+
+\ Tell the 32016 that everything has been sent or taken, and wait for it to say it has
+\ finished.
+.sent   LDA #'S' : JSR send
+.sent_wait
+        BIT S1 : BPL sent_wait
+        LDA D1
+        RTS
+
+\ 8: 256 bytes by the Tube host's transfer type reg, paced but not polled: Pandora's own
+\ handlers do the work in the 32016.
+.t_official
+{
+        JSR spoil
+        JSR set_pace
+        JSR go
+        JSR claim
+        LDX #LO(source) : LDY #HI(source)
+        LDA reg : LSR A : BCC address_set
+        LDX #LO(target) : LDY #HI(target)
+.address_set
+        LDA reg : JSR TUBE_ENTRY
+        JSR paced_bytes
+        JSR stop
+        LDA reg : CMP #6 : BCC byte_types
+        LDA #'S' : JSR send     \ a page type polls: the 32016 finishes when its handler has
+        JSR flush               \ all its bytes, so make up for any that were lost
+        JMP over
+.byte_types
+        JSR settle              \ let the last NMI finish
+        JSR sent
+.over   LDA #&18 : STA S1
+        LDA #RELEASE : JSR TUBE_ENTRY
+        LDA reg : LSR A : BCC check_in
+        RTS
+.check_in
+        JMP check
+}
+
+\ 9: as 8, but without the Tube host or Pandora: the 32016 polls register 3 in its fastest
+\ loop. reg 0, 2 to the BBC by ones, twos; 1, 3 from it.
+.t_paced
+{
+        JSR spoil
+        JSR set_pace
+        LDA reg : AND #2 : BEQ ones
+        LDA #&90 : STA S1
+.ones   JSR go
+        JSR paced_bytes
+        JSR stop
+        JSR flush
+        LDA reg : LSR A : BCC check_in
+        RTS
+.check_in
+        JMP check
+}
+
+\ Feed or drain register 3 until the 32016 says, through register 1, that it has finished.
+.flush
+{
+        LDA reg : LSR A : BCC drain
+.feed   BIT S1 : BMI finished
+        BIT S3 : BVC feed
+        LDA #0 : STA D3
+        JMP feed
+.drain  BIT S1 : BMI finished
+        BIT S3 : BPL drain
+        LDA D3
+        JMP drain
+.finished
+        LDA D1
+        RTS
+}
+
+.settle LDX #100                \ 250 us
+.settle_loop
+        DEX : BNE settle_loop
+        RTS
+
+\ Set where each loop enters its slide: wait cycles before the end.
+.set_pace
+        LDA #SLIDE-1 : SEC : SBC wait
+        STA ptr
+        CLC : ADC #LO(slide_in1) : STA jump_in1+1
+        LDA ptr : CLC : ADC #LO(slide_out1) : STA jump_out1+1
+        LDA ptr : CLC : ADC #LO(slide_in2) : STA jump_in2+1
+        LDA ptr : CLC : ADC #LO(slide_out2) : STA jump_out2+1
+        RTS
+
+\ Wait aux * 10 us, then move 256 bytes with the loop for reg.
+.paced_bytes
+{
+        LDX aux : BEQ ready
+.delay  LDY #3
+.delay2 DEY : BNE delay2
+        DEX : BNE delay
+.ready  LDY #0
+        LDA reg : CMP #6 : BCS single
+        AND #2 : BNE double
+.single LDA reg : LSR A : BCC in1
+        JMP loop_out1
+.in1    JMP loop_in1
+.double LDA reg : LSR A : BCC in2
+        JMP loop_out2
+.in2    JMP loop_in2
+}
+
+\ The paced loops. Each is within one page, so that its branch takes three cycles. Entering a
+\ slide n bytes before its last byte takes n + 2 cycles.
+
+MACRO CLOCK_SLIDE
+        FOR n, 1, SLIDE-2 : EQUB &C9 : NEXT
+        EQUB &C5, &EA
+ENDMACRO
+
+ALIGN &100
+.loop_in1                       \ 19 + wait cycles a byte
+        LDA D3 : STA buffer,Y
+.jump_in1 JMP slide_in1
+.slide_in1 CLOCK_SLIDE
+        INY : BNE loop_in1
+        RTS
+
+ALIGN &100
+.loop_out1                      \ 18 + wait cycles a byte
+        LDA pattern,Y : STA D3
+.jump_out1 JMP slide_out1
+.slide_out1 CLOCK_SLIDE
+        INY : BNE loop_out1
+        RTS
+
+ALIGN &100
+.loop_in2                       \ 30 + wait cycles a pair
+        LDA D3 : STA buffer,Y
+        INY
+        LDA D3 : STA buffer,Y
+.jump_in2 JMP slide_in2
+.slide_in2 CLOCK_SLIDE
+        INY : BNE loop_in2
+        RTS
+
+ALIGN &100
+.loop_out2                      \ 28 + wait cycles a pair
+        LDA pattern,Y : STA D3
+        INY
+        LDA pattern,Y : STA D3
+.jump_out2 JMP slide_out2
+.slide_out2 CLOCK_SLIDE
+        INY : BNE loop_out2
+        RTS
+
+ALIGN &100
+.pattern                        \ each byte differs from its neighbours
+        FOR n, 0, 255 : EQUB (n * 167 + 13) AND &FF : NEXT
+.end
+
+buffer = end                    \ four pages, not part of the image
+ASSERT HI(jump_out2) = HI(slide_out2 + SLIDE + 3)
+ASSERT buffer + &400 <= &3000
+ASSERT userv = &200A
+
+SAVE begin, end

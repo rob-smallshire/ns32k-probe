@@ -1,0 +1,106 @@
+PROBE5, build 0C062F77: finished, runs: 1
+Pandora 2.00; BBC OS type 3; hardware switches H'1
+kB/s are thousands of bytes a second. Times are the shortest repetition's.
+
+Streams, both ends polling
+  timer alone: 16 us
+  R1 to the BBC             12.33 us a byte    81.1 kB/s
+  R1 to the 32016           12.30 us a byte    81.3 kB/s
+  R2 to the BBC             12.32 us a byte    81.2 kB/s
+  R2 to the 32016           12.26 us a byte    81.6 kB/s
+  R3 to the BBC             10.92 us a byte    91.6 kB/s
+  R3 to the 32016           13.42 us a byte    74.5 kB/s
+  R4 to the BBC             12.32 us a byte    81.2 kB/s
+  R4 to the 32016           12.32 us a byte    81.2 kB/s
+  R3 pairs to the BBC       11.26 us a byte    88.8 kB/s
+  R3 pairs to the 32016     10.54 us a byte    94.9 kB/s
+
+Round trips and set-up
+  echo on R1                                  18.15 us
+  echo on R2                                  17.44 us
+  echo on R4                                  17.38 us
+  R3 to the 32016 by NMI, answered on R1      32.02 us
+  claim, start a type 1 transfer, release    292.58 us
+
+Both using the Tube at once
+  no data from memory; the BBC quiet                         3.955 us a turn 
+  no data from memory; the BBC polling the Tube              3.953 us a turn   -0.1%
+  no data from memory; the BBC reading the Tube every 2 us   3.956 us a turn   +0.0%
+  reading RAM; the BBC quiet                                 5.484 us a turn 
+  reading RAM; the BBC polling the Tube                      5.475 us a turn   -0.2%
+  reading RAM; the BBC reading the Tube every 2 us           5.481 us a turn   -0.1%
+  reading the Tube; the BBC quiet                            5.772 us a turn 
+  reading the Tube; the BBC polling the Tube                 5.847 us a turn   +1.3%
+  reading the Tube; the BBC reading the Tube every 2 us      5.954 us a turn   +3.2%
+
+Pandora's system calls
+  OS_VERSION (no Tube traffic)                  87.5 us
+  OS_BYTE 0                                    250.0 us
+  OS_BYTE H'DA                                 344.0 us
+  OS_WORD 1 (read the clock)                   362.0 us
+  OS_WORD H'E0, 2 bytes each way               320.0 us
+  OS_WORD H'E0, 128 bytes out, 2 back         2430.0 us
+  OS_WORD H'E0, 2 bytes out, 128 back         1770.0 us
+  OS_WRCH of a null                            151.7 us
+  OS_STRING of 64 nulls                       9700.0 us
+  OS_CLI '*LINE N'                            5558.3 us
+
+Register 3, BBC not polling: bytes to the BBC
+  right from 22 host cycles (11.0 us) a byte: 11.00 us a byte    90.9 kB/s
+  256 bytes at that pace, with starting and waiting: 3083 us
+  wrong bytes of 1280 at the slowest failing paces (cycles: bytes): 21: 979, 20: 1251, 19: 1267
+
+Register 3, BBC not polling: bytes to the 32016
+  right from 21 host cycles (10.5 us) a byte: 10.50 us a byte    95.2 kB/s
+  256 bytes at that pace, with starting and waiting: 2944 us
+  wrong bytes of 1280 at the slowest failing paces (cycles: bytes): 20: 1151, 19: 1205, 18: 1228
+
+Register 3, BBC not polling: pairs to the BBC
+  right from 31 host cycles (15.5 us) a pair: 7.75 us a byte   129.0 kB/s
+  256 bytes at that pace, with starting and waiting: 2241 us
+  wrong bytes of 1280 at the slowest failing paces (cycles: bytes): 30: 1075
+
+Register 3, BBC not polling: pairs to the 32016
+  right from 28 host cycles (14.0 us) a pair: 7.00 us a byte   142.9 kB/s (the BBC's fastest loop: the 32016 may be faster)
+  256 bytes at that pace, with starting and waiting: 2059 us
+
+Pandora's type 0: bytes to the BBC
+  right from 60 host cycles (30.0 us) a byte: 30.00 us a byte    33.3 kB/s
+  256 bytes at that pace, with starting and waiting: 8146 us
+  the sweep stopped at 52 cycles, after 8 failing paces in a row
+  wrong bytes of 1280 at the slowest failing paces (cycles: bytes): 59: 984, 58: 1206, 57: 1245, 56: 1265, 55: 1261, 54: 1246, 53: 1257, 52: 1268
+
+Pandora's type 1: bytes to the 32016
+  right from 58 host cycles (29.0 us) a byte: 29.00 us a byte    34.5 kB/s
+  256 bytes at that pace, with starting and waiting: 7899 us
+  the sweep stopped at 50 cycles, after 8 failing paces in a row
+  wrong bytes of 1280 at the slowest failing paces (cycles: bytes): 57: 1163, 56: 1190, 55: 1260, 54: 1231, 53: 1252, 52: 1262, 51: 1271, 50: 1270
+
+Pandora's type 2: pairs to the BBC
+  right from 72 host cycles (36.0 us) a pair: 18.00 us a byte    55.6 kB/s
+  256 bytes at that pace, with starting and waiting: 5078 us
+  the sweep stopped at 64 cycles, after 8 failing paces in a row
+  wrong bytes of 1280 at the slowest failing paces (cycles: bytes): 71: 688, 70: 1124, 69: 1206, 68: 1216, 67: 1240, 66: 1248, 65: 1244, 64: 1250
+
+Pandora's type 3: pairs to the 32016
+  right from 71 host cycles (35.5 us) a pair: 17.75 us a byte    56.3 kB/s
+  256 bytes at that pace, with starting and waiting: 5019 us
+  the sweep stopped at 63 cycles, after 8 failing paces in a row
+  wrong bytes of 1280 at the slowest failing paces (cycles: bytes): 70: 210, 69: 1104, 68: 1190, 67: 1210, 66: 1234, 65: 1240, 64: 1242, 63: 1250
+
+Pandora's type 6: 256-byte page to the BBC
+  right from 23 host cycles (11.5 us) a byte: 11.50 us a byte    87.0 kB/s
+  256 bytes at that pace, with starting and waiting: 3399 us
+  wrong bytes of 1280 at the slowest failing paces (cycles: bytes): 22: 471, 21: 1094, 20: 1243, 19: 1259
+
+Pandora's type 7: 256-byte page to the 32016
+  right from 18 host cycles (9.0 us) a byte: 9.00 us a byte   111.1 kB/s (the BBC's fastest loop: the 32016 may be faster)
+  256 bytes at that pace, with starting and waiting: 2770 us
+
+Pandora's types: the wait before the first byte
+  type 0, bytes to the BBC             right from about 20 us (the least tried)
+  type 1, bytes to the 32016           right from about 20 us (the least tried)
+  type 2, pairs to the BBC             right from about 30 us
+  type 3, pairs to the 32016           right from about 20 us (the least tried)
+  type 6, 256-byte page to the BBC     right from about 20 us (the least tried)
+  type 7, 256-byte page to the 32016   right from about 20 us (the least tried)

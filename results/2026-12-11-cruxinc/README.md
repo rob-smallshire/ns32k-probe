@@ -51,3 +51,15 @@ times in 256, at the start and the end.
 - `20261215-cruxinc-probe4-findings.md` describes what they show.
 
 `uv run ns32k-probe report results/2026-12-11-cruxinc/RESULT4`
+
+## PROBE5
+
+Received 2026-12-15 as a bare `RESULT5` file, 36672 bytes, SHA-256
+`e131a98242c4eb5b4b45c2d7a7a923ae3e8b54b32e2164e233e8064d5c422a53`. One run, finished. The host
+was a BBC Master 128 (from the tester, via the user, 2026-12-15); `OS_BYTE` 0 agrees (type 3).
+
+- Build: `0C062F77`, whose manifest (`manifest5-0C062F77.json`) is beside the results.
+- `RESULT5-report.txt` is the report generated from them.
+- `20261215-cruxinc-probe5-findings.md` describes what they show.
+
+`uv run ns32k-probe report results/2026-12-11-cruxinc/RESULT5`
