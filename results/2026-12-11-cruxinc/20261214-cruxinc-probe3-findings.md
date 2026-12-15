@@ -27,6 +27,20 @@ Instruction Set Reference Manual* (1984). The ISR column gives them as MAME (the
 Machine Emulator) computed them for the same catalogue. MAME reproduces those formulas, so its
 figures are the manual's, not an independent measurement.
 
+*Correction, 2026-12-15:* MAME doesn't follow the manual everywhere, so four comparisons below are
+wrong. The measurements are unaffected.
+- **Branches.** The ISR does allow for refilling the queue: about 10 cycles more than its table's
+  figure (ISR B-3 [pdf 308]). MAME leaves that out. With it, a taken branch is 16 (measured 16.7),
+  `BSR` and `RET` 42 (51.8), `JSR @` and `RET` 52 (51.8), and `CXP` and `RXP` 92 (98.3).
+- **Floating-point memory operands.** The ISR adds 12 cycles for a single and 23 for a double, not 3
+  and 11. The hardware still takes longer: about 17.5 and 32.
+- **Divides.** The ISR gives ranges, not one figure. Those for `DIVD` (126-136) and `MODD` (122-141)
+  fit well.
+- **Exact `DIV`.** An exact division is 4 cycles slower only when the signs agree. When they differ it
+  is about 2 cycles faster.
+
+ns32k-research's `docs/analysis/ns32016-ns32081-measured.md` has the corrected comparisons.
+
 ## Mistakes in the catalogue
 
 Two sets of rows don't measure what their titles say.

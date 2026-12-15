@@ -185,8 +185,9 @@ moment (ACSM 10 [pdf 11]).
 - **For small messages**, poll registers directly. A system call costs as much as 20 to 30 bytes.
 - **For types 0 to 3**, allow at least 32 µs a byte and 38 µs a pair.
 - **A 50 Hz frame** holds about 7 type 7 pages (1.8 kB) if the BBC does nothing else.
-- **For emulators:** these limits test the Tube and the 32016's NMI timing together. B-Em and MAME
-  both pass transfers that fail here.
+- **For emulators:** these limits test the Tube and the 32016's NMI timing together. B-Em got every
+  transfer right at every pace. MAME kept up with 16 µs a byte on types 0 and 1 and 21.5 µs a pair on
+  types 2 and 3, faster than the hardware, but its types 6 and 7 never worked.
 
 ## Still open
 

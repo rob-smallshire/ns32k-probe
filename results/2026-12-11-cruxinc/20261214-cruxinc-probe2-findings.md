@@ -24,6 +24,13 @@ Reference Manual* (1984).
   (the Multiple Arcade Machine Emulator, whose BBC Micro driver emulates the 32016 second
   processor) reproduces exactly. They are quoted here as MAME computed them for the same catalogue.
 
+*Correction, 2026-12-15:* MAME uses only the low end of the ranges that the ISR gives for divides,
+so some "ISR" figures for them below are too low, and the one for `QUOD` (126) is wrong. The manual's
+formulas give `QUOW` 85-91, `QUOD` 117-123, `DIVD` 126-136, `REMD` 125-130 and `MODD` 122-141. So
+"The other divides cost more than the ISR says" holds only for `QUO` and `DEI`, and slightly for `DIVD`.
+The measurements are unaffected. ns32k-research's `docs/analysis/ns32016-ns32081-measured.md` has
+the corrected comparisons.
+
 ## Why the timings are fractions
 
 Every instruction takes a whole number of clock cycles. A single instruction is far too quick
