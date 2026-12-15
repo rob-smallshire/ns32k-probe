@@ -63,6 +63,11 @@ better than the 3.8% that a slow clock would need. So:
   3% over 2 cycles a byte) happens while the bus is busy. That fits cycles taken from the bus,
   such as DRAM (dynamic random-access memory) refresh. It doesn't fit a uniform slowdown.
 
+*Update, 2026-12-15:* Acorn's service manual for this board confirms that refresh works this way. A
+counter starts a refresh about every 16 µs, and a memory cycle that meets one waits for it. The
+circuit diagram suggests every 128 cycles at 6 MHz, at about 4 to 5 cycles each. See
+`docs/analysis/acorn-32016-service-manual.md` in ns32k-research.
+
 **The loop costs more than its instructions.** The loop is closed by an ACBD, which is taken.
 It costs 20.3 cycles a loop, against the ISR's 17. With one body per loop, it adds 20.3 cycles
 to every body.
