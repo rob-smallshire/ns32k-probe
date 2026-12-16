@@ -64,6 +64,8 @@ The timings marked "assumed" are ones the timing model or the guide already reli
 | P21 | `SAVE`, `RESTORE`, `ENTER` and `EXIT` separately. Only each pair has been timed, so the model's split is a guess | Guide, SAVE |
 | P22 | `MOVSi` and `CMPSi` with `U` or `W`, `SKPSi` with words and double words, and strings at odd addresses | Guide, strings |
 | P23 | `ADDPi`, `SUBPi`, `INDEXi` and `CHECKi` with operands in memory, and `INDEXB` and `INDEXW` | Guide, INDEX |
+| P24 | `MOVFL`, `MOVLF`, `NEGf`, `ABSf`, `ROUNDfi`, `FLOORfi`, `LFSR` and `SFSR` with operands in memory; `MOVif` to double precision | Guide, floating-point speed |
+| P25 | Why `ADDF` to a memory destination takes 5 to 7 clocks more than the model (43 and 49 measured, over registers) | Guide, floating-point speed |
 
 ## Not for this board
 
