@@ -36,6 +36,7 @@ The timings marked "assumed" are ones the timing model or the guide already reli
 | T7 | `CBITIi`, `CVTP`, `CMPST`, `SKPST` | | ISR B-6, B-10 |
 | T8 | `CXPD`, and a call through a second module | | ISR B-7 |
 | T9 | Traps: `SVC`, `FLAG`, `BPT`, DVZ, UND, with `RETT` | Pandora's vectors must be borrowed | ISR B-5 to B-10 |
+| T10 | `MOVSUi`, `MOVUSi` | They should work without an MMU, from supervisor mode, with both spaces the same | Guide, MOVSUi |
 
 ## Timing: measured only in part
 
