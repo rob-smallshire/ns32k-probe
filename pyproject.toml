@@ -3,6 +3,8 @@ name = "ns32k-probe"
 version = "0.1.0"
 description = "Tests that record how an NS32016 behaves under Acorn's Pandora, and reports of the results"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Robert Smallshire", email = "robert@smallshire.org.uk" }
 ]

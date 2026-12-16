@@ -369,3 +369,7 @@ for FPU tests, the F registers and FSR. Before each test it saves the test's num
 `RUNNING` as hung. The names have at most seven characters, so that DFS can hold them.
 
 The layout of `RESULTS` is described at the top of `data/harness.s` and read by `results.py`.
+
+## Licence
+
+ns32k-probe is under the [MIT licence](LICENSE).
