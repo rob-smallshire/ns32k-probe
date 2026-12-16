@@ -62,6 +62,8 @@ The timings marked "assumed" are ones the timing model or the guide already reli
 | P19 | `JSR` and `JUMP` in other modes, above all memory relative, and `JUMP R3` | Guide, JSR |
 | P20 | `CASEW` with a table of words, and `CASEi` from a register | Guide, CASEi |
 | P21 | `SAVE`, `RESTORE`, `ENTER` and `EXIT` separately. Only each pair has been timed, so the model's split is a guess | Guide, SAVE |
+| P22 | `MOVSi` and `CMPSi` with `U` or `W`, `SKPSi` with words and double words, and strings at odd addresses | Guide, strings |
+| P23 | `ADDPi`, `SUBPi`, `INDEXi` and `CHECKi` with operands in memory, and `INDEXB` and `INDEXW` | Guide, INDEX |
 
 ## Not for this board
 
