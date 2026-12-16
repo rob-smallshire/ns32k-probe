@@ -283,15 +283,29 @@ outputs for these results are kept beside them, as `timing-model-report.txt` and
   Refresh follows Acorn's circuit diagram, with nothing fitted.
 
 **How good it is.** Over the 1,907 rows it was fitted to, the mean error is 0.73%, the median 0.32% and
-the worst 6.8%. As a check, made before the refresh circuit
-was added in place of a fitted rule, the values were disturbed and refitted six times, each time without a
-random quarter of the distinct loops. The loops left out then had a mean error of 0.9 to 1.2%, against 0.8
-to 1.0% for the loops kept, though a few missed by 10 to 27%. This is a weak test: the rules themselves
+the worst 6.8%.
+
+As a check, the values were disturbed and refitted six times, each time without a random quarter of the
+distinct loops. The loops left out then had a mean error of 0.7 to 1.0%, against 0.6 to 0.7% for the loops
+kept, and the worst missed by 8 to 15%. This is a weak test: the rules themselves
 were worked out from all the rows, many of the loops are alike, and each refit started near the
 final values. The model has not been tried on real programs, or on any other board or chip revision.
 
 The largest known gap is a 6-clock step in `DIVF` and `DIVL` that depends on the operands in a way we
 can't predict, so those can be up to 5% out.
+
+**Fitting it again,** after new measurements or a change to the rules:
+
+```sh
+uv run ns32k-probe fit results/2026-12-11-cruxinc                         # about 5 minutes
+uv run ns32k-probe fit results/2026-12-11-cruxinc --hold-out 1 --hold-out 2    # the check above
+```
+
+The first lists the values in `timings.py` that would change, and leaves you to change them. `fit.py` explains
+the method. It is a tidier form of the scripts that found the present values, which worked through hand-picked
+rows from several random starts, so it doesn't settle on exactly the same ones. From the present values it changes
+about 40, mostly by a clock or two: the mean error over the distinct loops falls from 0.75% to 0.67%, but the worst
+grows from 6.8% to 8.4%. That is no clear gain, so they were left alone.
 
 **Using it from an emulator.** `events.py`, `bus.py`, `timings.py` and `chip.py` need only the
 standard library. Describe each executed instruction as a `Step`, pass it to `Chip.run`, and read
@@ -324,6 +338,7 @@ uv run ns32k-probe report run.adl      # an ADFS or DFS disc image, a ZIP, or a 
 uv run ns32k-probe compare hardware.adl emulator.adl
 uv run ns32k-probe list
 uv run ns32k-probe model DIRECTORY     # compare the timing model with the results there
+uv run ns32k-probe fit DIRECTORY       # refit the timing model to them
 uv run pytest
 ```
 

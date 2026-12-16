@@ -1,6 +1,7 @@
 """Compare the timing model with the probes' measurements, and export both for an emulator."""
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -50,9 +51,9 @@ def pass_clocks(steps: list[Step], board: Board = ACORN_32016, timings: dict | N
     return (chip.time - start) / passes
 
 
-def compare(results_dirpath: Path, board: Board = ACORN_32016) -> list[Timed]:
-    """Run the model on every row PROBE2 to PROBE4 measured."""
-    out = []
+def measured_rows(results_dirpath: Path) -> Iterator[tuple[int, Kernels, dict, list[Step], float]]:
+    """Every row that PROBE2 to PROBE4 measured: the probe, its kernels, the row, the steps of one pass
+    of its loop, and the CPU clocks that a pass took."""
     for number in PROBE_NUMBERS:
         kernels = Kernels.load(results_dirpath, number)
         results = load(results_dirpath / f"RESULT{number}")
@@ -61,11 +62,14 @@ def compare(results_dirpath: Path, board: Board = ACORN_32016) -> list[Timed]:
         cycles = measurement_cycles(kernels.manifest, results, CPU_HZ)
         for row, steps in kernels.traces():
             if row["index"] in cycles:
-                out.append(Timed(number, row, kernels.manifest["cases"][row["case"]],
-                                 kernels.addresses["cases"][row["case"]],
-                                 cycles[row["index"]] * row.get("unroll", UNROLL),
-                                 pass_clocks(steps, board), pass_clocks(steps, IDEAL_BOARD)))
-    return out
+                yield number, kernels, row, steps, cycles[row["index"]] * row.get("unroll", UNROLL)
+
+
+def compare(results_dirpath: Path, board: Board = ACORN_32016) -> list[Timed]:
+    """Run the model on every row PROBE2 to PROBE4 measured."""
+    return [Timed(number, row, kernels.manifest["cases"][row["case"]], kernels.addresses["cases"][row["case"]],
+                  measured, pass_clocks(steps, board), pass_clocks(steps, IDEAL_BOARD))
+            for number, kernels, row, steps, measured in measured_rows(results_dirpath)]
 
 
 def _summary(timed: list[Timed]) -> str:

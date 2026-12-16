@@ -153,6 +153,32 @@ def model_command(results_dirpath, worst, export_filepath):
         export_filepath.write_text(export(timed, results_dirpath))
 
 
+@main.command("fit")
+@click.argument("results_dirpath", metavar="DIRECTORY",
+                type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--hold-out", "seeds", type=int, multiple=True, metavar="SEED",
+              help="Instead, test the fit: refit without a random quarter of the loops, and see how well "
+                   "the model does on those. May be repeated.")
+def fit_command(results_dirpath, seeds):
+    """Refit the timing model's clocks to the results in DIRECTORY, starting from the present ones, and
+    list any that would change. Takes several minutes, and writes nothing."""
+    from ns32k_probe.timing.fit import Fitter, distinct_loops, hold_out
+    from ns32k_probe.timing.timings import TIMINGS
+    loops = distinct_loops(results_dirpath)
+    if seeds:
+        for seed in seeds:
+            fitted, held, left_out = hold_out(loops, TIMINGS, seed)
+            click.echo(f"seed {seed}\n  fitted    {fitted}\n  held out  {held}\n"
+                       f"  {left_out} more were held out, but use a timing that no fitted loop does")
+        return
+    fitter = Fitter(loops, TIMINGS)
+    click.echo(f"now: {fitter.errors()}")
+    fitted = fitter.fit(progress=click.echo)
+    for key, value in TIMINGS.items():
+        if fitted[key] != value:
+            click.echo(f"  {key}: {value} -> {fitted[key]}")
+
+
 @main.command("list")
 def list_command():
     """List the tests."""
