@@ -49,16 +49,19 @@ The timings marked "assumed" are ones the timing model or the guide already reli
 | P6 | Scaled index on each base mode, above all `R3[R4:B]`, `TOS` and memory relative; only register relative and program memory have been timed | Guide, scaled index |
 | P7 | Memory relative and external with odd pointers, and with longer displacements | Guide, memory relative and external |
 | P8 | Memory space modes as destinations | Guide, memory space |
-| P9 | `ACBi` counting in memory, and `ACBB` and `ACBW` | Guide, cost model |
+| P9 | `ACBi` counting in memory, and `ACBB` and `ACBW`. In a register, `ACBD` is 5 to 7 clocks quicker than National says: is memory too? | Guide, ACBi |
 | P10 | `EXTi` and `INSi` with offsets above 7 in a register | Measured reference |
 | P11 | The 6-clock step in `DIVF` and `DIVL`: a larger sample of operand bits | Guide, DIVf |
 | P12 | The loop on the guide's cost model page, `ADDD -4(R1)[R2:D], R0` with `ACBD`: predicted 50 or 51 clocks an element | Guide, cost model |
-
 | P13 | `ANDi` and `CMPi` between registers and with memory as the second operand; only a memory source has been timed | Guide, ANDi and CMPi |
 | P14 | Shifts with the destination in memory, and `ASHW` | Guide, ASHi |
 | P15 | `MOVQi` to memory | Guide, MOVQi |
 | P16 | `ADDR` on its own in each mode, and to memory. So far it appears only in the set-up of string tests | Guide, ADDR |
 | P17 | `MOVXWD` and `MOVZWD`, and all the extending moves to memory | Guide, MOVXiD |
+| P18 | `IBITi` and `CBITi` in memory, and `EXTSi`, `INSi` and `INSSi` with the field in memory | Guide, bits |
+| P19 | `JSR` and `JUMP` in other modes, above all memory relative, and `JUMP R3` | Guide, JSR |
+| P20 | `CASEW` with a table of words, and `CASEi` from a register | Guide, CASEi |
+| P21 | `SAVE`, `RESTORE`, `ENTER` and `EXIT` separately. Only each pair has been timed, so the model's split is a guess | Guide, SAVE |
 
 ## Not for this board
 
