@@ -1,0 +1,199 @@
+"""The NS32016 timing model, against the measurements and on its own."""
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from click.testing import CliRunner
+from panasm.assembler import Assembler
+
+from ns32k_probe.cli import main
+from ns32k_probe.timing.bus import ACORN_32016, IDEAL_BOARD, Board, Bus
+from ns32k_probe.timing.chip import Chip, UnknownInstruction, shift_clocks
+from ns32k_probe.timing.events import Operand, Step
+from ns32k_probe.timing.interpreter import Machine
+from ns32k_probe.timing.kernels import Kernels
+from ns32k_probe.timing.oracle import COLUMNS, PROBE_NUMBERS, compare, pass_clocks
+
+RESULTS_DIRPATH = Path(__file__).parent.parent / "results" / "2026-12-11-cruxinc"
+
+
+@pytest.fixture(scope="module")
+def timed():
+    return compare(RESULTS_DIRPATH)
+
+
+def run(source: str, tmp_path, **registers) -> tuple[Machine, list[Step]]:
+    """Execute a few instructions at H'1000, up to a label named `end`."""
+    source_filepath = tmp_path / "test.s"
+    source_filepath.write_text("        .org H'1000\n" + source + "\nend: NOP\nbuf: .blkb 64\n")
+    assembly = Assembler("32016").assemble_file(source_filepath)
+    machine = Machine(assembly.image, assembly.origin)
+    for name, value in registers.items():
+        machine.r[int(name[1:])] = value
+    end, steps = assembly.symbols["end"].value.num, []
+    while machine.pc != end:
+        steps.append(machine.step())
+    return machine, steps
+
+
+# -- the model against the hardware
+
+def test_model_fits_the_measurements(timed):
+    errors = sorted(abs(t.error) for t in timed)
+    assert len(errors) == 1907
+    assert sum(errors) / len(errors) < 0.0085
+    assert errors[len(errors) // 2] < 0.005
+    assert sum(e <= 0.02 for e in errors) / len(errors) > 0.90
+    assert errors[-1] < 0.09
+
+
+def test_every_group_fits(timed):
+    groups = {}
+    for t in timed:
+        groups.setdefault((t.probe, t.row["group"]), []).append(abs(t.error))
+    assert max(sum(e) / len(e) for e in groups.values()) < 0.025
+
+
+def test_the_bare_loop_shows_the_refresh_period(timed):
+    """Seven passes of the 20-clock loop take two refreshes, 142 clocks apart in all."""
+    (loop,) = [t for t in timed if t.probe == 3 and t.row["case"] == "empty-u1"]
+    assert loop.measured == pytest.approx(142 / 7, abs=0.01)
+    assert loop.modelled == pytest.approx(loop.measured, abs=0.02)
+    assert loop.modelled_ideal == 20
+
+
+@pytest.mark.parametrize("number", PROBE_NUMBERS)
+def test_the_program_is_the_one_that_ran(number):
+    kernels = Kernels.load(RESULTS_DIRPATH, number)
+    assert struct.pack("<I", kernels.manifest["hash"]) in kernels.image
+    assert kernels.addresses["hash"] == f"{kernels.manifest['hash']:08X}"
+
+
+# -- the bus
+
+def test_straight_line_fetching_takes_four_clocks_a_word():
+    bus = Bus(IDEAL_BOARD)
+    for _ in range(100):
+        bus.take(2)
+    assert bus.time == 400
+
+
+def test_an_odd_start_fetches_one_byte_first():
+    bus = Bus(IDEAL_BOARD, 0x1001)
+    bus.take(1)
+    assert bus.time == 4
+    bus.take(2)
+    assert bus.time == 8
+
+
+def test_the_queue_holds_eight_bytes():
+    bus = Bus(IDEAL_BOARD)
+    bus.time = 1000
+    bus.prefetch(bus.time)
+    assert (bus.queued, bus.free) == (8, 16)
+
+
+def test_operand_cycles_by_alignment():
+    for address, size, cycles in ((0, 4, 2), (1, 4, 3), (0, 2, 1), (1, 2, 2), (1, 1, 1)):
+        bus = Bus(IDEAL_BOARD)
+        bus.queued = 8                      # keep prefetching out of the way
+        assert bus.data(address, size) == (0, 4 * cycles)
+
+
+def test_refresh_holds_a_cycle_and_restarts_the_counter():
+    bus = Bus(ACORN_32016)
+    assert bus.cycle(50) == 50
+    assert bus.cycle(64) == 68              # asked for as a refresh starts: held for 4 clocks
+    assert bus.refresh_due == 69 + 64       # the held cycle's T2 restarts the counter
+
+
+def test_a_busy_bus_is_refreshed_every_71_clocks():
+    """The refresh waits for T4, and holds the cycle that follows for 3 clocks."""
+    bus = Bus(ACORN_32016)
+    starts = [bus.cycle(0) for _ in range(1000)][100:]      # once settled
+    held = [b for a, b in zip(starts, starts[1:]) if b - a > 4]
+    assert {b - a for a, b in zip(starts, starts[1:])} == {4, 7}
+    assert {b - a for a, b in zip(held, held[1:])} == {71}
+
+
+def test_an_idle_bus_is_refreshed_every_72_clocks():
+    bus = Bus(ACORN_32016)
+    bus.cycle(64 + 72 * 5 + 20)
+    assert bus.refresh_due == 64 + 72 * 6
+
+
+def test_an_mmu_lengthens_every_bus_cycle():
+    bus = Bus(Board(bus_extra=1))
+    for _ in range(100):
+        bus.take(2)
+    assert bus.time == 500
+
+
+# -- the chip
+
+def test_shift_clocks():
+    assert [shift_clocks(n) for n in (0, 1, 7, 8, 9, 23)] == [0, 1, 7, 1, 2, 9]
+
+
+def test_an_unmeasured_instruction_is_refused():
+    with pytest.raises(UnknownInstruction, match="CVTP"):
+        Chip().run(Step("CVTP", 0, 3))
+
+
+def test_subtract_is_assumed_to_match_add():
+    operands = (Operand("register", "read", 4), Operand("register", "rmw", 4))
+    times = [pass_clocks([Step(name, 0, 2, 4, operands=operands),
+                          Step("BR", 2, 1, implied=(1,), taken=True, next_address=0)], IDEAL_BOARD)
+             for name in ("ADDi", "SUBi")]
+    assert times[0] == times[1]
+
+
+def test_the_model_needs_only_the_standard_library():
+    code = ("import sys, ns32k_probe.timing.chip\n"
+            "assert 'panasm' not in sys.modules\n"
+            "extra = {m for m in sys.modules if m.startswith('ns32k_probe.')}\n"
+            "print(*sorted(m.rsplit('.', 1)[1] for m in extra))")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout
+    assert out.split() == ["bus", "chip", "events", "timing", "timings"]
+
+
+# -- the interpreter
+
+def test_interpreter_arithmetic(tmp_path):
+    machine, _ = run("""        MOVD  -100, R0
+        QUOD  7, R0
+        MOVD  -100, R1
+        MODD  7, R1
+        MOVD  H'12345678, R2
+        ROTD  -4, R2
+        MOVD  100, R4
+        MOVQD 0, R5
+        DEID  7, R4
+        MOVB  H'FF, buf
+        MOVXBD buf, R6""", tmp_path)
+    assert machine.r[:3] == [-14 & 0xFFFFFFFF, 5, 0x81234567]
+    assert machine.r[4:7] == [2, 14, 0xFFFFFFFF]
+
+
+def test_interpreter_describes_each_step(tmp_path):
+    _, steps = run("        MOVD 1(R3)[R4:W], R0\n        BSR end", tmp_path, r3=0x2000, r4=3)
+    load, call = steps
+    assert load.basic == 3                  # two bytes and an index byte
+    source = load.operands[0]
+    assert (source.mode, source.address, source.displacements, source.scale) == ("relative", 0x2007, (1,), 2)
+    assert call.taken and call.accesses == ((True, 0xFF00 - 4, 4),)
+
+
+# -- the command
+
+def test_model_command_exports_the_oracle(tmp_path):
+    export_filepath = tmp_path / "oracle.tsv"
+    result = CliRunner().invoke(main, ["model", str(RESULTS_DIRPATH), "--worst", "3",
+                                       "--export", str(export_filepath)])
+    assert result.exit_code == 0, result.output
+    assert "1907 rows" in result.output
+    lines = export_filepath.read_text().splitlines()
+    assert lines[0].split("\t") == list(COLUMNS)
+    assert len(lines) == 1908 and all(line.count("\t") == len(COLUMNS) - 1 for line in lines)

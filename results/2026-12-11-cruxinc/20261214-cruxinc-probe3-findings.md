@@ -82,6 +82,10 @@ counter starts a refresh about every 16 µs, and a memory cycle that meets one w
 circuit diagram suggests every 128 cycles at 6 MHz, at about 4 to 5 cycles each. See
 `docs/analysis/acorn-32016-service-manual.md` in ns32k-research.
 
+*Correction, 2026-12-16:* The period is 71 or 72 cycles, not 128, and each refresh holds a busy bus for 3.
+The counter asks after 64 cycles, and the refresh itself then restarts it. Many loops take an exact
+fraction of 142, two periods: the empty loop's 20.29 cycles is a seventh.
+
 **The loop costs more than its instructions.** The loop is closed by an ACBD, which is taken.
 It costs 20.3 cycles a loop, against the ISR's 17. With one body per loop, it adds 20.3 cycles
 to every body.

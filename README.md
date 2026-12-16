@@ -262,6 +262,56 @@ run or another build, so rename that first to repeat a run.
 Building it needs `beebasm` on the PATH. The catalogue is in `ns32k_probe/probe5/suite.py`, and
 each build writes `manifest5-HASH.json`.
 
+## The timing model
+
+`ns32k_probe/timing/` is a model of how long the NS32016 and NS32081 take, fitted to PROBE2 to
+PROBE4's measurements. It can serve as a test oracle for an emulator.
+
+```sh
+uv run ns32k-probe model results/2026-12-11-cruxinc
+uv run ns32k-probe model results/2026-12-11-cruxinc --export timing-oracle.tsv
+```
+
+The first compares the model with every measured row. The second also writes the oracle table. Both
+outputs for these results are kept beside them, as `timing-model-report.txt` and `timing-oracle.tsv`.
+
+**What it simulates.**
+- The bus, at 4 clocks a cycle, with odd addresses costing extra cycles.
+- The 8-byte prefetch queue, which a branch empties.
+- The clocks each instruction spends inside the chips (`timings.py`).
+- The board, kept apart from the chips: DRAM refresh, wait states and an MMU (`Board` in `bus.py`).
+  Refresh follows Acorn's circuit diagram, with nothing fitted.
+
+**How good it is.** Over the 1,907 rows it was fitted to, the mean error is 0.73%, the median 0.32% and
+the worst 6.8%. As a check, made before the refresh circuit
+was added in place of a fitted rule, the values were disturbed and refitted six times, each time without a
+random quarter of the distinct loops. The loops left out then had a mean error of 0.9 to 1.2%, against 0.8
+to 1.0% for the loops kept, though a few missed by 10 to 27%. This is a weak test: the rules themselves
+were worked out from all the rows, many of the loops are alike, and each refit started near the
+final values. The model has not been tried on real programs, or on any other board or chip revision.
+
+The largest known gap is a 6-clock step in `DIVF` and `DIVL` that depends on the operands in a way we
+can't predict, so those can be up to 5% out.
+
+**Using it from an emulator.** `events.py`, `bus.py`, `timings.py` and `chip.py` need only the
+standard library. Describe each executed instruction as a `Step`, pass it to `Chip.run`, and read
+`Chip.time`. An instruction that the probes did not measure raises `UnknownInstruction`, except that
+`SUB`, `OR`, `XOR`, `BIC`, `ADDC` and `SUBC` are assumed to take as long as `ADD`.
+
+**Using the table from any language.** Each line of `timing-oracle.tsv` is one measured loop. To
+reproduce one:
+1. Unpack `PROBE2`, `PROBE3` or `PROBE4` from the `programN-HASH.zip` beside the results, and load it
+   at H'1000.
+2. Set R0 to R6 and, if `fpu` is 1, F0 to F7 from the table, which is in hexadecimal.
+3. Store a loop count in the variable `cur_l` (its address is in `kernelsN-HASH.json`), and start at
+   `start`.
+4. Time successive arrivals at `loop`. Let the first few passes settle, then average over many, since
+   refresh makes single passes vary.
+5. Compare with `measured` (the hardware), `model`, or `model_no_refresh` if the emulator has no
+   refresh. All are CPU clocks for one pass, which holds `unroll` copies of `body`.
+
+Run a probe's rows in order, as some use buffers that earlier ones filled.
+
 ## For the developer
 
 ```sh
@@ -273,6 +323,7 @@ uv run ns32k-probe report run.adl      # an ADFS or DFS disc image, a ZIP, or a 
                                       # RESULT3 or RESULT4 file
 uv run ns32k-probe compare hardware.adl emulator.adl
 uv run ns32k-probe list
+uv run ns32k-probe model DIRECTORY     # compare the timing model with the results there
 uv run pytest
 ```
 

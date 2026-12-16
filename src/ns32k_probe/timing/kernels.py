@@ -1,0 +1,84 @@
+"""A timing probe's program as it ran, and the trace of each measured row's loop.
+
+Beside a set of results lie the manifest, the program itself in a ZIP archive, and the addresses
+of its kernels (`kernel_addresses`). The program must be the one that ran, since an instruction's
+time depends on its address and on its displacements' lengths.
+"""
+from __future__ import annotations
+
+import json
+import re
+import zipfile
+from dataclasses import dataclass
+from pathlib import Path
+
+from ns32k_probe.timing.events import Step
+from ns32k_probe.timing.interpreter import Machine
+
+PASSES = 4              # the interpreter runs each loop this often; one pass from the middle is kept
+FPU_SINGLE, FPU_LONG = 1, 2
+
+
+def kernel_addresses(assembly, manifest: dict) -> dict:
+    """The addresses in an assembled probe that a run of its kernels needs."""
+    symbols = {name: symbol.value.num for name, symbol in assembly.symbols.items()}
+    return {
+        "hash": f"{manifest['hash']:08X}",
+        "origin": assembly.origin,
+        **{name: symbols[name] for name in ("buf1", "buf2", "t_ret", "cur_l", "kernel_done") if name in symbols},
+        "cases": {name: {"start": symbols[f"case_{case['number']}"], "loop": symbols[f"case_{case['number']}_loop"]}
+                  for name, case in manifest["cases"].items()},
+    }
+
+
+@dataclass(frozen=True)
+class Kernels:
+    manifest: dict
+    addresses: dict
+    image: bytes
+
+    @classmethod
+    def load(cls, dirpath: Path, number: int) -> Kernels:
+        """PROBE<number>'s manifest, program and addresses from a results directory."""
+        (manifest_filepath,) = dirpath.glob(f"manifest{number}-*.json")
+        suffix = manifest_filepath.stem.removeprefix("manifest")
+        with zipfile.ZipFile(dirpath / f"program{suffix}.zip") as archive:
+            image = archive.read(f"PROBE{number}")
+        return cls(json.loads(manifest_filepath.read_text()),
+                   json.loads((dirpath / f"kernels{suffix}.json").read_text()), image)
+
+    def register(self, value) -> int:
+        if isinstance(value, int):
+            return value & 0xFFFFFFFF
+        label, offset = re.fullmatch(r"(\w+)(?:\+(\d+))?", value).groups()
+        return self.addresses[label] + int(offset or 0)
+
+    def traces(self):
+        """Each measured row with the steps of one pass of its loop, in the order they ran: the
+        kernels share two buffers, so a row finds what the rows before it left."""
+        machine = Machine(self.image, self.addresses["origin"])
+        for row in self.manifest["rows"]:
+            if row["kind"] in (0, 3):
+                steps = self._run(machine, row)
+                if row["kind"] == 0:
+                    yield row, steps
+
+    def _run(self, machine: Machine, row: dict) -> list[Step]:
+        case, addresses = self.manifest["cases"][row["case"]], self.addresses
+        check = row["kind"] == 3
+        machine.r[:7] = [self.register(v) for v in row["registers"]]
+        if case["fpu"]:
+            machine.f[:] = [v & 0xFFFFFFFF for v in row["f_words"]]
+        machine.procregs.update(FP=0, SP=0xFF00, SB=0, MOD=0)
+        machine.store(addresses["cur_l"], 4, 1 if check else PASSES)
+        machine.pc, loop = addresses["cases"][row["case"]]["start"], addresses["cases"][row["case"]]["loop"]
+        if check:
+            return []               # checks are not timed, and each loads what it needs
+        passes: list[list[Step]] = []
+        while machine.pc != addresses["kernel_done"]:
+            if machine.pc == loop:
+                passes.append([])
+            step = machine.step()
+            if passes:
+                passes[-1].append(step)
+        return passes[PASSES // 2]

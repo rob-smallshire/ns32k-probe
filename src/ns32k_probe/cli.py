@@ -136,6 +136,23 @@ def compare_command(a_filepath, b_filepath, manifest_filepath):
         raise click.ClickException(str(exc)) from None
 
 
+@main.command("model")
+@click.argument("results_dirpath", metavar="DIRECTORY",
+                type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--worst", type=click.IntRange(0), default=20, show_default=True,
+              help="How many of the worst cases to list.")
+@click.option("--export", "export_filepath", type=click.Path(dir_okay=False, path_type=Path),
+              help="Also write the measured and modelled times as a tab-separated table.")
+def model_command(results_dirpath, worst, export_filepath):
+    """Compare the timing model with PROBE2 to PROBE4's results in DIRECTORY, which also holds
+    their manifests, programs and kernel addresses."""
+    from ns32k_probe.timing.oracle import compare, export, report
+    timed = compare(results_dirpath)
+    click.echo(report(timed, worst), nl=False)
+    if export_filepath:
+        export_filepath.write_text(export(timed, results_dirpath))
+
+
 @main.command("list")
 def list_command():
     """List the tests."""

@@ -1,0 +1,230 @@
+{
+ "hash": "84428AC6",
+ "origin": 4096,
+ "buf1": 6532,
+ "buf2": 6788,
+ "cur_l": 6248,
+ "kernel_done": 5478,
+ "cases": {
+  "empty": {
+   "start": 7154,
+   "loop": 7158
+  },
+  "nop": {
+   "start": 7164,
+   "loop": 7168
+  },
+  "movd-rr": {
+   "start": 7182,
+   "loop": 7186
+  },
+  "addd-rr": {
+   "start": 7208,
+   "loop": 7212
+  },
+  "movqd": {
+   "start": 7234,
+   "loop": 7238
+  },
+  "movd-imm": {
+   "start": 7260,
+   "loop": 7264
+  },
+  "movd-abs": {
+   "start": 7318,
+   "loop": 7322
+  },
+  "movd-abs-odd": {
+   "start": 7360,
+   "loop": 7364
+  },
+  "movd-rel": {
+   "start": 7402,
+   "loop": 7406
+  },
+  "movd-rel-odd": {
+   "start": 7436,
+   "loop": 7440
+  },
+  "base-r2": {
+   "start": 7470,
+   "loop": 7474
+  },
+  "muld": {
+   "start": 7496,
+   "loop": 7500
+  },
+  "mulw": {
+   "start": 7546,
+   "loop": 7550
+  },
+  "mulb": {
+   "start": 7596,
+   "loop": 7600
+  },
+  "quod": {
+   "start": 7646,
+   "loop": 7650
+  },
+  "divd": {
+   "start": 7696,
+   "loop": 7700
+  },
+  "remd": {
+   "start": 7746,
+   "loop": 7750
+  },
+  "modd": {
+   "start": 7796,
+   "loop": 7800
+  },
+  "quow": {
+   "start": 7846,
+   "loop": 7850
+  },
+  "base-r45": {
+   "start": 7896,
+   "loop": 7900
+  },
+  "deid": {
+   "start": 7938,
+   "loop": 7942
+  },
+  "base-r4": {
+   "start": 8004,
+   "loop": 8008
+  },
+  "meid": {
+   "start": 8030,
+   "loop": 8034
+  },
+  "ashd": {
+   "start": 8080,
+   "loop": 8084
+  },
+  "lshd": {
+   "start": 8130,
+   "loop": 8134
+  },
+  "rotd": {
+   "start": 8180,
+   "loop": 8184
+  },
+  "ashb": {
+   "start": 8230,
+   "loop": 8234
+  },
+  "base-q0": {
+   "start": 8280,
+   "loop": 8284
+  },
+  "ffsd": {
+   "start": 8306,
+   "loop": 8310
+  },
+  "base-str": {
+   "start": 8356,
+   "loop": 8360
+  },
+  "movsb": {
+   "start": 8447,
+   "loop": 8451
+  },
+  "movsb-long": {
+   "start": 8562,
+   "loop": 8566
+  },
+  "movsd": {
+   "start": 8677,
+   "loop": 8681
+  },
+  "movmd4": {
+   "start": 8792,
+   "loop": 8796
+  },
+  "movmd8": {
+   "start": 8866,
+   "loop": 8870
+  },
+  "movmd16": {
+   "start": 8940,
+   "loop": 8944
+  },
+  "base-f": {
+   "start": 9014,
+   "loop": 9018
+  },
+  "empty-f": {
+   "start": 9048,
+   "loop": 9052
+  },
+  "addf": {
+   "start": 9058,
+   "loop": 9062
+  },
+  "subf": {
+   "start": 9116,
+   "loop": 9120
+  },
+  "mulf": {
+   "start": 9174,
+   "loop": 9178
+  },
+  "divf": {
+   "start": 9232,
+   "loop": 9236
+  },
+  "cmpf": {
+   "start": 9290,
+   "loop": 9294
+  },
+  "movf": {
+   "start": 9324,
+   "loop": 9328
+  },
+  "negf": {
+   "start": 9358,
+   "loop": 9362
+  },
+  "absf": {
+   "start": 9392,
+   "loop": 9396
+  },
+  "movdf": {
+   "start": 9426,
+   "loop": 9430
+  },
+  "truncfd": {
+   "start": 9460,
+   "loop": 9464
+  },
+  "roundfd": {
+   "start": 9494,
+   "loop": 9498
+  },
+  "floorfd": {
+   "start": 9528,
+   "loop": 9532
+  },
+  "movfl": {
+   "start": 9562,
+   "loop": 9566
+  },
+  "base-l": {
+   "start": 9596,
+   "loop": 9600
+  },
+  "addl": {
+   "start": 9630,
+   "loop": 9634
+  },
+  "mull": {
+   "start": 9688,
+   "loop": 9692
+  },
+  "divl": {
+   "start": 9746,
+   "loop": 9750
+  }
+ }
+}

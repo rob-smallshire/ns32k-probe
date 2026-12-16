@@ -1,0 +1,1503 @@
+{
+ "hash": "3A57B202",
+ "origin": 4096,
+ "buf1": 6668,
+ "buf2": 6924,
+ "t_ret": 4230,
+ "cur_l": 6368,
+ "kernel_done": 5558,
+ "cases": {
+  "empty": {
+   "start": 7926,
+   "loop": 7936
+  },
+  "base-r2": {
+   "start": 7942,
+   "loop": 7952
+  },
+  "base-f": {
+   "start": 7974,
+   "loop": 7984
+  },
+  "empty-f": {
+   "start": 8014,
+   "loop": 8024
+  },
+  "base-l": {
+   "start": 8030,
+   "loop": 8040
+  },
+  "empty-l": {
+   "start": 8070,
+   "loop": 8080
+  },
+  "base-q0": {
+   "start": 8086,
+   "loop": 8096
+  },
+  "loss-muld": {
+   "start": 8118,
+   "loop": 8128
+  },
+  "loss-mulf": {
+   "start": 8158,
+   "loop": 8168
+  },
+  "loss-fetch": {
+   "start": 8198,
+   "loop": 8208
+  },
+  "loss-copy": {
+   "start": 8567,
+   "loop": 8576
+  },
+  "loss-mix": {
+   "start": 8711,
+   "loop": 8720
+  },
+  "empty-u1": {
+   "start": 8927,
+   "loop": 8936
+  },
+  "nop-u1": {
+   "start": 8942,
+   "loop": 8952
+  },
+  "movd-u1": {
+   "start": 8959,
+   "loop": 8968
+  },
+  "addb-u1": {
+   "start": 8976,
+   "loop": 8984
+  },
+  "addw-u1": {
+   "start": 8993,
+   "loop": 9000
+  },
+  "addd-u1": {
+   "start": 9010,
+   "loop": 9020
+  },
+  "empty-u2": {
+   "start": 9032,
+   "loop": 9040
+  },
+  "nop-u2": {
+   "start": 9046,
+   "loop": 9056
+  },
+  "movd-u2": {
+   "start": 9064,
+   "loop": 9072
+  },
+  "addb-u2": {
+   "start": 9082,
+   "loop": 9092
+  },
+  "addw-u2": {
+   "start": 9104,
+   "loop": 9112
+  },
+  "addd-u2": {
+   "start": 9126,
+   "loop": 9136
+  },
+  "empty-u4": {
+   "start": 9154,
+   "loop": 9164
+  },
+  "nop-u4": {
+   "start": 9170,
+   "loop": 9180
+  },
+  "movd-u4": {
+   "start": 9190,
+   "loop": 9200
+  },
+  "addb-u4": {
+   "start": 9214,
+   "loop": 9224
+  },
+  "addw-u4": {
+   "start": 9242,
+   "loop": 9252
+  },
+  "addd-u4": {
+   "start": 9274,
+   "loop": 9284
+  },
+  "empty-u8": {
+   "start": 9314,
+   "loop": 9324
+  },
+  "nop-u8": {
+   "start": 9330,
+   "loop": 9340
+  },
+  "movd-u8": {
+   "start": 9354,
+   "loop": 9364
+  },
+  "addb-u8": {
+   "start": 9386,
+   "loop": 9396
+  },
+  "addw-u8": {
+   "start": 9426,
+   "loop": 9436
+  },
+  "addd-u8": {
+   "start": 9474,
+   "loop": 9484
+  },
+  "empty-u16": {
+   "start": 9538,
+   "loop": 9548
+  },
+  "nop-u16": {
+   "start": 9554,
+   "loop": 9564
+  },
+  "movd-u16": {
+   "start": 9586,
+   "loop": 9596
+  },
+  "addb-u16": {
+   "start": 9634,
+   "loop": 9644
+  },
+  "addw-u16": {
+   "start": 9698,
+   "loop": 9708
+  },
+  "addd-u16": {
+   "start": 9778,
+   "loop": 9788
+  },
+  "empty-a0": {
+   "start": 9891,
+   "loop": 9900
+  },
+  "nop-a0": {
+   "start": 9906,
+   "loop": 9916
+  },
+  "movd-a0": {
+   "start": 9930,
+   "loop": 9940
+  },
+  "addb-a0": {
+   "start": 9962,
+   "loop": 9972
+  },
+  "addw-a0": {
+   "start": 10002,
+   "loop": 10012
+  },
+  "addd-a0": {
+   "start": 10050,
+   "loop": 10060
+  },
+  "empty-a1": {
+   "start": 10114,
+   "loop": 10121
+  },
+  "nop-a1": {
+   "start": 10127,
+   "loop": 10137
+  },
+  "movd-a1": {
+   "start": 10151,
+   "loop": 10161
+  },
+  "addb-a1": {
+   "start": 10183,
+   "loop": 10193
+  },
+  "addw-a1": {
+   "start": 10223,
+   "loop": 10233
+  },
+  "addd-a1": {
+   "start": 10271,
+   "loop": 10281
+  },
+  "empty-a2": {
+   "start": 10335,
+   "loop": 10342
+  },
+  "nop-a2": {
+   "start": 10348,
+   "loop": 10358
+  },
+  "movd-a2": {
+   "start": 10372,
+   "loop": 10382
+  },
+  "addb-a2": {
+   "start": 10404,
+   "loop": 10414
+  },
+  "addw-a2": {
+   "start": 10444,
+   "loop": 10454
+  },
+  "addd-a2": {
+   "start": 10492,
+   "loop": 10502
+  },
+  "empty-a3": {
+   "start": 10556,
+   "loop": 10563
+  },
+  "nop-a3": {
+   "start": 10569,
+   "loop": 10579
+  },
+  "movd-a3": {
+   "start": 10593,
+   "loop": 10603
+  },
+  "addb-a3": {
+   "start": 10625,
+   "loop": 10635
+  },
+  "addw-a3": {
+   "start": 10665,
+   "loop": 10675
+  },
+  "addd-a3": {
+   "start": 10713,
+   "loop": 10723
+  },
+  "q-muld-0": {
+   "start": 10777,
+   "loop": 10784
+  },
+  "q-muld-1": {
+   "start": 10814,
+   "loop": 10824
+  },
+  "q-movd-1": {
+   "start": 10870,
+   "loop": 10880
+  },
+  "q-muld-2": {
+   "start": 10902,
+   "loop": 10912
+  },
+  "q-movd-2": {
+   "start": 10974,
+   "loop": 10984
+  },
+  "q-muld-3": {
+   "start": 11022,
+   "loop": 11032
+  },
+  "q-movd-3": {
+   "start": 11111,
+   "loop": 11120
+  },
+  "q-muld-4": {
+   "start": 11174,
+   "loop": 11184
+  },
+  "q-movd-4": {
+   "start": 11279,
+   "loop": 11288
+  },
+  "q-muld-5": {
+   "start": 11358,
+   "loop": 11368
+  },
+  "q-movd-5": {
+   "start": 11479,
+   "loop": 11488
+  },
+  "q-muld-6": {
+   "start": 11575,
+   "loop": 11584
+  },
+  "q-movd-6": {
+   "start": 11711,
+   "loop": 11720
+  },
+  "q-muld-7": {
+   "start": 11823,
+   "loop": 11832
+  },
+  "q-movd-7": {
+   "start": 11975,
+   "loop": 11984
+  },
+  "q-muld-8": {
+   "start": 12103,
+   "loop": 12112
+  },
+  "q-movd-8": {
+   "start": 12271,
+   "loop": 12280
+  },
+  "q-muld6-0": {
+   "start": 12415,
+   "loop": 12424
+  },
+  "q-muld6-1": {
+   "start": 12454,
+   "loop": 12464
+  },
+  "q-addd6-1": {
+   "start": 12543,
+   "loop": 12552
+  },
+  "q-muld6-2": {
+   "start": 12606,
+   "loop": 12616
+  },
+  "q-addd6-2": {
+   "start": 12743,
+   "loop": 12752
+  },
+  "q-muld6-3": {
+   "start": 12855,
+   "loop": 12864
+  },
+  "q-addd6-3": {
+   "start": 13039,
+   "loop": 13048
+  },
+  "q-muld6-4": {
+   "start": 13199,
+   "loop": 13208
+  },
+  "q-addd6-4": {
+   "start": 13431,
+   "loop": 13440
+  },
+  "base-acb": {
+   "start": 13639,
+   "loop": 13648
+  },
+  "base-acbn": {
+   "start": 13670,
+   "loop": 13680
+  },
+  "br": {
+   "start": 13702,
+   "loop": 13712
+  },
+  "br-w": {
+   "start": 13734,
+   "loop": 13744
+  },
+  "br-d": {
+   "start": 13776,
+   "loop": 13784
+  },
+  "beq-t": {
+   "start": 13832,
+   "loop": 13844
+  },
+  "bne-n": {
+   "start": 13868,
+   "loop": 13880
+  },
+  "bsr": {
+   "start": 13904,
+   "loop": 13912
+  },
+  "jsr-abs": {
+   "start": 13960,
+   "loop": 13968
+  },
+  "jsr-rel": {
+   "start": 14008,
+   "loop": 14016
+  },
+  "jump": {
+   "start": 14048,
+   "loop": 14056
+  },
+  "cxp": {
+   "start": 14088,
+   "loop": 14104
+  },
+  "case": {
+   "start": 14128,
+   "loop": 14136
+  },
+  "acb-t": {
+   "start": 14184,
+   "loop": 14192
+  },
+  "acb-n": {
+   "start": 14240,
+   "loop": 14248
+  },
+  "enter-0": {
+   "start": 14296,
+   "loop": 14304
+  },
+  "enter-1": {
+   "start": 14352,
+   "loop": 14360
+  },
+  "enter-2": {
+   "start": 14408,
+   "loop": 14416
+  },
+  "enter-4": {
+   "start": 14464,
+   "loop": 14472
+  },
+  "enter-7": {
+   "start": 14520,
+   "loop": 14528
+  },
+  "enter-local": {
+   "start": 14576,
+   "loop": 14588
+  },
+  "save-0": {
+   "start": 14636,
+   "loop": 14648
+  },
+  "save-1": {
+   "start": 14688,
+   "loop": 14700
+  },
+  "save-2": {
+   "start": 14740,
+   "loop": 14752
+  },
+  "save-4": {
+   "start": 14792,
+   "loop": 14804
+  },
+  "save-7": {
+   "start": 14844,
+   "loop": 14856
+  },
+  "addf": {
+   "start": 14896,
+   "loop": 14908
+  },
+  "addl": {
+   "start": 14964,
+   "loop": 14976
+  },
+  "divf": {
+   "start": 15032,
+   "loop": 15044
+  },
+  "divl": {
+   "start": 15100,
+   "loop": 15112
+  },
+  "quob": {
+   "start": 15168,
+   "loop": 15180
+  },
+  "quow": {
+   "start": 15228,
+   "loop": 15240
+  },
+  "quod": {
+   "start": 15288,
+   "loop": 15300
+  },
+  "remb": {
+   "start": 15348,
+   "loop": 15360
+  },
+  "remw": {
+   "start": 15408,
+   "loop": 15420
+  },
+  "remd": {
+   "start": 15468,
+   "loop": 15480
+  },
+  "divb": {
+   "start": 15528,
+   "loop": 15540
+  },
+  "divw": {
+   "start": 15588,
+   "loop": 15600
+  },
+  "divd": {
+   "start": 15648,
+   "loop": 15660
+  },
+  "modb": {
+   "start": 15708,
+   "loop": 15720
+  },
+  "modw": {
+   "start": 15768,
+   "loop": 15780
+  },
+  "modd": {
+   "start": 15828,
+   "loop": 15840
+  },
+  "base-r45": {
+   "start": 15888,
+   "loop": 15900
+  },
+  "deib": {
+   "start": 15940,
+   "loop": 15952
+  },
+  "meib": {
+   "start": 16016,
+   "loop": 16028
+  },
+  "deiw": {
+   "start": 16076,
+   "loop": 16088
+  },
+  "meiw": {
+   "start": 16152,
+   "loop": 16164
+  },
+  "base-r4": {
+   "start": 16212,
+   "loop": 16224
+  },
+  "m-reg": {
+   "start": 16248,
+   "loop": 16260
+  },
+  "m-immb": {
+   "start": 16284,
+   "loop": 16296
+  },
+  "m-immw": {
+   "start": 16328,
+   "loop": 16340
+  },
+  "m-immd": {
+   "start": 16380,
+   "loop": 16392
+  },
+  "m-abs0": {
+   "start": 16448,
+   "loop": 16460
+  },
+  "m-abs1": {
+   "start": 16500,
+   "loop": 16512
+  },
+  "m-abs2": {
+   "start": 16552,
+   "loop": 16564
+  },
+  "m-abs3": {
+   "start": 16604,
+   "loop": 16616
+  },
+  "m-pc0": {
+   "start": 16656,
+   "loop": 16668
+  },
+  "m-pc1": {
+   "start": 16724,
+   "loop": 16736
+  },
+  "m-pc2": {
+   "start": 16792,
+   "loop": 16804
+  },
+  "m-pc3": {
+   "start": 16860,
+   "loop": 16872
+  },
+  "m-rel0": {
+   "start": 16928,
+   "loop": 16940
+  },
+  "m-rel1": {
+   "start": 16972,
+   "loop": 16984
+  },
+  "m-rel2": {
+   "start": 17016,
+   "loop": 17028
+  },
+  "m-rel3": {
+   "start": 17060,
+   "loop": 17072
+  },
+  "m-rel-w": {
+   "start": 17104,
+   "loop": 17116
+  },
+  "m-rel-d": {
+   "start": 17156,
+   "loop": 17168
+  },
+  "m-relb0": {
+   "start": 17224,
+   "loop": 17236
+  },
+  "m-relb1": {
+   "start": 17268,
+   "loop": 17280
+  },
+  "m-relw0": {
+   "start": 17312,
+   "loop": 17324
+  },
+  "m-relw1": {
+   "start": 17356,
+   "loop": 17368
+  },
+  "m-sb0": {
+   "start": 17400,
+   "loop": 17420
+  },
+  "m-sb1": {
+   "start": 17452,
+   "loop": 17472
+  },
+  "m-fp0": {
+   "start": 17504,
+   "loop": 17524
+  },
+  "m-fp1": {
+   "start": 17556,
+   "loop": 17576
+  },
+  "m-sp0": {
+   "start": 17608,
+   "loop": 17628
+  },
+  "m-sp1": {
+   "start": 17660,
+   "loop": 17680
+  },
+  "m-mfp0": {
+   "start": 17712,
+   "loop": 17732
+  },
+  "m-mfp1": {
+   "start": 17772,
+   "loop": 17792
+  },
+  "m-msb0": {
+   "start": 17832,
+   "loop": 17852
+  },
+  "m-msp0": {
+   "start": 17892,
+   "loop": 17912
+  },
+  "m-ext0": {
+   "start": 17952,
+   "loop": 17972
+  },
+  "m-ext1": {
+   "start": 18012,
+   "loop": 18032
+  },
+  "m-tos": {
+   "start": 18072,
+   "loop": 18084
+  },
+  "m-pair": {
+   "start": 18124,
+   "loop": 18136
+  },
+  "m-pcx": {
+   "start": 18176,
+   "loop": 18188
+  },
+  "m-xb0": {
+   "start": 18252,
+   "loop": 18264
+  },
+  "m-xb1": {
+   "start": 18304,
+   "loop": 18316
+  },
+  "m-xw": {
+   "start": 18356,
+   "loop": 18368
+  },
+  "m-xd": {
+   "start": 18408,
+   "loop": 18420
+  },
+  "m-xq": {
+   "start": 18460,
+   "loop": 18472
+  },
+  "m-to-rel0": {
+   "start": 18512,
+   "loop": 18524
+  },
+  "m-to-rel1": {
+   "start": 18556,
+   "loop": 18568
+  },
+  "m-to-abs": {
+   "start": 18600,
+   "loop": 18612
+  },
+  "m-to-relb": {
+   "start": 18652,
+   "loop": 18664
+  },
+  "m-to-relw": {
+   "start": 18696,
+   "loop": 18708
+  },
+  "m-rmw0": {
+   "start": 18740,
+   "loop": 18752
+  },
+  "m-rmw1": {
+   "start": 18784,
+   "loop": 18796
+  },
+  "m-mm0": {
+   "start": 18828,
+   "loop": 18840
+  },
+  "m-mm1": {
+   "start": 18880,
+   "loop": 18892
+  },
+  "mi-addd-a": {
+   "start": 18932,
+   "loop": 18944
+  },
+  "mi-cmpd-a": {
+   "start": 18976,
+   "loop": 18988
+  },
+  "mi-andd-a": {
+   "start": 19020,
+   "loop": 19032
+  },
+  "mi-movzbd-a": {
+   "start": 19064,
+   "loop": 19076
+  },
+  "mi-movxbd-a": {
+   "start": 19116,
+   "loop": 19128
+  },
+  "mi-muld-a": {
+   "start": 19168,
+   "loop": 19180
+  },
+  "mi-quod-a": {
+   "start": 19236,
+   "loop": 19252
+  },
+  "mi-ashd-a": {
+   "start": 19308,
+   "loop": 19324
+  },
+  "mi-addd-to-a": {
+   "start": 19380,
+   "loop": 19392
+  },
+  "base-ma": {
+   "start": 19424,
+   "loop": 19436
+  },
+  "mi-muld-to-a": {
+   "start": 19468,
+   "loop": 19480
+  },
+  "mi-addd-o": {
+   "start": 19544,
+   "loop": 19556
+  },
+  "mi-cmpd-o": {
+   "start": 19588,
+   "loop": 19600
+  },
+  "mi-andd-o": {
+   "start": 19632,
+   "loop": 19644
+  },
+  "mi-movzbd-o": {
+   "start": 19676,
+   "loop": 19688
+  },
+  "mi-movxbd-o": {
+   "start": 19728,
+   "loop": 19740
+  },
+  "mi-muld-o": {
+   "start": 19780,
+   "loop": 19792
+  },
+  "mi-quod-o": {
+   "start": 19848,
+   "loop": 19864
+  },
+  "mi-ashd-o": {
+   "start": 19920,
+   "loop": 19936
+  },
+  "mi-addd-to-o": {
+   "start": 19992,
+   "loop": 20004
+  },
+  "base-mo": {
+   "start": 20036,
+   "loop": 20048
+  },
+  "mi-muld-to-o": {
+   "start": 20080,
+   "loop": 20092
+  },
+  "mi-addd-r": {
+   "start": 20156,
+   "loop": 20168
+  },
+  "mi-muld-r": {
+   "start": 20192,
+   "loop": 20204
+  },
+  "mi-quod-r": {
+   "start": 20252,
+   "loop": 20264
+  },
+  "mi-ashd-r": {
+   "start": 20312,
+   "loop": 20324
+  },
+  "mf-movf-ld-a": {
+   "start": 20372,
+   "loop": 20388
+  },
+  "mf-movf-st-a": {
+   "start": 20428,
+   "loop": 20440
+  },
+  "mf-addf-a": {
+   "start": 20480,
+   "loop": 20496
+  },
+  "mf-subf-a": {
+   "start": 20560,
+   "loop": 20576
+  },
+  "mf-mulf-a": {
+   "start": 20640,
+   "loop": 20656
+  },
+  "mf-divf-a": {
+   "start": 20720,
+   "loop": 20736
+  },
+  "mf-cmpf-a": {
+   "start": 20800,
+   "loop": 20816
+  },
+  "mf-movdf-a": {
+   "start": 20856,
+   "loop": 20868
+  },
+  "mf-truncfd-a": {
+   "start": 20908,
+   "loop": 20924
+  },
+  "base-mfa": {
+   "start": 20964,
+   "loop": 20976
+  },
+  "mf-addf-to-a": {
+   "start": 21016,
+   "loop": 21028
+  },
+  "mf-movf-ld-o": {
+   "start": 21100,
+   "loop": 21116
+  },
+  "mf-movf-st-o": {
+   "start": 21156,
+   "loop": 21168
+  },
+  "mf-addf-o": {
+   "start": 21208,
+   "loop": 21224
+  },
+  "mf-subf-o": {
+   "start": 21288,
+   "loop": 21304
+  },
+  "mf-mulf-o": {
+   "start": 21368,
+   "loop": 21384
+  },
+  "mf-divf-o": {
+   "start": 21448,
+   "loop": 21464
+  },
+  "mf-cmpf-o": {
+   "start": 21528,
+   "loop": 21544
+  },
+  "mf-movdf-o": {
+   "start": 21584,
+   "loop": 21596
+  },
+  "mf-truncfd-o": {
+   "start": 21636,
+   "loop": 21652
+  },
+  "base-mfo": {
+   "start": 21692,
+   "loop": 21704
+  },
+  "mf-addf-to-o": {
+   "start": 21744,
+   "loop": 21756
+  },
+  "mf-addf-sb": {
+   "start": 21828,
+   "loop": 21852
+  },
+  "mf-mulf-sb": {
+   "start": 21916,
+   "loop": 21940
+  },
+  "mf-addf-abs": {
+   "start": 22004,
+   "loop": 22020
+  },
+  "mf-mulf-abs": {
+   "start": 22092,
+   "loop": 22108
+  },
+  "mf-movf-r": {
+   "start": 22180,
+   "loop": 22192
+  },
+  "mf-addf-r": {
+   "start": 22224,
+   "loop": 22236
+  },
+  "mf-subf-r": {
+   "start": 22292,
+   "loop": 22304
+  },
+  "mf-mulf-r": {
+   "start": 22360,
+   "loop": 22372
+  },
+  "mf-divf-r": {
+   "start": 22428,
+   "loop": 22440
+  },
+  "mf-cmpf-r": {
+   "start": 22496,
+   "loop": 22508
+  },
+  "mf-movdf-r": {
+   "start": 22540,
+   "loop": 22552
+  },
+  "mf-truncfd-r": {
+   "start": 22584,
+   "loop": 22596
+  },
+  "ml-movl-ld-a": {
+   "start": 22628,
+   "loop": 22644
+  },
+  "ml-movl-st-a": {
+   "start": 22684,
+   "loop": 22696
+  },
+  "ml-addl-a": {
+   "start": 22736,
+   "loop": 22752
+  },
+  "ml-mull-a": {
+   "start": 22816,
+   "loop": 22832
+  },
+  "ml-divl-a": {
+   "start": 22896,
+   "loop": 22912
+  },
+  "ml-cmpl-a": {
+   "start": 22976,
+   "loop": 22992
+  },
+  "ml-movl-ld-o": {
+   "start": 23032,
+   "loop": 23048
+  },
+  "ml-movl-st-o": {
+   "start": 23088,
+   "loop": 23100
+  },
+  "ml-addl-o": {
+   "start": 23140,
+   "loop": 23156
+  },
+  "ml-mull-o": {
+   "start": 23220,
+   "loop": 23236
+  },
+  "ml-divl-o": {
+   "start": 23300,
+   "loop": 23316
+  },
+  "ml-cmpl-o": {
+   "start": 23380,
+   "loop": 23396
+  },
+  "ml-movl-r": {
+   "start": 23436,
+   "loop": 23448
+  },
+  "ml-addl-r": {
+   "start": 23480,
+   "loop": 23492
+  },
+  "ml-mull-r": {
+   "start": 23548,
+   "loop": 23560
+  },
+  "ml-divl-r": {
+   "start": 23616,
+   "loop": 23628
+  },
+  "ml-cmpl-r": {
+   "start": 23684,
+   "loop": 23696
+  },
+  "ov-mulf-0": {
+   "start": 23728,
+   "loop": 23740
+  },
+  "ov-mulf-1": {
+   "start": 23796,
+   "loop": 23808
+  },
+  "ov-addd-1": {
+   "start": 23880,
+   "loop": 23892
+  },
+  "ov-mulf-2": {
+   "start": 23916,
+   "loop": 23928
+  },
+  "ov-addd-2": {
+   "start": 24017,
+   "loop": 24028
+  },
+  "ov-mulf-3": {
+   "start": 24068,
+   "loop": 24080
+  },
+  "ov-addd-3": {
+   "start": 24185,
+   "loop": 24196
+  },
+  "ov-mulf-4": {
+   "start": 24252,
+   "loop": 24264
+  },
+  "ov-addd-4": {
+   "start": 24385,
+   "loop": 24396
+  },
+  "ov-mulf-mulf": {
+   "start": 24468,
+   "loop": 24480
+  },
+  "ov-mulf-mem": {
+   "start": 24561,
+   "loop": 24572
+  },
+  "ov-mem": {
+   "start": 24653,
+   "loop": 24664
+  },
+  "tbitb-m": {
+   "start": 24696,
+   "loop": 24708
+  },
+  "sbitb-m": {
+   "start": 24740,
+   "loop": 24752
+  },
+  "tbitd": {
+   "start": 24792,
+   "loop": 24804
+  },
+  "sbitd": {
+   "start": 24828,
+   "loop": 24840
+  },
+  "cbitd": {
+   "start": 24872,
+   "loop": 24884
+  },
+  "ibitd": {
+   "start": 24916,
+   "loop": 24928
+  },
+  "sbitib-m": {
+   "start": 24960,
+   "loop": 24972
+  },
+  "extd-1": {
+   "start": 25012,
+   "loop": 25024
+  },
+  "extd-m-1": {
+   "start": 25064,
+   "loop": 25076
+  },
+  "insd-1": {
+   "start": 25124,
+   "loop": 25136
+  },
+  "extsd-0-1": {
+   "start": 25176,
+   "loop": 25188
+  },
+  "inssd-0-1": {
+   "start": 25228,
+   "loop": 25240
+  },
+  "extsd-7-1": {
+   "start": 25280,
+   "loop": 25292
+  },
+  "inssd-7-1": {
+   "start": 25332,
+   "loop": 25344
+  },
+  "extd-8": {
+   "start": 25384,
+   "loop": 25396
+  },
+  "extd-m-8": {
+   "start": 25436,
+   "loop": 25448
+  },
+  "insd-8": {
+   "start": 25496,
+   "loop": 25508
+  },
+  "extsd-0-8": {
+   "start": 25548,
+   "loop": 25560
+  },
+  "inssd-0-8": {
+   "start": 25600,
+   "loop": 25612
+  },
+  "extsd-7-8": {
+   "start": 25652,
+   "loop": 25664
+  },
+  "inssd-7-8": {
+   "start": 25704,
+   "loop": 25716
+  },
+  "extd-16": {
+   "start": 25756,
+   "loop": 25768
+  },
+  "extd-m-16": {
+   "start": 25808,
+   "loop": 25820
+  },
+  "insd-16": {
+   "start": 25868,
+   "loop": 25880
+  },
+  "extsd-0-16": {
+   "start": 25920,
+   "loop": 25932
+  },
+  "inssd-0-16": {
+   "start": 25972,
+   "loop": 25984
+  },
+  "extsd-7-16": {
+   "start": 26024,
+   "loop": 26036
+  },
+  "inssd-7-16": {
+   "start": 26076,
+   "loop": 26088
+  },
+  "extd-32": {
+   "start": 26128,
+   "loop": 26140
+  },
+  "extd-m-32": {
+   "start": 26180,
+   "loop": 26192
+  },
+  "insd-32": {
+   "start": 26240,
+   "loop": 26252
+  },
+  "extsd-0-32": {
+   "start": 26292,
+   "loop": 26304
+  },
+  "inssd-0-32": {
+   "start": 26344,
+   "loop": 26356
+  },
+  "checkd": {
+   "start": 26396,
+   "loop": 26416
+  },
+  "indexd": {
+   "start": 26456,
+   "loop": 26468
+  },
+  "ffsb": {
+   "start": 26516,
+   "loop": 26528
+  },
+  "ffsw": {
+   "start": 26576,
+   "loop": 26588
+  },
+  "base-bcd": {
+   "start": 26636,
+   "loop": 26648
+  },
+  "addpd": {
+   "start": 26696,
+   "loop": 26708
+  },
+  "addpb": {
+   "start": 26780,
+   "loop": 26792
+  },
+  "subpd": {
+   "start": 26864,
+   "loop": 26876
+  },
+  "movmb-1": {
+   "start": 26948,
+   "loop": 26960
+  },
+  "movmb-2": {
+   "start": 27065,
+   "loop": 27076
+  },
+  "movmb-3": {
+   "start": 27181,
+   "loop": 27192
+  },
+  "movmb-4": {
+   "start": 27297,
+   "loop": 27308
+  },
+  "movmb-8": {
+   "start": 27413,
+   "loop": 27424
+  },
+  "movmb-16": {
+   "start": 27529,
+   "loop": 27540
+  },
+  "movmw-1": {
+   "start": 27645,
+   "loop": 27656
+  },
+  "movmw-2": {
+   "start": 27761,
+   "loop": 27772
+  },
+  "movmw-4": {
+   "start": 27877,
+   "loop": 27888
+  },
+  "movmw-8": {
+   "start": 27993,
+   "loop": 28004
+  },
+  "movmd-1": {
+   "start": 28109,
+   "loop": 28120
+  },
+  "movmd-2": {
+   "start": 28225,
+   "loop": 28236
+  },
+  "movmd-3": {
+   "start": 28341,
+   "loop": 28352
+  },
+  "movmd-4": {
+   "start": 28457,
+   "loop": 28468
+  },
+  "movmd-6": {
+   "start": 28573,
+   "loop": 28584
+  },
+  "movmd-8": {
+   "start": 28689,
+   "loop": 28700
+  },
+  "movmd-12": {
+   "start": 28805,
+   "loop": 28816
+  },
+  "movmd-16": {
+   "start": 28921,
+   "loop": 28932
+  },
+  "cmpmb-4": {
+   "start": 29037,
+   "loop": 29048
+  },
+  "cmpmb-16": {
+   "start": 29153,
+   "loop": 29164
+  },
+  "cmpmd-1": {
+   "start": 29269,
+   "loop": 29280
+  },
+  "cmpmd-4": {
+   "start": 29385,
+   "loop": 29396
+  },
+  "cmpmd-16": {
+   "start": 29501,
+   "loop": 29512
+  },
+  "base-s2": {
+   "start": 29617,
+   "loop": 29628
+  },
+  "base-s1": {
+   "start": 29749,
+   "loop": 29760
+  },
+  "base-sb": {
+   "start": 29832,
+   "loop": 29844
+  },
+  "base-st": {
+   "start": 29965,
+   "loop": 29976
+  },
+  "cmpsb": {
+   "start": 30145,
+   "loop": 30156
+  },
+  "cmpsd": {
+   "start": 30301,
+   "loop": 30312
+  },
+  "skpsb": {
+   "start": 30457,
+   "loop": 30468
+  },
+  "skpsb-u-miss": {
+   "start": 30565,
+   "loop": 30576
+  },
+  "movst": {
+   "start": 30673,
+   "loop": 30684
+  },
+  "movsb-back": {
+   "start": 30877,
+   "loop": 30888
+  },
+  "movsw": {
+   "start": 31033,
+   "loop": 31044
+  },
+  "skpsb-u-hit": {
+   "start": 31189,
+   "loop": 31200
+  },
+  "movbf": {
+   "start": 31297,
+   "loop": 31308
+  },
+  "movwf": {
+   "start": 31340,
+   "loop": 31352
+  },
+  "movlf": {
+   "start": 31384,
+   "loop": 31396
+  },
+  "truncld": {
+   "start": 31428,
+   "loop": 31440
+  },
+  "roundld": {
+   "start": 31472,
+   "loop": 31484
+  },
+  "floorld": {
+   "start": 31516,
+   "loop": 31528
+  },
+  "floorfd": {
+   "start": 31560,
+   "loop": 31572
+  },
+  "cmpl": {
+   "start": 31604,
+   "loop": 31616
+  },
+  "negl": {
+   "start": 31648,
+   "loop": 31660
+  },
+  "absl": {
+   "start": 31692,
+   "loop": 31704
+  },
+  "movl": {
+   "start": 31736,
+   "loop": 31748
+  },
+  "lfsr": {
+   "start": 31780,
+   "loop": 31792
+  },
+  "sfsr": {
+   "start": 31824,
+   "loop": 31836
+  },
+  "mulf": {
+   "start": 31868,
+   "loop": 31880
+  },
+  "addf-rm": {
+   "start": 31936,
+   "loop": 31948
+  },
+  "divf-rm": {
+   "start": 32004,
+   "loop": 32016
+  },
+  "base-f-rm": {
+   "start": 32072,
+   "loop": 32084
+  }
+ }
+}
