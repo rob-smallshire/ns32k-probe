@@ -43,9 +43,9 @@ def run(source: str, tmp_path, **registers) -> tuple[Machine, list[Step]]:
 def test_model_fits_the_measurements(timed):
     errors = sorted(abs(t.error) for t in timed)
     assert len(errors) == 2837
-    assert sum(errors) / len(errors) < 0.0075
+    assert sum(errors) / len(errors) < 0.006
     assert errors[len(errors) // 2] < 0.005
-    assert sum(e <= 0.02 for e in errors) / len(errors) > 0.90
+    assert sum(e <= 0.02 for e in errors) / len(errors) > 0.92
     assert errors[-1] < 0.13
 
 
@@ -54,6 +54,14 @@ def test_every_group_fits(timed):
     for t in timed:
         groups.setdefault((t.probe, t.row["group"]), []).append(abs(t.error))
     assert max(sum(e) / len(e) for e in groups.values()) < 0.025
+
+
+def test_an_srt_divider_predicts_every_division_between_registers(timed):
+    """The correction is 4% of a division or more, so even one wrong prediction would show."""
+    divisions = [t for t in timed if t.row["case"] in ("divf", "divl", "divide-divf", "divide-divl")]
+    assert len(divisions) > 300
+    for t in divisions:
+        assert abs(t.error) < 0.01, (t.probe, t.row["case"])
 
 
 def test_the_bare_loop_shows_the_refresh_period(timed):

@@ -181,8 +181,13 @@ of x:
 | In between | Either | Either, from 0.26 to 0.45 |
 | Above 0.76 | Always | Always, above 0.47 |
 
-The overlap is what a divider that chooses its digits from an estimate would give (SRT division), but that is
-inferred. A model can use a threshold near 0.4: a good guess, though not exact.
+The overlap is what a divider that chooses its digits from an estimate would give (SRT division).
+
+**A radix-2 SRT divider predicts every one.** This was found later the same day. Simulate the textbook version, with
+its remainder kept as a sum and a carry, for 26 steps (`DIVF`) or 55 (`DIVL`). The extra 6 clocks come exactly when
+the final remainder is negative. That is right for all 229 distinct divisions between registers in PROBES 2, 3 and 7.
+Non-restoring division gets 177. So the NS32081 Rev. D almost certainly divides this way, though that is
+inferred from timings. The README has the details.
 
 ### The guide's loop over an array (P12)
 
@@ -229,7 +234,7 @@ Traps and frames have one row each here, the empty loop. The large errors have a
 ### After refitting
 
 The same day, the model was corrected, taught the remaining instructions and fitted to all four probes. Its mean
-error over PROBE7 is now about 1%, and over all 2,837 rows 0.67%. Two rules came out of it:
+error over PROBE7 is now about 1%, and over all 2,837 rows 0.67%, or 0.55% with the exact rule for division. Two rules came out of it:
 - **A long instruction after a short one takes a clock or two more** than after another long one. `MOVD` then
   `MULD` costs about 5 clocks more than `MULD` alone, and each further `MOVD` about 3.
 - **`MEI` and `DEI` move each half of their double-length operand separately,** so a byte costs as much as a word.

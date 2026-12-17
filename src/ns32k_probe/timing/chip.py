@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable
-from fractions import Fraction
 
 from ns32k_probe.timing.bus import ACORN_32016, Board, Bus
 from ns32k_probe.timing.events import Operand, Step
@@ -30,7 +29,8 @@ FP = {"ADDf", "SUBf", "MULf", "DIVf", "CMPf", "MOVf", "NEGf", "ABSf", "MOVLF", "
       "ROUNDfi", "TRUNCfi", "FLOORfi", "LFSR", "SFSR"}
 
 
-CORRECTED = 0.4             # the part of a quotient beyond which a division takes a step more
+DIVIDER_FRACTION = 55       # bits after the point in the NS32081's divider: 54 fits as well, and 56 doesn't
+DIVIDER_STEPS = {4: 26, 8: 55}
 
 
 # Where a form has no cost of its own, the forms whose cost it shares.
@@ -57,6 +57,31 @@ def _parts(step: Step, op: Operand) -> list[tuple[int, int]]:
     if step.name in ("MEIi", "DEIi") and op.access == "rmw":
         return [(op.address, step.size), (op.address + step.size, step.size)]
     return [(op.address, op.size)]
+
+
+def overshoots(dividend: float, divisor: float, fsize: int) -> bool:
+    """Whether the NS32081's divider ends with a negative remainder, so that its quotient is one too high.
+
+    This is textbook radix-2 SRT division. The remainder is kept as a sum and a carry, so that no step waits for a
+    carry to travel. Each step doubles it, then adds or subtracts the divisor, or does neither, by an estimate
+    from the whole-number parts. Of the dividers tried, only this one predicts which divisions take 6 clocks more:
+    all 229 distinct pairs that were timed between registers."""
+    def significand(value: float) -> int:
+        return int(math.frexp(abs(value))[0] * 2 ** (DIVIDER_FRACTION + 1))
+
+    total, carry, subtrahend = significand(dividend) >> 1, 0, significand(divisor)
+    for _ in range(DIVIDER_STEPS[fsize]):
+        total, carry = total << 1, carry << 1
+        estimate = (total >> DIVIDER_FRACTION) + (carry >> DIVIDER_FRACTION)
+        if estimate >= 0:
+            addend, carry_in = ~subtrahend, 1
+        elif estimate < -1:
+            addend, carry_in = subtrahend, 0
+        else:
+            addend, carry_in = 0, 0
+        total, carry = (total ^ carry ^ addend,
+                        (total & carry | total & addend | carry & addend) << 1 | carry_in)
+    return total + carry < 0
 
 
 def shift_clocks(bits: int) -> int:
@@ -460,16 +485,12 @@ class Chip:
         return t["ADDf.both"] + shift_clocks(align if normalise == 1 else normalise)
 
     def _divide_clocks(self, dividend: float, divisor: float, fsize: int) -> float:
-        """Some divides take 6 clocks more, as if the chip had to correct the quotient. It depends on
-        the quotient's bits beyond those it keeps. The two times overlap, so no bound is exact: this one
-        misjudges about one measured divide in five."""
         t = self.t
         if not dividend:
             return t["DIVf.zero"]
-        a, b = (Fraction(abs(math.frexp(x)[0])) for x in (dividend, divisor))
-        beyond = a / b * 2 ** (54 if fsize == 8 else 25) % 1
-        return ((t["DIVf.long"] if fsize == 8 else 0) + (t["DIVf.below"] if a < b else 0)
-                + (t["DIVf.correct"] if beyond > CORRECTED else 0))
+        below = math.frexp(abs(dividend))[0] < math.frexp(abs(divisor))[0]
+        return ((t["DIVf.long"] if fsize == 8 else 0) + (t["DIVf.below"] if below else 0)
+                + (t["DIVf.correct"] if overshoots(dividend, divisor, fsize) else 0))
 
     def _to_integer_clocks(self, name: str, value: float) -> float:
         t = self.t

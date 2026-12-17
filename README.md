@@ -338,25 +338,35 @@ are kept, as `results/timing-model-report.txt` and `results/timing-oracle.tsv`.
 - The board, kept apart from the chips: DRAM refresh, wait states and an MMU (`Board` in `bus.py`).
   Refresh follows Acorn's circuit diagram, with nothing fitted.
 
-**How good it is.** Over the 2,837 rows it was fitted to, the mean error is 0.67%, the median 0.17% and
+**How good it is.** Over the 2,837 rows it was fitted to, the mean error is 0.55%, the median 0.16% and
 the worst 12%.
 
 That is on the rows it was fitted to. To see how well it predicts, we set aside a random quarter of the distinct
 loops, disturbed every value, and fitted the rest. The loops set aside then had mean errors of 0.67% and 0.93%, in
-two trials. In the second, the worst was 59%.
+two trials. In the second, the worst was 59%. Those trials came before the exact rule for division, below.
 
 The largest known gaps:
-- **`DIVF` and `DIVL`** sometimes take 6 clocks more. We know roughly which, but the model misjudges about one in
-  five, and is then 4 to 6% out.
 - **A tight loop** of `ADDD -4(R1)[R2:D], R0` and `ACBD` takes 46.3 clocks an element at an even address, and the
   model says 50.6.
 - **`MOVD R1, TOS` then `MOVD TOS, R0`,** `JUMP` to an absolute address, and `INSSi` in memory are 10 to 12% slow.
+
+**How the FPU divides.** `DIVF` and `DIVL` sometimes take 6 clocks more. The model predicts which by simulating a
+textbook radix-2 SRT divider (`overshoots` in `chip.py`), whose remainder is kept as a sum and a carry. The extra
+clocks come when the final remainder is negative, so that the quotient is one too high.
+- It is right for all 229 distinct divisions timed between registers. Simulated non-restoring division gets 177,
+  and the best threshold on the quotient's next bits 180.
+- It takes 26 steps for single precision and 55 for double. The 29 more steps match the 29 more clocks.
+- It was the best of about 19,000 variants, but it is the textbook one, not a tuned one. It needs 54 or 55 fraction
+  bits; with 56, one case is wrong.
+
+This is strong evidence that the NS32081 Rev. D has such a divider, but it is still inferred from timings.
 
 **Does it need a pipeline?** National says that the chip decodes one instruction while it executes the last, and
 that a result is written to memory while the next instruction runs. We tried both in place of the one rule we
 use, `long.after_short`:
 - Decoding in parallel fits: it finds 3 clocks for a short opcode and 5 for a long one. But it does no better
-  than the rule, with a mean of 0.59% for each before rounding to whole clocks, and a worse median.
+  than the rule, with a mean of 0.59% for each before rounding to whole clocks (and before the exact
+  rule for division), and a worse median.
 - Writing in parallel fits badly, with a mean of 1.1%. Each extra bus cycle of a write costs its full 4 clocks.
 
 So the model stays simple. This says what the totals can distinguish, not how the chip is built.

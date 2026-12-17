@@ -1,6 +1,6 @@
 The timing model against the measurements: CPU clocks for one pass of each loop.
 
-all                2837 rows  mean  0.67%  median  0.17%  within 2%:  90.1%  worst 12.27%
+all                2837 rows  mean  0.55%  median  0.16%  within 2%:  92.5%  worst 12.27%
 
 PROBE2 method        10 rows  mean  0.80%  median  0.11%  within 2%:  80.0%  worst  3.30%
 PROBE2 multiply     125 rows  mean  0.14%  median  0.10%  within 2%: 100.0%  worst  0.41%
@@ -9,15 +9,15 @@ PROBE2 extended      99 rows  mean  0.23%  median  0.14%  within 2%: 100.0%  wor
 PROBE2 shift        209 rows  mean  0.36%  median  0.31%  within 2%: 100.0%  worst  1.32%
 PROBE2 ffs           34 rows  mean  0.15%  median  0.12%  within 2%: 100.0%  worst  0.58%
 PROBE2 string        45 rows  mean  0.63%  median  0.52%  within 2%:  95.6%  worst  3.48%
-PROBE2 float        295 rows  mean  0.35%  median  0.06%  within 2%:  95.6%  worst  5.74%
-PROBE2 long          38 rows  mean  0.43%  median  0.08%  within 2%:  92.1%  worst  4.34%
+PROBE2 float        295 rows  mean  0.14%  median  0.06%  within 2%:  99.7%  worst  4.22%
+PROBE2 long          38 rows  mean  0.11%  median  0.07%  within 2%: 100.0%  worst  0.34%
 PROBE3 loss           7 rows  mean  0.57%  median  0.11%  within 2%:  85.7%  worst  2.00%
 PROBE3 unroll        30 rows  mean  0.36%  median  0.05%  within 2%:  93.3%  worst  5.57%
 PROBE3 align         24 rows  mean  1.15%  median  0.10%  within 2%:  75.0%  worst  7.70%
 PROBE3 queue         27 rows  mean  1.11%  median  0.15%  within 2%:  66.7%  worst  3.34%
 PROBE3 branch        27 rows  mean  0.82%  median  0.29%  within 2%:  85.2%  worst  3.42%
 PROBE3 fpshift      167 rows  mean  0.21%  median  0.11%  within 2%: 100.0%  worst  1.20%
-PROBE3 fpdiv        127 rows  mean  1.11%  median  0.08%  within 2%:  79.5%  worst  5.76%
+PROBE3 fpdiv        127 rows  mean  0.12%  median  0.06%  within 2%: 100.0%  worst  0.33%
 PROBE3 divide       103 rows  mean  0.15%  median  0.09%  within 2%: 100.0%  worst  1.29%
 PROBE3 modes         52 rows  mean  1.53%  median  1.11%  within 2%:  69.2%  worst 12.27%
 PROBE3 memops        83 rows  mean  0.90%  median  0.22%  within 2%:  85.5%  worst  9.11%
@@ -41,8 +41,8 @@ PROBE7 multiply      49 rows  mean  1.11%  median  0.53%  within 2%:  85.7%  wor
 PROBE7 shifts        72 rows  mean  1.46%  median  1.08%  within 2%:  66.7%  worst  3.20%
 PROBE7 bits         120 rows  mean  0.96%  median  0.20%  within 2%:  84.2%  worst 10.28%
 PROBE7 strings      162 rows  mean  0.43%  median  0.20%  within 2%:  97.5%  worst  5.54%
-PROBE7 float         96 rows  mean  1.03%  median  0.41%  within 2%:  76.0%  worst  5.89%
-PROBE7 divide       132 rows  mean  1.11%  median  0.09%  within 2%:  80.3%  worst  5.74%
+PROBE7 float         96 rows  mean  1.01%  median  0.37%  within 2%:  77.1%  worst  5.89%
+PROBE7 divide       132 rows  mean  0.10%  median  0.05%  within 2%: 100.0%  worst  0.32%
 
 The 20 worst cases, by their worst row:
   measured     model   error  per body  case
