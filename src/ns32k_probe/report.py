@@ -5,23 +5,31 @@ import json
 from pathlib import Path
 
 from ns32k_probe.generate import generate
-from ns32k_probe.model import FLAGS, TRAPS
+from ns32k_probe.model import FLAGS, PROBE, TRAPS, Program
 from ns32k_probe.results import Record, Results, ResultsError, judge
-from ns32k_probe.suite import GROUPS
 
 MARKS = {"as expected": ".", "different": "x", "observed": "?", "hung": "H", "not run": "-"}
 FLAG_ORDER = ("N", "Z", "F", "L", "T", "C")
 
 
+def catalogue(program: Program):
+    """The present test groups of PROBE or PROBE6."""
+    if program is PROBE:
+        from ns32k_probe.suite import GROUPS
+    else:
+        from ns32k_probe.suite6 import GROUPS
+    return GROUPS
+
+
 def find_manifest(results: Results, results_filepath: Path, manifest_filepath: Path | None) -> dict:
     """The manifest of the build that wrote these results: one given, the current catalogue
-    if it matches, or manifest-HASH.json beside the results."""
+    if it matches, or the manifest file beside the results."""
     if manifest_filepath is not None:
         manifest = json.loads(manifest_filepath.read_text())
     else:
-        manifest = generate(GROUPS).manifest
+        manifest = generate(catalogue(results.program), results.program).manifest
         if manifest["hash"] != results.suite_hash:
-            beside = results_filepath.with_name(f"manifest-{results.suite_hash:08X}.json")
+            beside = results_filepath.with_name(results.program.manifest_filename(results.suite_hash))
             if not beside.exists():
                 raise ResultsError(
                     f"these results come from build {results.suite_hash:08X}, and the current "

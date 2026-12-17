@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -10,9 +11,8 @@ from panasm.diagnostics import DiagnosticSink, Severity
 from panasm.output import format_listing, write_binary, write_disc, write_inf, write_zip
 
 from ns32k_probe.generate import data_dirpath, generate
+from ns32k_probe.model import PROBE, PROBE6, Group, Program
 from ns32k_probe.suite import GROUPS
-
-PROGRAM_NAME = "PROBE"
 
 
 @dataclass(frozen=True)
@@ -33,45 +33,47 @@ class BuildError(Exception):
     pass
 
 
-def build(output_dirpath: Path, *, disc_name: str = "probe.adl") -> Built:
+def build(output_dirpath: Path, *, program: Program = PROBE, groups: tuple[Group, ...] = GROUPS) -> Built:
+    """A behaviour probe: PROBE unless `program` and `groups` say otherwise."""
+    name, stem = program.program, program.program.lower()
     output_dirpath.mkdir(parents=True, exist_ok=True)
-    generated = generate(GROUPS)
-    source_filepath = output_dirpath / "probe.s"
+    generated = generate(groups, program)
+    source_filepath = output_dirpath / f"{stem}.s"
     source_filepath.write_text(generated.source)
 
     sink = DiagnosticSink(max_errors=50)
-    with _include_dirpath() as include_dirpath:
-        assembly = Assembler("32016", include_dirpaths=[include_dirpath], sink=sink).assemble_file(
-            source_filepath)
-    errors = [d for d in sink.diagnostics if d.severity == Severity.ERROR]
-    if assembly is None or errors:
-        from panasm.diagnostics import render
-        raise BuildError("\n".join(render(d, color=False) for d in sink.diagnostics))
+    assembly = _assemble(source_filepath, sink)
     warnings = [d for d in sink.diagnostics if d.severity == Severity.WARNING]
 
-    binary_filepath = output_dirpath / PROGRAM_NAME
+    binary_filepath = output_dirpath / name
     write_binary(assembly, binary_filepath)
-    write_inf(binary_filepath, PROGRAM_NAME, assembly.origin, assembly.entry, len(assembly.image))
-    (output_dirpath / "probe.lst").write_text(format_listing(assembly))
+    write_inf(binary_filepath, name, assembly.origin, assembly.entry, len(assembly.image))
+    (output_dirpath / f"{stem}.lst").write_text(format_listing(assembly))
 
-    program = [(PROGRAM_NAME, assembly.image, assembly.origin, assembly.entry)]
-    disc_filepath = output_dirpath / disc_name
-    write_disc(disc_filepath, program, boot=PROGRAM_NAME, new=True)
-    ssd_filepath = output_dirpath / "probe.ssd"
-    write_ssd(ssd_filepath, assembly.image, assembly.origin, assembly.entry)
-    zip_filepath = output_dirpath / "probe.zip"
-    write_zip(zip_filepath, program, new=True)
+    files = [(name, assembly.image, assembly.origin, assembly.entry)]
+    disc_filepath = output_dirpath / f"{stem}.adl"
+    write_disc(disc_filepath, files, boot=name, new=True)
+    ssd_filepath = output_dirpath / f"{stem}.ssd"
+    write_ssd(ssd_filepath, assembly.image, assembly.origin, assembly.entry, name=name)
+    zip_filepath = output_dirpath / f"{stem}.zip"
+    write_zip(zip_filepath, files, new=True)
 
-    manifest_filepath = output_dirpath / f"manifest-{generated.suite_hash:08X}.json"
+    manifest_filepath = output_dirpath / program.manifest_filename(generated.suite_hash)
     manifest_filepath.write_text(json.dumps(generated.manifest, indent=1))
     return Built(binary_filepath, disc_filepath, ssd_filepath, zip_filepath, manifest_filepath,
                  len(assembly.image), assembly.origin, generated.suite_hash,
                  len(generated.manifest["tests"]), len(warnings))
 
 
+def build6(output_dirpath: Path, *, only: set[str] | None = None) -> Built:
+    """PROBE6, the second behaviour probe. `only` keeps just the named groups, for trial runs."""
+    from ns32k_probe.suite6 import GROUPS as GROUPS6
+    return build(output_dirpath, program=PROBE6, groups=tuple(g for g in GROUPS6 if only is None or g.name in only))
+
+
 def write_ssd(ssd_filepath: Path, image: bytes, load: int, exec_address: int, *,
-              name: str = PROGRAM_NAME) -> None:
-    """An 80-track single-sided Acorn DFS image holding PROBE and a !BOOT that runs it.
+              name: str) -> None:
+    """An 80-track single-sided Acorn DFS image holding the program `name` and a !BOOT that runs it.
     DFS keeps 18-bit addresses: &1000 fits. Its names have at most seven characters, which
     is why the harness's files are RESULTS and RUNNING."""
     from oaknut.dfs import ACORN_DFS_80T_SINGLE_SIDED, DFS
@@ -135,6 +137,13 @@ def build5(output_dirpath: Path, *, only: set[str] | None = None) -> Built2:
     return _package(output_dirpath, "PROBE5", 5, _assemble(source_filepath), manifest, 300.0)
 
 
+def build7(output_dirpath: Path, *, only: set[str] | None = None) -> Built2:
+    """PROBE7: timings that PROBE2 to PROBE4 left out. `only` keeps just the named groups, for trial runs."""
+    from ns32k_probe.probe2.model import PROBE7
+    from ns32k_probe.probe2.suite7 import CASES, GROUPS as GROUPS7
+    return build_timing(output_dirpath, PROBE7, CASES, GROUPS7, only=only)
+
+
 def build_timing(output_dirpath: Path, probe, cases, groups, *, only: set[str] | None = None) -> Built2:
     """A timing probe: its program, discs, ZIP and manifest, all named after it."""
     from ns32k_probe.probe2.generate import estimated_seconds, generate as generate2
@@ -146,6 +155,7 @@ def build_timing(output_dirpath: Path, probe, cases, groups, *, only: set[str] |
     source_filepath = output_dirpath / f"{stem}.s"
     source_filepath.write_text(generated.source)
     assembly = _assemble(source_filepath)
+    _check_table(probe, assembly)
     return _package(output_dirpath, name, probe.number, assembly, generated.manifest,
                     estimated_seconds(generated.manifest, cases))
 
@@ -172,8 +182,8 @@ def _package(output_dirpath: Path, name: str, number: int, assembly, manifest: d
                   seconds)
 
 
-def _assemble(source_filepath: Path):
-    sink = DiagnosticSink(max_errors=50)
+def _assemble(source_filepath: Path, sink: DiagnosticSink | None = None):
+    sink = sink or DiagnosticSink(max_errors=50)
     with _include_dirpath() as include_dirpath:
         assembly = Assembler("32016", include_dirpaths=[include_dirpath], sink=sink).assemble_file(
             source_filepath)
@@ -182,6 +192,19 @@ def _assemble(source_filepath: Path):
         from panasm.diagnostics import render
         raise BuildError("\n".join(render(d, color=False) for d in sink.diagnostics))
     return assembly
+
+
+def _check_table(probe, assembly) -> None:
+    """Every kernel must be within reach of the dispatch table's signed offsets. The assembler can't
+    tell: an offset of H'8000 fits an unsigned .word, but CASEW would jump backwards."""
+    if probe.offset_size == "D":
+        return
+    addresses = {name: symbol.value.num for name, symbol in assembly.symbols.items()}
+    far = [name for name, address in addresses.items()
+           if re.fullmatch(r"case_\d+", name) and address - addresses["kdispatch"] > 0x7FFF]
+    if far:
+        raise BuildError(f"{probe.program}: {len(far)} kernels, from {far[0]}, are beyond the reach of "
+                         "CASEW: give the probe offset_size=\"D\"")
 
 
 class _include_dirpath:

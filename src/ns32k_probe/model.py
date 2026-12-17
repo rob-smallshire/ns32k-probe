@@ -21,6 +21,27 @@ RECORD_SIZE = 128
 FORMAT_VERSION = 1
 MAGIC = b"NSPR"
 
+
+@dataclass(frozen=True)
+class Program:
+    """A behaviour probe's identity. Its file names have at most seven characters, so that DFS can
+    hold them, and `results_name` has exactly seven, as the harness expects."""
+
+    program: str
+    results_name: str
+    progress_name: str
+    magic: bytes
+    title: str
+
+    def manifest_filename(self, suite_hash: int) -> str:
+        """manifest-HASH.json for PROBE, and manifest6-HASH.json for PROBE6."""
+        return f"manifest{self.program.removeprefix('PROBE')}-{suite_hash:08X}.json"
+
+
+PROBE = Program("PROBE", "RESULTS", "RUNNING", MAGIC, "NS32000 probe")
+PROBE6 = Program("PROBE6", "RESULT6", "RUN6", b"NSP6", "NS32000 behaviour probe (PROBE6)")
+PROGRAMS = {p.magic: p for p in (PROBE, PROBE6)}
+
 STATUS_NOT_RUN, STATUS_DONE, STATUS_TRAPPED, STATUS_HUNG = 0, 2, 3, 4
 
 
@@ -31,8 +52,9 @@ class Expect:
     `registers` maps a register number to its expected value; `flags` maps a flag name
     to 0 or 1; `trap` names the expected trap, or None for none. `sandbox` maps byte offsets
     to expected byte strings, and `f_same` maps an F register to another F register whose
-    final contents it should equal; these two are checked on the host only. `source` says
-    where the expectation comes from.
+    final contents it should equal; these two are checked on the host only. With a `trap`, the
+    registers, flags and sandbox are those at the trap, and are checked on the host only too.
+    `source` says where the expectation comes from.
     """
 
     source: str

@@ -16,7 +16,8 @@ results check the harness itself.
 
 A second program, PROBE2, measures how long instructions take, and how that depends on their
 operands: see [PROBE2: instruction timings](#probe2-instruction-timings). It is built and
-reported by the same tool, and later rounds of questions will get PROBE3 and so on.
+reported by the same tool, and so are the later rounds of questions, PROBE3 to PROBE7. The newest
+are [PROBE6](#probe6-more-behaviour), about behaviour, and [PROBE7](#probe7-the-remaining-timings), about time.
 
 ## For the person running it
 
@@ -262,6 +263,61 @@ run or another build, so rename that first to repeat a run.
 Building it needs `beebasm` on the PATH. The catalogue is in `ns32k_probe/probe5/suite.py`, and
 each build writes `manifest5-HASH.json`.
 
+## PROBE6: more behaviour
+
+PROBE6 is like PROBE: it runs each test once, and records the registers, flags, memory and any trap.
+Its 377 tests ask what the manuals leave open ([QUESTIONS.md](QUESTIONS.md), B1 to B12):
+
+| Group | Asks |
+|---|---|
+| `basics` | Controls with known results |
+| `shifts` | What a shift or rotation by the operand's length, or more, gives |
+| `division` | What `DEI` leaves if the quotient doesn't fit; the most negative number ÷ -1; whether dividing by zero leaves everything alone |
+| `extended` | `MEI` and `DEI` in odd registers, and on the stack |
+| `addresses` | Whether `ADDR` keeps 32 bits of its sum |
+| `edges` | `FFS` from a bit beyond the last 1, fields that run off a register, `MOVSU` without an MMU, and others |
+| `errata` | Two faults of the NS32016 Rev. N, 2000 times each |
+| `psr` | `BICPSRD` and `BISPSRD` |
+| `beyond` | Data at addresses above 24 bits |
+| `fodd` | Double precision in odd F registers |
+| `operands` | Constants as destinations, a scaled index on another, reserved processor registers |
+| `undefined`, `undef-fpu` | Undefined operations inside valid formats |
+
+**Running it** is like running PROBE, with `PROBE6` as the program:
+- the discs are `probe6.adl` and `probe6.ssd`, and the ZIP is `probe6.zip`;
+- the files it writes are `RESULT6` and `RUN6`.
+
+It should take about five minutes, saving to an Econet file server, and perhaps 25 from a floppy disc.
+Most marks are `?`, since most of these questions have no known answer.
+
+**It may stop.** The last three groups run encodings that nobody should, and one of them could lock up
+the processor. If nothing new appears for a minute, press BREAK and run it again. It marks that test as
+hung (`H`) and goes on. Repeat as often as needed. If BREAK isn't enough, switch the second processor
+off and on. The files on the disc are kept.
+
+The catalogue is in `ns32k_probe/suite6.py`, and each build writes `manifest6-HASH.json`.
+
+## PROBE7: the remaining timings
+
+PROBE7 uses the same program as PROBE2 to PROBE4, for what they left out ([QUESTIONS.md](QUESTIONS.md),
+T1 to T10 and P1 to P25): traps, calls in other modes, the rest of the simple instructions, processor
+registers, scaled index on every base, operands in memory for nearly everything, strings with `U` and `W`,
+and a large sample of divisions to find the rule behind `DIVF`'s 6-clock step.
+
+**Running it** is the same as PROBE2:
+- the discs are `probe7.adl` and `probe7.ssd`, and the ZIP is `probe7.zip`;
+- the files it writes are `RESULT7` and `RUN7`.
+
+It has about 940 rows, and should take under half an hour on a 6 MHz board saving to an Econet file server.
+A floppy disc may need an hour and a half or more, since the probe saves its place before every row. If it
+stops, press BREAK and run it again, as above.
+
+The `traps` group points the processor's own dispatch table at short handlers while each loop runs, with
+interrupts off, and then gives Pandora its table back. So the times are the processor's, without Pandora's.
+
+The catalogue is in `ns32k_probe/probe2/suite7.py`, and each build writes `manifest7-HASH.json`. The
+timing model doesn't use these results yet.
+
 ## The timing model
 
 `ns32k_probe/timing/` is a model of how long the NS32016 and NS32081 take, fitted to PROBE2 to
@@ -331,10 +387,10 @@ Run a probe's rows in order, as some use buffers that earlier ones filled.
 ```sh
 uv sync
 uv run ns32k-probe build              # writes build/probe.adl, probe.ssd, probe.zip, PROBE, manifest,
-                                      # and the same for PROBE2 to PROBE5 (probe2.adl, ...,
+                                      # and the same for PROBE2 to PROBE7 (probe2.adl, ...,
                                       # manifest2-HASH.json; and so on)
-uv run ns32k-probe report run.adl      # an ADFS or DFS disc image, a ZIP, or a RESULTS, RESULT2,
-                                      # RESULT3 or RESULT4 file
+uv run ns32k-probe report run.adl      # an ADFS or DFS disc image, a ZIP, or a RESULTS or
+                                      # RESULT2 to RESULT7 file
 uv run ns32k-probe compare hardware.adl emulator.adl
 uv run ns32k-probe list
 uv run ns32k-probe model DIRECTORY     # compare the timing model with the results there
@@ -349,13 +405,13 @@ build that has been sent out.
 
 `tools/bem-run.sh DISC [SECONDS [PROGRAM]]` runs a disc in a private copy of B-Em (BBC Master
 128 with the 32016, sound off), so that a build can be checked before it is sent; give
-`PROBE2` to `PROBE5` as the program, and enough seconds, for the timing probes.
-`build2(..., only={"method"})`, `build3(..., only={"loss"})` and `build4(..., only={"errata-fpu"})`
-in `build.py` make a timing probe of just the named groups, for quick trials.
+`PROBE2` to `PROBE7` as the program, and enough seconds, for the others.
+`build2(..., only={"method"})` to `build7(..., only={"traps"})` in `build.py` make a probe of just the
+named groups, for quick trials.
 
 ### How it works
 
-`ns32k_probe/suite.py` defines the tests. Each has panasm code, the registers, flags and
+`ns32k_probe/suite.py` defines PROBE's tests, and `suite6.py` PROBE6's. Each has panasm code, the registers, flags and
 32-byte sandbox it starts with, and, where a source defines the answer, what should happen.
 `generate.py` turns them into panasm source around the fixed harness, `data/harness.s`, and
 `build.py` assembles it with panasm and writes the discs and ZIP with oaknut.
@@ -366,7 +422,7 @@ the code, and records the registers, the PSR, any trap (with its PC and PSR), th
 for FPU tests, the F registers and FSR. Before each test it saves the test's number in
 `RUNNING`; after each group it saves `RESULTS`. A later run that finds an unfinished
 `RESULTS` of the same build loads it, skips the tests already done, and marks the one named in
-`RUNNING` as hung. The names have at most seven characters, so that DFS can hold them.
+`RUNNING` as hung. (PROBE6 uses `RESULT6` and `RUN6`.) The names have at most seven characters, so that DFS can hold them.
 
 The layout of `RESULTS` is described at the top of `data/harness.s` and read by `results.py`.
 

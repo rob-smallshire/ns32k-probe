@@ -551,7 +551,7 @@ ms_regs:
         MOVD    wregs+24, R6
         BICPSRW H'800                   ; no interrupts while the kernel runs
 kdispatch:
-        CASEW   ktable[R7:W]
+        CASE{{OFFSET}}   ktable[R7:{{OFFSET}}]
 
 kernel_done:
         BISPSRW H'800

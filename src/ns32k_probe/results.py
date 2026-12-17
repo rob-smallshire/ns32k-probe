@@ -8,13 +8,15 @@ from pathlib import Path
 from ns32k_probe.model import (
     FLAGS,
     HEADER_SIZE,
-    MAGIC,
+    PROBE,
+    PROGRAMS,
     RECORD_SIZE,
     STATUS_DONE,
     STATUS_HUNG,
     STATUS_NOT_RUN,
     STATUS_TRAPPED,
     TRAPS,
+    Program,
 )
 
 RESULTS_NAME = "RESULTS"
@@ -72,6 +74,7 @@ class Results:
     suite_hash: int
     environment: Environment
     records: tuple[Record, ...]
+    program: Program = PROBE
 
 
 def read_results_bytes(filepath: Path, name: str = RESULTS_NAME) -> bytes:
@@ -103,8 +106,9 @@ def read_results_bytes(filepath: Path, name: str = RESULTS_NAME) -> bytes:
 
 
 def parse(data: bytes) -> Results:
-    if len(data) < HEADER_SIZE or data[:4] != MAGIC:
-        raise ResultsError("not a results file: it does not start with 'NSPR'")
+    if len(data) < HEADER_SIZE or data[:4] not in PROGRAMS:
+        raise ResultsError("not a behaviour probe's results file: it does not start with "
+                           + " or ".join(repr(magic.decode()) for magic in PROGRAMS))
     version, record_size, count, suite_hash, runs, complete = struct.unpack_from("<HHIIII", data, 4)
     if record_size != RECORD_SIZE:
         raise ResultsError(f"unexpected record size {record_size}")
@@ -133,11 +137,17 @@ def parse(data: bytes) -> Results:
             TRAPS[trap] if status == STATUS_TRAPPED and trap < len(TRAPS) else None,
             chr(mark) if mark else " ",
             trap_pc, trap_mod, trap_psr, registers, psr, fsr, f_registers, bytes(d[84:116])))
-    return Results(count, suite_hash, environment, tuple(records))
+    return Results(count, suite_hash, environment, tuple(records), PROGRAMS[data[:4]])
 
 
 def load(filepath: Path) -> Results:
-    return parse(read_results_bytes(filepath))
+    """A behaviour probe's results, whichever program's the file or disc holds."""
+    for program in PROGRAMS.values():
+        try:
+            return parse(read_results_bytes(filepath, program.results_name))
+        except ResultsError as exc:
+            error = exc
+    raise error
 
 
 @dataclass(frozen=True)
@@ -158,13 +168,13 @@ def judge(test: dict, record: Record) -> Verdict:
     if expect is None:
         return Verdict("observed")
     differences = []
-    if record.status == STATUS_TRAPPED:
-        if expect["trap"] != record.trap:
-            differences.append(f"trapped {record.trap}" + (f", expected {expect['trap']}" if expect["trap"]
-                                                           else ", expected no trap"))
+    trapped = record.status == STATUS_TRAPPED
+    if trapped and expect["trap"] != record.trap:
+        differences.append(f"trapped {record.trap}" + (f", expected {expect['trap']}" if expect["trap"]
+                                                       else ", expected no trap"))
+    elif not trapped and expect["trap"]:
+        differences.append(f"no trap, expected {expect['trap']}")
     else:
-        if expect["trap"]:
-            differences.append(f"no trap, expected {expect['trap']}")
         for n, value in expect["registers"].items():
             actual = record.registers[int(n)]
             if actual != value:

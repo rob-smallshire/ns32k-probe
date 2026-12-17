@@ -1,5 +1,5 @@
 """The timing catalogue: cases (kernels), and the measurements, sweeps and checks made with
-them. PROBE2, PROBE3 and PROBE4 share it, and the harness; each has its own catalogue and file
+them. PROBE2 to PROBE4 and PROBE7 share it, and the harness; each has its own catalogue and file
 names."""
 from __future__ import annotations
 
@@ -20,9 +20,11 @@ UNROLL = 8                      # bodies a loop, unless a case says otherwise
 
 @dataclass(frozen=True)
 class Probe:
-    """A timing probe's identity: PROBE2, PROBE3 or PROBE4."""
+    """A timing probe's identity: PROBE2, PROBE3, PROBE4 or PROBE7."""
 
     number: int
+    offset_size: str = "W"
+    """The size of the kernel table's offsets. CASE sign-extends them, so W reaches only 32 KB."""
 
     @property
     def program(self) -> str:
@@ -52,7 +54,8 @@ class Probe:
 PROBE2 = Probe(2)
 PROBE3 = Probe(3)
 PROBE4 = Probe(4)
-PROBES = {p.magic: p for p in (PROBE2, PROBE3, PROBE4)}
+PROBE7 = Probe(7, offset_size="D")
+PROBES = {p.magic: p for p in (PROBE2, PROBE3, PROBE4, PROBE7)}
 FPU_NONE, FPU_SINGLE, FPU_LONG = 0, 1, 2
 
 
@@ -81,7 +84,10 @@ class Case:
     and data, `{k}` stands for a label prefix unique to the case: `{k}d: .double 5`.
 
     A `check` case is not timed: its body runs once, with no loop, and the program records the
-    FSR, R0, R1, F0, F1 and the PSR that it leaves, or the trap it causes."""
+    FSR, R0, R1, F0, F1 and the PSR that it leaves, or the trap it causes.
+
+    `teardown` runs after the loop, to undo what `setup` did beyond the registers that the harness
+    restores (SP, FP, SB and MOD)."""
 
     name: str
     body: str
@@ -94,6 +100,7 @@ class Case:
     align: int | None = None
     data: str = ""
     check: bool = False
+    teardown: str = ""
 
     def loops(self) -> int:
         if self.check:

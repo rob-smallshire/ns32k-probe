@@ -332,7 +332,15 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=9.2.0" }]
+dev = [
+    { name = "bump-my-version", specifier = ">=1.0" },
+    { name = "pytest", specifier = ">=9.2.0" },
+]
+docs = [
+    { name = "furo", specifier = ">=2024.8" },
+    { name = "myst-parser", specifier = ">=4.0" },
+    { name = "sphinx", specifier = ">=8.0" },
+]
 
 [[package]]
 name = "pluggy"

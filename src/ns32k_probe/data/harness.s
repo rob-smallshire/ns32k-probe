@@ -5,13 +5,13 @@
 ; The program runs under Acorn's Pandora. It enters supervisor mode (OS_SVR), installs its
 ; own virtual dispatch table (OS_SETVDT) so that every trap comes here, runs each test with a
 ; known register and flag state, and records the outcome in the results buffer, which it
-; saves to the file RESULTS after each group. Before each test it saves the test's number in
-; RUNNING, so that after a hang the next run can mark that test as hung and carry on.
+; saves to the file {{RESULTS}} after each group. Before each test it saves the test's number in
+; {{RUN}}, so that after a hang the next run can mark that test as hung and carry on.
 ;
 ; Layouts shared with the host (ns32k_probe/model.py, results.py):
 ;
 ;   results header (256 bytes)          record (128 bytes), and the capture area
-;     0  'NSPR'                           0  status: 0 not run, 2 done, 3 trapped, 4 hung
+;     0  '{{MAGIC}}'                           0  status: 0 not run, 2 done, 3 trapped, 4 hung
 ;     4  format version (word)            1  trap: vector number (0 NVI .. 10 UND)
 ;     6  record size (word)               2  mark printed on screen
 ;     8  test count                       4  trap PC
@@ -172,6 +172,8 @@ m_counted:
         .byte   OS_BYTE
         MOVD    R2, results+96
 
+        BSR     save_results            ; so that a hang in the first group can be resumed, and
+                                        ; a hung test's mark is kept if another hangs
         BSR     run_tests
 
         MOVQD   1, results+20           ; complete
@@ -322,12 +324,12 @@ m_ferr_e:
         .byte   OS_NEWL
         RET     0
 
-; try_resume: if RESULTS holds an unfinished run of this suite, load it, and mark the test
-; named in RUNNING as hung if it has no result.
+; try_resume: if {{RESULTS}} holds an unfinished run of this suite, load it, and mark the test
+; named in {{RUN}} as hung if it has no result.
 
 try_resume:
         MOVQB   0, resumed
-        MOVQD   5, R1                   ; read RESULTS' catalogue entry
+        MOVQD   5, R1                   ; read {{RESULTS}}' catalogue entry
         ADDR    rname, R2
         MOVQD   7, R3
         SVC
@@ -345,14 +347,14 @@ try_resume:
         SVC
         .byte   OS_FILE
         BFS     tr_foreign
-        CMPD    'NSPR', results
+        CMPD    '{{MAGIC}}', results
         BNE     tr_foreign
         CMPD    SUITE_HASH, results+12
         BNE     tr_foreign
         MOVQB   1, resumed
         SVC
         .byte   OS_INLINE, m_res_e - m_res
-m_res:  .byte   'Continuing the run saved in RESULTS', 13, 10
+m_res:  .byte   'Continuing the run saved in {{RESULTS}}', 13, 10
 m_res_e:
         MOVQD   5, R1                   ; which test was running when it stopped?
         ADDR    pname, R2
@@ -398,8 +400,8 @@ tr_out: RET     0
 tr_foreign:
         SVC
         .byte   OS_INLINE, m_for_e - m_for
-m_for:  .byte   'RESULTS on this disc is not from this build of the probe.', 13, 10
-        .byte   'Rename or delete it (and RUNNING), then run again.', 13, 10
+m_for:  .byte   '{{RESULTS}} on this disc is not from this build of the probe.', 13, 10
+        .byte   'Rename or delete it (and {{RUN}}), then run again.', 13, 10
 m_for_e:
         MOVD    H'F00044, R1
         SVC
@@ -463,7 +465,7 @@ m_s4_e:
         BSR     print_dec
         SVC
         .byte   OS_INLINE, m_s5_e - m_s5
-m_s5:   .byte   ' observations (? t H). Results are in the file RESULTS.', 13, 10
+m_s5:   .byte   ' observations (? t H). Results are in the file {{RESULTS}}.', 13, 10
 m_s5_e:
         RET     0
 
@@ -504,8 +506,8 @@ pd_out: MOVD    TOS, R1
 
 hexdigits:
         .byte   '0123456789ABCDEF'
-rname:  .byte   'RESULTS'
-pname:  .byte   'RUNNING'                ; at most 7 characters, for DFS
+rname:  .byte   '{{RESULTS}}'
+pname:  .byte   '{{RUN}}'                ; at most 7 characters, for DFS
 pname_e:
 
         .align  8
