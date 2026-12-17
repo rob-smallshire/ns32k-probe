@@ -1,0 +1,97 @@
+734 [('Unsupported: SPRi', 71), ('Unsupported: CMPQi', 14), ("UnknownInstruction: MOVQi: the probes did not measure 'MOVQi.memory'", 12), ('Unsupported: CMPST', 10), ('Unsupported: SKPST', 10), ('Unsupported: NEGi', 6), ('Unsupported: ABSi', 6), ("UnknownInstruction: MEIi: the probes did not measure 'MEIi.memory'", 6), ("UnknownInstruction: DEIi: the probes did not measure 'DEIi.memory'", 6), ('Unsupported: ADJSPi', 5), ("UnknownInstruction: ADDQi: the probes did not measure 'ADDQi.memory'", 4), ('Unsupported: ADDCi', 4), ('Unsupported: SUBCi', 4), ('Unsupported: BISPSRi', 4), ('Unsupported: CVTP', 4), ("UnknownInstruction: ADDQi: the probes did not measure 'ADDQi'", 3), ('Unsupported: COMi', 3), ('Unsupported: NOTi', 3), ('Unsupported: MOVSUi', 3), ('Unsupported: MOVUSi', 3), ("UnknownInstruction: ANDi: the probes did not measure 'ANDi.memory'", 2), ("UnknownInstruction: MOVXBW: the probes did not measure 'MOVXBW'", 2), ("UnknownInstruction: MOVZBW: the probes did not measure 'MOVZBW'", 2), ("UnknownInstruction: MOVXiD: the probes did not measure 'MOVXiD.memory'", 2), ("UnknownInstruction: MOVZiD: the probes did not measure 'MOVZiD.memory'", 2), ('Unsupported: FLAG', 1), ('Unsupported: CXPD', 1), ("UnknownInstruction: MOVXBW: the probes did not measure 'MOVXBW.memory'", 1), ("UnknownInstruction: MOVZBW: the probes did not measure 'MOVZBW.memory'", 1), ("UnknownInstruction: ADDR: the probes did not measure 'ADDR.memory'", 1)]
+traps       1 mean  0.09 median  0.09 within2 100% worst 0.1
+calls      14 mean  5.94 median  2.19 within2 43% worst 18.0
+simple     46 mean  5.11 median  1.24 within2 65% worst 29.3
+system      8 mean 10.13 median  2.89 within2 25% worst 34.3
+modes      49 mean  3.13 median  1.84 within2 53% worst 23.0
+loops      16 mean  1.81 median  0.11 within2 81% worst 9.3
+frames      1 mean  0.09 median  0.09 within2 100% worst 0.1
+multiply   37 mean  4.45 median  3.16 within2 38% worst 17.5
+shifts     72 mean 39.87 median 18.48 within2 1% worst 188.2
+bits      120 mean  8.61 median  2.82 within2 47% worst 48.3
+strings   142 mean  1.46 median  0.69 within2 73% worst 9.5
+float      96 mean  3.40 median  1.08 within2 58% worst 28.2
+divide    132 mean  2.25 median  0.20 within2 56% worst 5.2
+ALL       734 mean  7.47 median  1.75 within2 52% worst 188.2
+worst by case
+   52.68  151.84 +99.16+188.2% shifts-ashw-r by 127 None | ASHW R1, R0
+   52.68  151.84 +99.16+188.2% shifts-lshd-r by 127 None | LSHD R1, R0
+   52.68  151.84 +99.16+188.2% shifts-rotd-r by 127 None | ROTD R1, R0
+   52.70  151.84 +99.14+188.1% shifts-ashb-r by 127 None | ASHB R1, R0
+   52.70  151.84 +99.14+188.1% shifts-ashd-r by 127 None | ASHD R1, R0
+   19.45   32.49 +13.04 +67.1% shifts-ashb-m by 0 None | ASHB R1, 4(R3)
+   19.45   32.49 +13.04 +67.1% shifts-ashw-m by 0 None | ASHW R1, 4(R3)
+   94.76   49.00 -45.76 -48.3% bits-indexb-rr  None | INDEXB R0, R1, R2
+   70.56   37.09 -33.47 -47.4% bits-ffsd bit 0 set, from 31 None | FFSD R1, R0, starting at R2
+   27.17   40.00 +12.83 +47.2% shifts-lshd-m by 0 None | LSHD R1, 4(R3)
+   27.17   40.00 +12.83 +47.2% shifts-rotd-m by 0 None | ROTD R1, 4(R3)
+   27.19   40.00 +12.81 +47.1% shifts-ashd-m by 0 None | ASHD R1, 4(R3)
+  102.62   64.56 -38.06 -37.1% bits-indexb-mm  None | INDEXB R0, 4(R3), 8(R3)
+   48.14   31.65 -16.49 -34.3% system-bicpsrw-r  None | BICPSRW R5
+   94.72   64.75 -29.97 -31.6% bits-indexw-rr  None | INDEXW R0, R1, R2
+    6.67    8.62  +1.96 +29.3% simple-andd-rr  None | ANDD R1, R0
+   13.71    9.80  -3.91 -28.5% simple-movzwd-rr  None | MOVZWD R1, R0
+   13.71    9.80  -3.91 -28.5% simple-movzbd-rr  None | MOVZBD R1, R0
+   46.04   59.02 +12.97 +28.2% float-sfsr-m  None | SFSR 4(R3)
+   48.93   37.47 -11.46 -23.4% system-bicpsrw-i  None | BICPSRW 1
+    8.63    6.65  -1.98 -23.0% modes-addr-register  None | ADDR R3, R0
+   75.80   93.17 +17.37 +22.9% float-truncfd-rm  None | TRUNCFD F1, 8(R3)
+   75.80   93.17 +17.37 +22.9% float-floorfd-rm  None | FLOORFD F1, 8(R3)
+  102.62   80.38 -22.25 -21.7% bits-indexw-mm  None | INDEXW R0, 4(R3), 8(R3)
+   74.61   90.41 +15.79 +21.2% bits-addpd-rm  None | BICPSRB 1; ADDPD R5, 4(R3)
+   74.64   90.41 +15.77 +21.1% bits-subpd-rm  None | BICPSRB 1; SUBPD R5, 4(R3)
+   46.64   37.09  -9.55 -20.5% bits-ffsb bit 0 set, from 7 None | FFSB R1, R0, starting at R2
+   22.84   18.74  -4.10 -18.0% calls-caseb-register  None | CASEB R2, to the next instruction
+   22.83   18.74  -4.09 -17.9% calls-casew-register  None | CASEW R2, to the next instruction
+   22.83   18.74  -4.09 -17.9% calls-cased-register  None | CASED R2, to the next instruction
+   75.80   89.25 +13.45 +17.7% float-roundfb-rm  None | ROUNDFB F1, 8(R3)
+   75.80   89.25 +13.45 +17.7% float-roundfw-rm  None | ROUNDFW F1, 8(R3)
+   17.64   14.54  -3.09 -17.5% simple-cmpw-rm  None | CMPW R1, 4(R3)
+   17.63   14.54  -3.09 -17.5% simple-cmpb-rm  None | CMPB R1, 4(R3)
+   41.66   48.94  +7.27 +17.5% multiply-mulb-ir  None | MULB 1, R0
+   22.44   18.57  -3.87 -17.3% simple-cmpd-rm  None | CMPD R1, 4(R3)
+   46.19   54.12  +7.93 +17.2% float-lfsr-m  None | LFSR 4(R3)
+   40.58   47.33  +6.75 +16.6% calls-jump-absolute  None | JUMP @next to the next instruction
+   61.66   71.00  +9.34 +15.1% bits-inssd-m-0-8  None | INSSD R2, 0(R3), 0, 8
+   61.66   71.00  +9.34 +15.1% bits-inssd-m-0-16  None | INSSD R2, 0(R3), 0, 16
+   62.04   71.00  +8.96 +14.4% bits-inssd-m-0-32  None | INSSD R2, 0(R3), 0, 32
+   62.08   71.00  +8.92 +14.4% bits-inssd-m-0-1  None | INSSD R2, 0(R3), 0, 1
+   10.35    8.88  -1.48 -14.3% modes-addr-sp  None | ADDR 0(SP), R0
+   10.34    8.88  -1.47 -14.2% modes-addr-relative  None | ADDR 0(R3), R0
+   10.34    8.88  -1.47 -14.2% modes-addr-sb  None | ADDR 0(SB), R0
+   10.34    8.88  -1.47 -14.2% modes-addr-fp  None | ADDR 0(FP), R0
+   36.86   31.65  -5.21 -14.1% system-bicpsrb-r  None | BICPSRB R5
+   82.25   93.17 +10.92 +13.3% float-roundfd-rm  None | ROUNDFD F1, 8(R3)
+   82.25   93.17 +10.92 +13.3% float-roundld-rm  None | ROUNDLD F4, 16(R3)
+   71.90   80.75  +8.85 +12.3% bits-addpb-rm  None | BICPSRB 1; ADDPB R5, 4(R3)
+   71.90   80.75  +8.85 +12.3% bits-subpb-rm  None | BICPSRB 1; SUBPB R5, 4(R3)
+   57.89   64.92  +7.03 +12.1% multiply-mulw-ir  None | MULW 1, R0
+   15.51   13.79  -1.72 -11.1% simple-movxbd-rr  None | MOVXBD R1, R0
+   15.51   13.79  -1.72 -11.1% simple-movxwd-rr  None | MOVXWD R1, R0
+  102.25  113.53 +11.29 +11.0% multiply-quob-rm  None | MOVD R2, 4(R3); QUOB R1, 4(R3)
+  109.05  120.81 +11.76 +10.8% bits-indexd-mm  None | INDEXD R0, 4(R3), 8(R3)
+   81.54   89.75  +8.21 +10.1% bits-inssd-m-7-8  None | INSSD R2, 0(R3), 7, 8
+   81.54   89.75  +8.21 +10.1% bits-inssd-m-7-16  None | INSSD R2, 0(R3), 7, 16
+  106.77  117.44 +10.67 +10.0% multiply-divb-rm  None | MOVD R2, 4(R3); DIVB R1, 4(R3)
+  115.81  126.84 +11.03  +9.5% multiply-modb-rm  None | MOVD R2, 4(R3); MODB R1, 4(R3)
+   37.36   33.80  -3.55  -9.5% strings-skpsb count R5 0 | SKPSB
+ 2247.64 2455.75+208.11  +9.3% loops-sum-0 48 elements None | The guide's loop over an array, at an even address
+  106.32  115.88  +9.55  +9.0% multiply-remb-rm  None | MOVD R2, 4(R3); REMB R1, 4(R3)
+   27.62   29.93  +2.32  +8.4% simple-cmpd-mm  None | CMPD 4(R3), 8(R3)
+  157.06  169.88 +12.82  +8.2% multiply-quod-rm  None | MOVD R2, 4(R3); QUOD R1, 4(R3)
+   36.80   33.80  -2.99  -8.1% strings-skpsb-u count R5 0 | SKPSB U
+   36.80   33.80  -2.99  -8.1% strings-skpsb-w count R5 0 | SKPSB W
+   75.62   69.80  -5.83  -7.7% float-roundfd-rr  None | ROUNDFD F1, R0
+   75.62   69.80  -5.83  -7.7% float-roundld-rr  None | ROUNDLD F4, R0
+   99.43  106.88  +7.44  +7.5% multiply-muld-mm  None | MULD 4(R3), 8(R3)
+   61.79   66.30  +4.51  +7.3% bits-insd-m offset 8 None | INSD R1, R2, 0(R3), 8
+  160.90  172.50 +11.60  +7.2% multiply-remd-rm  None | MOVD R2, 4(R3); REMD R1, 4(R3)
+  170.28  182.50 +12.22  +7.2% multiply-modd-rm  None | MOVD R2, 4(R3); MODD R1, 4(R3)
+   91.54   98.00  +6.46  +7.1% float-movdf-rm  None | MOVDF R1, 8(R3)
+   89.87   96.19  +6.32  +7.0% float-movbf-rm  None | MOVBF R1, 8(R3)
+loops-sum-0 4 elements 207.4019370721494 220.0
+loops-sum-0 16 elements 765.2656087793636 829.0
+loops-sum-0 48 elements 2247.6399648420556 2455.8
+loops-sum-1 4 elements 219.4248933769849 222.9
+loops-sum-1 16 elements 831.8164803009078 842.0
+loops-sum-1 48 elements 2463.366545330931 2506.0

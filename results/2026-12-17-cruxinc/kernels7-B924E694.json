@@ -1,0 +1,2191 @@
+{
+ "hash": "B924E694",
+ "origin": 4096,
+ "buf1": 6828,
+ "buf2": 7084,
+ "t_ret": 4230,
+ "cur_l": 6504,
+ "kernel_done": 5695,
+ "cases": {
+  "traps-empty": {
+   "start": 9520,
+   "loop": 9528
+  },
+  "traps-svc": {
+   "start": 9534,
+   "loop": 9580
+  },
+  "traps-bpt": {
+   "start": 9688,
+   "loop": 9736
+  },
+  "traps-flag": {
+   "start": 9844,
+   "loop": 9896
+  },
+  "traps-dvz": {
+   "start": 10004,
+   "loop": 10052
+  },
+  "traps-dvz-deid": {
+   "start": 10176,
+   "loop": 10224
+  },
+  "traps-und": {
+   "start": 10348,
+   "loop": 10396
+  },
+  "traps-step": {
+   "start": 10520,
+   "loop": 10528
+  },
+  "traps-flag-clear": {
+   "start": 10558,
+   "loop": 10568
+  },
+  "calls-empty": {
+   "start": 10582,
+   "loop": 10592
+  },
+  "calls-cxpd": {
+   "start": 10598,
+   "loop": 10612
+  },
+  "calls-cxp": {
+   "start": 10656,
+   "loop": 10672
+  },
+  "calls-jsr-memory": {
+   "start": 10732,
+   "loop": 10748
+  },
+  "calls-jsr-absolute": {
+   "start": 10786,
+   "loop": 10796
+  },
+  "calls-jsr-register": {
+   "start": 10834,
+   "loop": 10848
+  },
+  "calls-jsr-index": {
+   "start": 10870,
+   "loop": 10884
+  },
+  "calls-ret-8": {
+   "start": 10922,
+   "loop": 10932
+  },
+  "calls-one": {
+   "start": 10946,
+   "loop": 10956
+  },
+  "calls-jump-relative": {
+   "start": 10962,
+   "loop": 10976
+  },
+  "calls-jump-register": {
+   "start": 10985,
+   "loop": 10996
+  },
+  "calls-jump-memory": {
+   "start": 11004,
+   "loop": 11020
+  },
+  "calls-jump-absolute": {
+   "start": 11030,
+   "loop": 11040
+  },
+  "calls-caseb-register": {
+   "start": 11052,
+   "loop": 11060
+  },
+  "calls-casew-register": {
+   "start": 11082,
+   "loop": 11092
+  },
+  "calls-cased-register": {
+   "start": 11114,
+   "loop": 11124
+  },
+  "calls-casew-table": {
+   "start": 11146,
+   "loop": 11156
+  },
+  "calls-cased-table": {
+   "start": 11170,
+   "loop": 11180
+  },
+  "simple-empty": {
+   "start": 11196,
+   "loop": 11204
+  },
+  "simple-addd-rr": {
+   "start": 11210,
+   "loop": 11220
+  },
+  "simple-addd-mr": {
+   "start": 11242,
+   "loop": 11252
+  },
+  "simple-addd-rm": {
+   "start": 11282,
+   "loop": 11292
+  },
+  "simple-addd-mm": {
+   "start": 11322,
+   "loop": 11332
+  },
+  "simple-subd-rr": {
+   "start": 11370,
+   "loop": 11380
+  },
+  "simple-subd-mr": {
+   "start": 11402,
+   "loop": 11412
+  },
+  "simple-subd-rm": {
+   "start": 11442,
+   "loop": 11452
+  },
+  "simple-subd-mm": {
+   "start": 11482,
+   "loop": 11492
+  },
+  "simple-addcd-rr": {
+   "start": 11530,
+   "loop": 11540
+  },
+  "simple-addcd-mr": {
+   "start": 11562,
+   "loop": 11572
+  },
+  "simple-addcd-rm": {
+   "start": 11602,
+   "loop": 11612
+  },
+  "simple-addcd-mm": {
+   "start": 11642,
+   "loop": 11652
+  },
+  "simple-subcd-rr": {
+   "start": 11690,
+   "loop": 11700
+  },
+  "simple-subcd-mr": {
+   "start": 11722,
+   "loop": 11732
+  },
+  "simple-subcd-rm": {
+   "start": 11762,
+   "loop": 11772
+  },
+  "simple-subcd-mm": {
+   "start": 11802,
+   "loop": 11812
+  },
+  "simple-andd-rr": {
+   "start": 11850,
+   "loop": 11860
+  },
+  "simple-andd-mr": {
+   "start": 11882,
+   "loop": 11892
+  },
+  "simple-andd-rm": {
+   "start": 11922,
+   "loop": 11932
+  },
+  "simple-andd-mm": {
+   "start": 11962,
+   "loop": 11972
+  },
+  "simple-ord-rr": {
+   "start": 12010,
+   "loop": 12020
+  },
+  "simple-ord-mr": {
+   "start": 12042,
+   "loop": 12052
+  },
+  "simple-ord-rm": {
+   "start": 12082,
+   "loop": 12092
+  },
+  "simple-ord-mm": {
+   "start": 12122,
+   "loop": 12132
+  },
+  "simple-xord-rr": {
+   "start": 12170,
+   "loop": 12180
+  },
+  "simple-xord-mr": {
+   "start": 12202,
+   "loop": 12212
+  },
+  "simple-xord-rm": {
+   "start": 12242,
+   "loop": 12252
+  },
+  "simple-xord-mm": {
+   "start": 12282,
+   "loop": 12292
+  },
+  "simple-bicd-rr": {
+   "start": 12330,
+   "loop": 12340
+  },
+  "simple-bicd-mr": {
+   "start": 12362,
+   "loop": 12372
+  },
+  "simple-bicd-rm": {
+   "start": 12402,
+   "loop": 12412
+  },
+  "simple-bicd-mm": {
+   "start": 12442,
+   "loop": 12452
+  },
+  "simple-cmpd-rr": {
+   "start": 12490,
+   "loop": 12500
+  },
+  "simple-cmpd-mr": {
+   "start": 12522,
+   "loop": 12532
+  },
+  "simple-cmpd-rm": {
+   "start": 12562,
+   "loop": 12572
+  },
+  "simple-cmpd-mm": {
+   "start": 12602,
+   "loop": 12612
+  },
+  "simple-subb-rr": {
+   "start": 12650,
+   "loop": 12660
+  },
+  "simple-subb-rm": {
+   "start": 12682,
+   "loop": 12692
+  },
+  "simple-cmpb-rr": {
+   "start": 12722,
+   "loop": 12732
+  },
+  "simple-cmpb-rm": {
+   "start": 12754,
+   "loop": 12764
+  },
+  "simple-subw-rr": {
+   "start": 12794,
+   "loop": 12804
+  },
+  "simple-subw-rm": {
+   "start": 12826,
+   "loop": 12836
+  },
+  "simple-cmpw-rr": {
+   "start": 12866,
+   "loop": 12876
+  },
+  "simple-cmpw-rm": {
+   "start": 12898,
+   "loop": 12908
+  },
+  "simple-addqb-r": {
+   "start": 12938,
+   "loop": 12948
+  },
+  "simple-addqb-m": {
+   "start": 12970,
+   "loop": 12980
+  },
+  "simple-addqw-r": {
+   "start": 13010,
+   "loop": 13020
+  },
+  "simple-addqw-m": {
+   "start": 13042,
+   "loop": 13052
+  },
+  "simple-addqd-r": {
+   "start": 13082,
+   "loop": 13092
+  },
+  "simple-addqd-m": {
+   "start": 13114,
+   "loop": 13124
+  },
+  "simple-cmpqb-r": {
+   "start": 13154,
+   "loop": 13164
+  },
+  "simple-cmpqb-m": {
+   "start": 13186,
+   "loop": 13196
+  },
+  "simple-cmpqw-r": {
+   "start": 13226,
+   "loop": 13236
+  },
+  "simple-cmpqw-m": {
+   "start": 13258,
+   "loop": 13268
+  },
+  "simple-cmpqd-r": {
+   "start": 13298,
+   "loop": 13308
+  },
+  "simple-cmpqd-m": {
+   "start": 13330,
+   "loop": 13340
+  },
+  "simple-movqb-r": {
+   "start": 13370,
+   "loop": 13380
+  },
+  "simple-movqb-m": {
+   "start": 13402,
+   "loop": 13412
+  },
+  "simple-movqw-r": {
+   "start": 13442,
+   "loop": 13452
+  },
+  "simple-movqw-m": {
+   "start": 13474,
+   "loop": 13484
+  },
+  "simple-movqd-r": {
+   "start": 13514,
+   "loop": 13524
+  },
+  "simple-movqd-m": {
+   "start": 13546,
+   "loop": 13556
+  },
+  "simple-negd-rr": {
+   "start": 13586,
+   "loop": 13596
+  },
+  "simple-negd-mr": {
+   "start": 13626,
+   "loop": 13636
+  },
+  "simple-negd-rm": {
+   "start": 13674,
+   "loop": 13684
+  },
+  "simple-absd-rr": {
+   "start": 13722,
+   "loop": 13732
+  },
+  "simple-absd-mr": {
+   "start": 13762,
+   "loop": 13772
+  },
+  "simple-absd-rm": {
+   "start": 13810,
+   "loop": 13820
+  },
+  "simple-comd-rr": {
+   "start": 13858,
+   "loop": 13868
+  },
+  "simple-comd-mr": {
+   "start": 13900,
+   "loop": 13912
+  },
+  "simple-comd-rm": {
+   "start": 13952,
+   "loop": 13964
+  },
+  "simple-notd-rr": {
+   "start": 14004,
+   "loop": 14016
+  },
+  "simple-notd-mr": {
+   "start": 14048,
+   "loop": 14060
+  },
+  "simple-notd-rm": {
+   "start": 14100,
+   "loop": 14112
+  },
+  "simple-seqb-r": {
+   "start": 14152,
+   "loop": 14164
+  },
+  "simple-sneb-r": {
+   "start": 14188,
+   "loop": 14200
+  },
+  "simple-seqb-m": {
+   "start": 14224,
+   "loop": 14236
+  },
+  "simple-sneb-m": {
+   "start": 14268,
+   "loop": 14280
+  },
+  "simple-seqd-r": {
+   "start": 14312,
+   "loop": 14324
+  },
+  "simple-sned-r": {
+   "start": 14348,
+   "loop": 14360
+  },
+  "simple-seqd-m": {
+   "start": 14384,
+   "loop": 14396
+  },
+  "simple-sned-m": {
+   "start": 14428,
+   "loop": 14440
+  },
+  "simple-movxbw-rr": {
+   "start": 14472,
+   "loop": 14480
+  },
+  "simple-movxbw-mr": {
+   "start": 14512,
+   "loop": 14520
+  },
+  "simple-movxbw-rm": {
+   "start": 14560,
+   "loop": 14568
+  },
+  "simple-movzbw-rr": {
+   "start": 14608,
+   "loop": 14616
+  },
+  "simple-movzbw-mr": {
+   "start": 14648,
+   "loop": 14656
+  },
+  "simple-movzbw-rm": {
+   "start": 14696,
+   "loop": 14704
+  },
+  "simple-movxbd-rr": {
+   "start": 14744,
+   "loop": 14756
+  },
+  "simple-movxbd-mr": {
+   "start": 14788,
+   "loop": 14800
+  },
+  "simple-movxbd-rm": {
+   "start": 14840,
+   "loop": 14852
+  },
+  "simple-movzbd-rr": {
+   "start": 14892,
+   "loop": 14904
+  },
+  "simple-movzbd-mr": {
+   "start": 14936,
+   "loop": 14948
+  },
+  "simple-movzbd-rm": {
+   "start": 14988,
+   "loop": 15000
+  },
+  "simple-movxwd-rr": {
+   "start": 15040,
+   "loop": 15052
+  },
+  "simple-movxwd-mr": {
+   "start": 15084,
+   "loop": 15096
+  },
+  "simple-movxwd-rm": {
+   "start": 15136,
+   "loop": 15148
+  },
+  "simple-movzwd-rr": {
+   "start": 15188,
+   "loop": 15200
+  },
+  "simple-movzwd-mr": {
+   "start": 15232,
+   "loop": 15244
+  },
+  "simple-movzwd-rm": {
+   "start": 15284,
+   "loop": 15296
+  },
+  "system-empty": {
+   "start": 15336,
+   "loop": 15348
+  },
+  "system-spr-fp": {
+   "start": 15356,
+   "loop": 15368
+  },
+  "system-spr-fp-m": {
+   "start": 15392,
+   "loop": 15404
+  },
+  "system-lpr-fp": {
+   "start": 15436,
+   "loop": 15448
+  },
+  "system-lpr-fp-m": {
+   "start": 15472,
+   "loop": 15484
+  },
+  "system-spr-sp": {
+   "start": 15516,
+   "loop": 15528
+  },
+  "system-spr-sp-m": {
+   "start": 15552,
+   "loop": 15564
+  },
+  "system-lpr-sp": {
+   "start": 15596,
+   "loop": 15608
+  },
+  "system-lpr-sp-m": {
+   "start": 15632,
+   "loop": 15644
+  },
+  "system-spr-sb": {
+   "start": 15676,
+   "loop": 15688
+  },
+  "system-spr-sb-m": {
+   "start": 15712,
+   "loop": 15724
+  },
+  "system-lpr-sb": {
+   "start": 15756,
+   "loop": 15768
+  },
+  "system-lpr-sb-m": {
+   "start": 15792,
+   "loop": 15804
+  },
+  "system-spr-intbase": {
+   "start": 15836,
+   "loop": 15848
+  },
+  "system-spr-intbase-m": {
+   "start": 15872,
+   "loop": 15884
+  },
+  "system-lpr-intbase": {
+   "start": 15916,
+   "loop": 15928
+  },
+  "system-lpr-intbase-m": {
+   "start": 15952,
+   "loop": 15964
+  },
+  "system-spr-mod": {
+   "start": 15996,
+   "loop": 16008
+  },
+  "system-spr-mod-m": {
+   "start": 16032,
+   "loop": 16044
+  },
+  "system-lpr-mod": {
+   "start": 16076,
+   "loop": 16088
+  },
+  "system-lpr-mod-m": {
+   "start": 16112,
+   "loop": 16124
+  },
+  "system-spr-psr": {
+   "start": 16156,
+   "loop": 16168
+  },
+  "system-spr-psr-m": {
+   "start": 16192,
+   "loop": 16204
+  },
+  "system-lpr-psr": {
+   "start": 16236,
+   "loop": 16248
+  },
+  "system-lpr-psr-m": {
+   "start": 16272,
+   "loop": 16284
+  },
+  "system-spr-upsr": {
+   "start": 16316,
+   "loop": 16328
+  },
+  "system-spr-upsr-m": {
+   "start": 16352,
+   "loop": 16364
+  },
+  "system-lpr-upsr": {
+   "start": 16396,
+   "loop": 16408
+  },
+  "system-lpr-upsr-m": {
+   "start": 16432,
+   "loop": 16444
+  },
+  "system-adjspb-i": {
+   "start": 16476,
+   "loop": 16488
+  },
+  "system-adjspd-r": {
+   "start": 16520,
+   "loop": 16532
+  },
+  "system-adjspd-m": {
+   "start": 16556,
+   "loop": 16568
+  },
+  "system-bispsrb-i": {
+   "start": 16600,
+   "loop": 16612
+  },
+  "system-bicpsrb-i": {
+   "start": 16644,
+   "loop": 16656
+  },
+  "system-bispsrw-i": {
+   "start": 16688,
+   "loop": 16700
+  },
+  "system-bicpsrw-i": {
+   "start": 16740,
+   "loop": 16752
+  },
+  "system-bispsrb-r": {
+   "start": 16792,
+   "loop": 16804
+  },
+  "system-bicpsrb-r": {
+   "start": 16828,
+   "loop": 16840
+  },
+  "system-bispsrw-r": {
+   "start": 16864,
+   "loop": 16876
+  },
+  "system-bicpsrw-r": {
+   "start": 16900,
+   "loop": 16912
+  },
+  "system-cvtp-r": {
+   "start": 16936,
+   "loop": 16948
+  },
+  "system-cvtp-absolute": {
+   "start": 16988,
+   "loop": 17000
+  },
+  "system-cvtp-index": {
+   "start": 17048,
+   "loop": 17060
+  },
+  "system-cvtp-m": {
+   "start": 17108,
+   "loop": 17120
+  },
+  "system-movsub": {
+   "start": 17168,
+   "loop": 17180
+  },
+  "system-movusb": {
+   "start": 17228,
+   "loop": 17240
+  },
+  "system-movb-mm": {
+   "start": 17288,
+   "loop": 17300
+  },
+  "system-movsuw": {
+   "start": 17340,
+   "loop": 17352
+  },
+  "system-movusw": {
+   "start": 17400,
+   "loop": 17412
+  },
+  "system-movw-mm": {
+   "start": 17460,
+   "loop": 17472
+  },
+  "system-movsud": {
+   "start": 17512,
+   "loop": 17524
+  },
+  "system-movusd": {
+   "start": 17572,
+   "loop": 17584
+  },
+  "system-movd-mm": {
+   "start": 17632,
+   "loop": 17644
+  },
+  "modes-empty": {
+   "start": 17684,
+   "loop": 17696
+  },
+  "modes-sp": {
+   "start": 17704,
+   "loop": 17716
+  },
+  "modes-pushb": {
+   "start": 17740,
+   "loop": 17752
+  },
+  "modes-popb": {
+   "start": 17792,
+   "loop": 17804
+  },
+  "modes-pushb-odd": {
+   "start": 17844,
+   "loop": 17860
+  },
+  "modes-popb-odd": {
+   "start": 17900,
+   "loop": 17916
+  },
+  "modes-pushw": {
+   "start": 17956,
+   "loop": 17968
+  },
+  "modes-popw": {
+   "start": 18008,
+   "loop": 18020
+  },
+  "modes-pushw-odd": {
+   "start": 18060,
+   "loop": 18076
+  },
+  "modes-popw-odd": {
+   "start": 18116,
+   "loop": 18132
+  },
+  "modes-pushd": {
+   "start": 18172,
+   "loop": 18184
+  },
+  "modes-popd": {
+   "start": 18224,
+   "loop": 18236
+  },
+  "modes-pushd-odd": {
+   "start": 18276,
+   "loop": 18292
+  },
+  "modes-popd-odd": {
+   "start": 18332,
+   "loop": 18348
+  },
+  "modes-tos-rmw": {
+   "start": 18388,
+   "loop": 18404
+  },
+  "modes-tos-cmp": {
+   "start": 18444,
+   "loop": 18456
+  },
+  "modes-tos-add": {
+   "start": 18496,
+   "loop": 18508
+  },
+  "modes-index-register-b": {
+   "start": 18548,
+   "loop": 18560
+  },
+  "modes-index-register-w": {
+   "start": 18592,
+   "loop": 18604
+  },
+  "modes-index-register-d": {
+   "start": 18636,
+   "loop": 18648
+  },
+  "modes-index-register-q": {
+   "start": 18680,
+   "loop": 18692
+  },
+  "modes-addr-register": {
+   "start": 18724,
+   "loop": 18736
+  },
+  "modes-index-relative-b": {
+   "start": 18760,
+   "loop": 18772
+  },
+  "modes-addr-relative": {
+   "start": 18812,
+   "loop": 18824
+  },
+  "modes-index-absolute-b": {
+   "start": 18856,
+   "loop": 18868
+  },
+  "modes-addr-absolute": {
+   "start": 18916,
+   "loop": 18928
+  },
+  "modes-index-program-b": {
+   "start": 18968,
+   "loop": 18980
+  },
+  "modes-addr-program": {
+   "start": 19044,
+   "loop": 19056
+  },
+  "modes-index-sb-b": {
+   "start": 19112,
+   "loop": 19124
+  },
+  "modes-addr-sb": {
+   "start": 19164,
+   "loop": 19176
+  },
+  "modes-index-fp-b": {
+   "start": 19208,
+   "loop": 19220
+  },
+  "modes-addr-fp": {
+   "start": 19260,
+   "loop": 19272
+  },
+  "modes-index-sp-b": {
+   "start": 19304,
+   "loop": 19316
+  },
+  "modes-addr-sp": {
+   "start": 19356,
+   "loop": 19368
+  },
+  "modes-index-memory-b": {
+   "start": 19400,
+   "loop": 19424
+  },
+  "modes-addr-memory": {
+   "start": 19472,
+   "loop": 19496
+  },
+  "modes-index-external-b": {
+   "start": 19536,
+   "loop": 19556
+  },
+  "modes-addr-external": {
+   "start": 19604,
+   "loop": 19624
+  },
+  "modes-index-tos-b": {
+   "start": 19664,
+   "loop": 19676
+  },
+  "modes-addr-tos": {
+   "start": 19724,
+   "loop": 19736
+  },
+  "modes-addr-index-b": {
+   "start": 19776,
+   "loop": 19788
+  },
+  "modes-addr-index-w": {
+   "start": 19828,
+   "loop": 19840
+  },
+  "modes-addr-index-d": {
+   "start": 19880,
+   "loop": 19892
+  },
+  "modes-addr-index-q": {
+   "start": 19932,
+   "loop": 19944
+  },
+  "modes-addr-index-register": {
+   "start": 19984,
+   "loop": 19996
+  },
+  "modes-addr-to-memory": {
+   "start": 20028,
+   "loop": 20040
+  },
+  "modes-memory": {
+   "start": 20080,
+   "loop": 20104
+  },
+  "modes-memory-odd": {
+   "start": 20144,
+   "loop": 20168
+  },
+  "modes-memory-odd-data": {
+   "start": 20208,
+   "loop": 20232
+  },
+  "modes-memory-w1": {
+   "start": 20272,
+   "loop": 20296
+  },
+  "modes-memory-w2": {
+   "start": 20344,
+   "loop": 20368
+  },
+  "modes-memory-ww": {
+   "start": 20416,
+   "loop": 20440
+  },
+  "modes-memory-dd": {
+   "start": 20496,
+   "loop": 20520
+  },
+  "modes-memory-dest": {
+   "start": 20609,
+   "loop": 20632
+  },
+  "modes-external": {
+   "start": 20672,
+   "loop": 20692
+  },
+  "modes-external-dest": {
+   "start": 20732,
+   "loop": 20752
+  },
+  "modes-external-far": {
+   "start": 20792,
+   "loop": 20812
+  },
+  "modes-external-odd-link": {
+   "start": 20860,
+   "loop": 20884
+  },
+  "modes-store-sb": {
+   "start": 20948,
+   "loop": 20960
+  },
+  "modes-add-sb": {
+   "start": 20992,
+   "loop": 21004
+  },
+  "modes-store-fp": {
+   "start": 21036,
+   "loop": 21048
+  },
+  "modes-add-fp": {
+   "start": 21080,
+   "loop": 21092
+  },
+  "modes-store-sp": {
+   "start": 21124,
+   "loop": 21136
+  },
+  "modes-add-sp": {
+   "start": 21168,
+   "loop": 21180
+  },
+  "modes-store-absolute": {
+   "start": 21212,
+   "loop": 21224
+  },
+  "modes-add-absolute": {
+   "start": 21264,
+   "loop": 21276
+  },
+  "modes-store-relative": {
+   "start": 21316,
+   "loop": 21328
+  },
+  "modes-add-relative": {
+   "start": 21360,
+   "loop": 21372
+  },
+  "loops-empty": {
+   "start": 21404,
+   "loop": 21416
+  },
+  "loops-set-r-b": {
+   "start": 21424,
+   "loop": 21436
+  },
+  "loops-set-m-b": {
+   "start": 21460,
+   "loop": 21472
+  },
+  "loops-acbb-r-taken": {
+   "start": 21504,
+   "loop": 21516
+  },
+  "loops-acbb-m-taken": {
+   "start": 21564,
+   "loop": 21576
+  },
+  "loops-acbb-r-not-taken": {
+   "start": 21640,
+   "loop": 21652
+  },
+  "loops-acbb-m-not-taken": {
+   "start": 21700,
+   "loop": 21712
+  },
+  "loops-set-r-w": {
+   "start": 21776,
+   "loop": 21788
+  },
+  "loops-set-m-w": {
+   "start": 21812,
+   "loop": 21824
+  },
+  "loops-acbw-r-taken": {
+   "start": 21856,
+   "loop": 21868
+  },
+  "loops-acbw-m-taken": {
+   "start": 21916,
+   "loop": 21928
+  },
+  "loops-acbw-r-not-taken": {
+   "start": 21992,
+   "loop": 22004
+  },
+  "loops-acbw-m-not-taken": {
+   "start": 22052,
+   "loop": 22064
+  },
+  "loops-set-r-d": {
+   "start": 22128,
+   "loop": 22140
+  },
+  "loops-set-m-d": {
+   "start": 22164,
+   "loop": 22176
+  },
+  "loops-acbd-r-taken": {
+   "start": 22208,
+   "loop": 22220
+  },
+  "loops-acbd-m-taken": {
+   "start": 22268,
+   "loop": 22280
+  },
+  "loops-acbd-r-not-taken": {
+   "start": 22344,
+   "loop": 22356
+  },
+  "loops-acbd-m-not-taken": {
+   "start": 22404,
+   "loop": 22416
+  },
+  "loops-sum-0": {
+   "start": 22480,
+   "loop": 22492
+  },
+  "loops-sum-1": {
+   "start": 22509,
+   "loop": 22521
+  },
+  "frames-empty": {
+   "start": 22538,
+   "loop": 22548
+  },
+  "frames-sp": {
+   "start": 22556,
+   "loop": 22568
+  },
+  "frames-sp-fp": {
+   "start": 22592,
+   "loop": 22604
+  },
+  "frames-save-0": {
+   "start": 22644,
+   "loop": 22656
+  },
+  "frames-restore-0": {
+   "start": 22696,
+   "loop": 22708
+  },
+  "frames-enter-0": {
+   "start": 22748,
+   "loop": 22760
+  },
+  "frames-exit-0": {
+   "start": 22808,
+   "loop": 22820
+  },
+  "frames-save-1": {
+   "start": 22876,
+   "loop": 22888
+  },
+  "frames-restore-1": {
+   "start": 22928,
+   "loop": 22940
+  },
+  "frames-enter-1": {
+   "start": 22980,
+   "loop": 22992
+  },
+  "frames-exit-1": {
+   "start": 23040,
+   "loop": 23052
+  },
+  "frames-save-2": {
+   "start": 23108,
+   "loop": 23120
+  },
+  "frames-restore-2": {
+   "start": 23160,
+   "loop": 23172
+  },
+  "frames-enter-2": {
+   "start": 23212,
+   "loop": 23224
+  },
+  "frames-exit-2": {
+   "start": 23272,
+   "loop": 23284
+  },
+  "frames-save-3": {
+   "start": 23340,
+   "loop": 23352
+  },
+  "frames-restore-3": {
+   "start": 23392,
+   "loop": 23404
+  },
+  "frames-enter-3": {
+   "start": 23444,
+   "loop": 23456
+  },
+  "frames-exit-3": {
+   "start": 23504,
+   "loop": 23516
+  },
+  "multiply-empty": {
+   "start": 23572,
+   "loop": 23584
+  },
+  "multiply-set-r": {
+   "start": 23592,
+   "loop": 23604
+  },
+  "multiply-set-m": {
+   "start": 23628,
+   "loop": 23640
+  },
+  "multiply-mulb-mm": {
+   "start": 23672,
+   "loop": 23688
+  },
+  "multiply-mulb-ir": {
+   "start": 23736,
+   "loop": 23748
+  },
+  "multiply-meib-rr": {
+   "start": 23788,
+   "loop": 23800
+  },
+  "multiply-meib-mr": {
+   "start": 23832,
+   "loop": 23856
+  },
+  "multiply-meib-rm": {
+   "start": 23896,
+   "loop": 23920
+  },
+  "multiply-meib-mm": {
+   "start": 23960,
+   "loop": 23984
+  },
+  "multiply-deib-rr": {
+   "start": 24032,
+   "loop": 24044
+  },
+  "multiply-deib-mr": {
+   "start": 24076,
+   "loop": 24100
+  },
+  "multiply-deib-rm": {
+   "start": 24140,
+   "loop": 24164
+  },
+  "multiply-deib-mm": {
+   "start": 24204,
+   "loop": 24228
+  },
+  "multiply-mulw-mm": {
+   "start": 24276,
+   "loop": 24292
+  },
+  "multiply-mulw-ir": {
+   "start": 24340,
+   "loop": 24352
+  },
+  "multiply-meiw-rr": {
+   "start": 24400,
+   "loop": 24412
+  },
+  "multiply-meiw-mr": {
+   "start": 24444,
+   "loop": 24468
+  },
+  "multiply-meiw-rm": {
+   "start": 24508,
+   "loop": 24532
+  },
+  "multiply-meiw-mm": {
+   "start": 24572,
+   "loop": 24596
+  },
+  "multiply-deiw-rr": {
+   "start": 24644,
+   "loop": 24656
+  },
+  "multiply-deiw-mr": {
+   "start": 24688,
+   "loop": 24712
+  },
+  "multiply-deiw-rm": {
+   "start": 24752,
+   "loop": 24776
+  },
+  "multiply-deiw-mm": {
+   "start": 24816,
+   "loop": 24840
+  },
+  "multiply-muld-mm": {
+   "start": 24888,
+   "loop": 24904
+  },
+  "multiply-muld-ir": {
+   "start": 24952,
+   "loop": 24964
+  },
+  "multiply-meid-rr": {
+   "start": 25028,
+   "loop": 25040
+  },
+  "multiply-meid-mr": {
+   "start": 25072,
+   "loop": 25096
+  },
+  "multiply-meid-rm": {
+   "start": 25136,
+   "loop": 25160
+  },
+  "multiply-meid-mm": {
+   "start": 25200,
+   "loop": 25224
+  },
+  "multiply-deid-rr": {
+   "start": 25272,
+   "loop": 25284
+  },
+  "multiply-deid-mr": {
+   "start": 25316,
+   "loop": 25340
+  },
+  "multiply-deid-rm": {
+   "start": 25380,
+   "loop": 25404
+  },
+  "multiply-deid-mm": {
+   "start": 25444,
+   "loop": 25468
+  },
+  "multiply-quod-rr": {
+   "start": 25516,
+   "loop": 25528
+  },
+  "multiply-quod-mr": {
+   "start": 25576,
+   "loop": 25588
+  },
+  "multiply-quod-rm": {
+   "start": 25644,
+   "loop": 25656
+  },
+  "multiply-quob-rm": {
+   "start": 25720,
+   "loop": 25732
+  },
+  "multiply-remd-rr": {
+   "start": 25796,
+   "loop": 25808
+  },
+  "multiply-remd-mr": {
+   "start": 25856,
+   "loop": 25868
+  },
+  "multiply-remd-rm": {
+   "start": 25924,
+   "loop": 25936
+  },
+  "multiply-remb-rm": {
+   "start": 26000,
+   "loop": 26012
+  },
+  "multiply-divd-rr": {
+   "start": 26076,
+   "loop": 26088
+  },
+  "multiply-divd-mr": {
+   "start": 26136,
+   "loop": 26148
+  },
+  "multiply-divd-rm": {
+   "start": 26204,
+   "loop": 26216
+  },
+  "multiply-divb-rm": {
+   "start": 26280,
+   "loop": 26292
+  },
+  "multiply-modd-rr": {
+   "start": 26356,
+   "loop": 26368
+  },
+  "multiply-modd-mr": {
+   "start": 26416,
+   "loop": 26428
+  },
+  "multiply-modd-rm": {
+   "start": 26484,
+   "loop": 26496
+  },
+  "multiply-modb-rm": {
+   "start": 26560,
+   "loop": 26572
+  },
+  "shifts-empty": {
+   "start": 26636,
+   "loop": 26648
+  },
+  "shifts-ashb-r": {
+   "start": 26656,
+   "loop": 26668
+  },
+  "shifts-ashw-r": {
+   "start": 26700,
+   "loop": 26712
+  },
+  "shifts-ashd-r": {
+   "start": 26744,
+   "loop": 26756
+  },
+  "shifts-lshd-r": {
+   "start": 26788,
+   "loop": 26800
+  },
+  "shifts-rotd-r": {
+   "start": 26832,
+   "loop": 26844
+  },
+  "shifts-ashb-m": {
+   "start": 26876,
+   "loop": 26888
+  },
+  "shifts-ashw-m": {
+   "start": 26928,
+   "loop": 26940
+  },
+  "shifts-ashd-m": {
+   "start": 26980,
+   "loop": 26992
+  },
+  "shifts-lshd-m": {
+   "start": 27032,
+   "loop": 27044
+  },
+  "shifts-rotd-m": {
+   "start": 27084,
+   "loop": 27096
+  },
+  "bits-empty": {
+   "start": 27136,
+   "loop": 27148
+  },
+  "bits-set": {
+   "start": 27156,
+   "loop": 27168
+  },
+  "bits-ffsd": {
+   "start": 27192,
+   "loop": 27204
+  },
+  "bits-ffsb": {
+   "start": 27252,
+   "loop": 27264
+  },
+  "bits-ffsd-m": {
+   "start": 27312,
+   "loop": 27324
+  },
+  "bits-tbitb-m": {
+   "start": 27380,
+   "loop": 27392
+  },
+  "bits-tbitd-r": {
+   "start": 27424,
+   "loop": 27436
+  },
+  "bits-sbitb-m": {
+   "start": 27460,
+   "loop": 27472
+  },
+  "bits-sbitd-r": {
+   "start": 27512,
+   "loop": 27524
+  },
+  "bits-cbitb-m": {
+   "start": 27556,
+   "loop": 27568
+  },
+  "bits-cbitd-r": {
+   "start": 27608,
+   "loop": 27620
+  },
+  "bits-ibitb-m": {
+   "start": 27652,
+   "loop": 27664
+  },
+  "bits-ibitd-r": {
+   "start": 27704,
+   "loop": 27716
+  },
+  "bits-sbitib-m": {
+   "start": 27748,
+   "loop": 27760
+  },
+  "bits-sbitid-r": {
+   "start": 27800,
+   "loop": 27812
+  },
+  "bits-cbitib-m": {
+   "start": 27844,
+   "loop": 27856
+  },
+  "bits-cbitid-r": {
+   "start": 27896,
+   "loop": 27908
+  },
+  "bits-sbitd-m": {
+   "start": 27940,
+   "loop": 27952
+  },
+  "bits-ibitd-m": {
+   "start": 27992,
+   "loop": 28004
+  },
+  "bits-cbitid-m": {
+   "start": 28044,
+   "loop": 28056
+  },
+  "bits-extd-r": {
+   "start": 28096,
+   "loop": 28108
+  },
+  "bits-extd-m": {
+   "start": 28148,
+   "loop": 28160
+  },
+  "bits-insd-r": {
+   "start": 28208,
+   "loop": 28220
+  },
+  "bits-insd-m": {
+   "start": 28260,
+   "loop": 28272
+  },
+  "bits-extsd-m-0-1": {
+   "start": 28320,
+   "loop": 28332
+  },
+  "bits-inssd-m-0-1": {
+   "start": 28380,
+   "loop": 28392
+  },
+  "bits-extsd-m-0-8": {
+   "start": 28440,
+   "loop": 28452
+  },
+  "bits-inssd-m-0-8": {
+   "start": 28500,
+   "loop": 28512
+  },
+  "bits-extsd-m-7-8": {
+   "start": 28560,
+   "loop": 28572
+  },
+  "bits-inssd-m-7-8": {
+   "start": 28620,
+   "loop": 28632
+  },
+  "bits-extsd-m-0-16": {
+   "start": 28680,
+   "loop": 28692
+  },
+  "bits-inssd-m-0-16": {
+   "start": 28740,
+   "loop": 28752
+  },
+  "bits-extsd-m-7-16": {
+   "start": 28800,
+   "loop": 28812
+  },
+  "bits-inssd-m-7-16": {
+   "start": 28860,
+   "loop": 28872
+  },
+  "bits-extsd-m-0-32": {
+   "start": 28920,
+   "loop": 28932
+  },
+  "bits-inssd-m-0-32": {
+   "start": 28980,
+   "loop": 28992
+  },
+  "bits-checkd-rm": {
+   "start": 29040,
+   "loop": 29080
+  },
+  "bits-checkd-mm": {
+   "start": 29120,
+   "loop": 29160
+  },
+  "bits-checkb-rm": {
+   "start": 29208,
+   "loop": 29248
+  },
+  "bits-checkw-rm": {
+   "start": 29288,
+   "loop": 29308
+  },
+  "bits-indexb-rr": {
+   "start": 29348,
+   "loop": 29360
+  },
+  "bits-indexb-mm": {
+   "start": 29392,
+   "loop": 29408
+  },
+  "bits-indexw-rr": {
+   "start": 29456,
+   "loop": 29468
+  },
+  "bits-indexw-mm": {
+   "start": 29500,
+   "loop": 29516
+  },
+  "bits-indexd-rr": {
+   "start": 29564,
+   "loop": 29576
+  },
+  "bits-indexd-mm": {
+   "start": 29608,
+   "loop": 29624
+  },
+  "bits-bicpsr": {
+   "start": 29672,
+   "loop": 29684
+  },
+  "bits-addpb-mr": {
+   "start": 29716,
+   "loop": 29728
+  },
+  "bits-addpb-rm": {
+   "start": 29792,
+   "loop": 29804
+  },
+  "bits-addpd-mr": {
+   "start": 29868,
+   "loop": 29880
+  },
+  "bits-addpd-rm": {
+   "start": 29944,
+   "loop": 29956
+  },
+  "bits-subpb-mr": {
+   "start": 30020,
+   "loop": 30032
+  },
+  "bits-subpb-rm": {
+   "start": 30096,
+   "loop": 30108
+  },
+  "bits-subpd-mr": {
+   "start": 30172,
+   "loop": 30184
+  },
+  "bits-subpd-rm": {
+   "start": 30248,
+   "loop": 30260
+  },
+  "strings-empty": {
+   "start": 30324,
+   "loop": 30336
+  },
+  "strings-base": {
+   "start": 30344,
+   "loop": 30356
+  },
+  "strings-movsb": {
+   "start": 30848,
+   "loop": 30860
+  },
+  "strings-movsb-u": {
+   "start": 31376,
+   "loop": 31388
+  },
+  "strings-movsb-w": {
+   "start": 31904,
+   "loop": 31916
+  },
+  "strings-cmpsb": {
+   "start": 32432,
+   "loop": 32444
+  },
+  "strings-cmpsb-u": {
+   "start": 32960,
+   "loop": 32972
+  },
+  "strings-cmpsb-w": {
+   "start": 33488,
+   "loop": 33500
+  },
+  "strings-skpsb": {
+   "start": 34016,
+   "loop": 34028
+  },
+  "strings-skpsb-u": {
+   "start": 34544,
+   "loop": 34556
+  },
+  "strings-skpsb-w": {
+   "start": 35072,
+   "loop": 35084
+  },
+  "strings-movsw": {
+   "start": 35600,
+   "loop": 35612
+  },
+  "strings-movsw-u": {
+   "start": 36128,
+   "loop": 36140
+  },
+  "strings-movsw-w": {
+   "start": 36656,
+   "loop": 36668
+  },
+  "strings-cmpsw": {
+   "start": 37184,
+   "loop": 37196
+  },
+  "strings-cmpsw-u": {
+   "start": 37712,
+   "loop": 37724
+  },
+  "strings-cmpsw-w": {
+   "start": 38240,
+   "loop": 38252
+  },
+  "strings-skpsw": {
+   "start": 38768,
+   "loop": 38780
+  },
+  "strings-skpsw-u": {
+   "start": 39296,
+   "loop": 39308
+  },
+  "strings-skpsw-w": {
+   "start": 39824,
+   "loop": 39836
+  },
+  "strings-movsd": {
+   "start": 40352,
+   "loop": 40364
+  },
+  "strings-movsd-u": {
+   "start": 40880,
+   "loop": 40892
+  },
+  "strings-movsd-w": {
+   "start": 41408,
+   "loop": 41420
+  },
+  "strings-cmpsd": {
+   "start": 41936,
+   "loop": 41948
+  },
+  "strings-cmpsd-u": {
+   "start": 42464,
+   "loop": 42476
+  },
+  "strings-cmpsd-w": {
+   "start": 42992,
+   "loop": 43004
+  },
+  "strings-skpsd": {
+   "start": 43520,
+   "loop": 43532
+  },
+  "strings-skpsd-u": {
+   "start": 44048,
+   "loop": 44060
+  },
+  "strings-skpsd-w": {
+   "start": 44576,
+   "loop": 44588
+  },
+  "strings-movsw-odd": {
+   "start": 45104,
+   "loop": 45116
+  },
+  "strings-cmpsw-odd": {
+   "start": 45632,
+   "loop": 45644
+  },
+  "strings-movsd-odd": {
+   "start": 46160,
+   "loop": 46172
+  },
+  "strings-cmpsd-odd": {
+   "start": 46688,
+   "loop": 46700
+  },
+  "strings-base-table": {
+   "start": 47216,
+   "loop": 47228
+  },
+  "strings-movst": {
+   "start": 47752,
+   "loop": 47764
+  },
+  "strings-movst-u": {
+   "start": 48312,
+   "loop": 48324
+  },
+  "strings-cmpst": {
+   "start": 48872,
+   "loop": 48884
+  },
+  "strings-cmpst-u": {
+   "start": 49432,
+   "loop": 49444
+  },
+  "strings-skpst": {
+   "start": 49992,
+   "loop": 50004
+  },
+  "strings-skpst-u": {
+   "start": 50552,
+   "loop": 50564
+  },
+  "float-empty": {
+   "start": 51112,
+   "loop": 51124
+  },
+  "float-femptys": {
+   "start": 51132,
+   "loop": 51144
+  },
+  "float-set-m": {
+   "start": 51152,
+   "loop": 51168
+  },
+  "float-set-r": {
+   "start": 51208,
+   "loop": 51224
+  },
+  "float-addf-rr": {
+   "start": 51256,
+   "loop": 51272
+  },
+  "float-addf-rm": {
+   "start": 51328,
+   "loop": 51344
+  },
+  "float-addf-mr": {
+   "start": 51416,
+   "loop": 51432
+  },
+  "float-addf-mm": {
+   "start": 51496,
+   "loop": 51512
+  },
+  "float-subf-rr": {
+   "start": 51593,
+   "loop": 51608
+  },
+  "float-subf-rm": {
+   "start": 51664,
+   "loop": 51680
+  },
+  "float-subf-mr": {
+   "start": 51752,
+   "loop": 51768
+  },
+  "float-subf-mm": {
+   "start": 51832,
+   "loop": 51848
+  },
+  "float-mulf-rr": {
+   "start": 51929,
+   "loop": 51944
+  },
+  "float-mulf-rm": {
+   "start": 52000,
+   "loop": 52016
+  },
+  "float-mulf-mr": {
+   "start": 52088,
+   "loop": 52104
+  },
+  "float-mulf-mm": {
+   "start": 52168,
+   "loop": 52184
+  },
+  "float-divf-rr": {
+   "start": 52265,
+   "loop": 52280
+  },
+  "float-divf-rm": {
+   "start": 52336,
+   "loop": 52352
+  },
+  "float-divf-mr": {
+   "start": 52424,
+   "loop": 52440
+  },
+  "float-divf-mm": {
+   "start": 52504,
+   "loop": 52520
+  },
+  "float-addf-again": {
+   "start": 52601,
+   "loop": 52616
+  },
+  "float-mulf-again": {
+   "start": 52656,
+   "loop": 52672
+  },
+  "float-negf-rr": {
+   "start": 52712,
+   "loop": 52728
+  },
+  "float-negf-mr": {
+   "start": 52760,
+   "loop": 52776
+  },
+  "float-negf-rm": {
+   "start": 52816,
+   "loop": 52832
+  },
+  "float-negf-mm": {
+   "start": 52872,
+   "loop": 52888
+  },
+  "float-absf-rr": {
+   "start": 52936,
+   "loop": 52952
+  },
+  "float-absf-mr": {
+   "start": 52984,
+   "loop": 53000
+  },
+  "float-absf-rm": {
+   "start": 53040,
+   "loop": 53056
+  },
+  "float-absf-mm": {
+   "start": 53096,
+   "loop": 53112
+  },
+  "float-movf-rr": {
+   "start": 53160,
+   "loop": 53176
+  },
+  "float-movf-mr": {
+   "start": 53208,
+   "loop": 53224
+  },
+  "float-movf-rm": {
+   "start": 53264,
+   "loop": 53280
+  },
+  "float-movf-mm": {
+   "start": 53320,
+   "loop": 53336
+  },
+  "float-movfl-rr": {
+   "start": 53384,
+   "loop": 53400
+  },
+  "float-movfl-mr": {
+   "start": 53432,
+   "loop": 53448
+  },
+  "float-movfl-rm": {
+   "start": 53488,
+   "loop": 53504
+  },
+  "float-movfl-mm": {
+   "start": 53544,
+   "loop": 53560
+  },
+  "float-roundfd-rr": {
+   "start": 53608,
+   "loop": 53624
+  },
+  "float-roundfd-mr": {
+   "start": 53656,
+   "loop": 53672
+  },
+  "float-roundfd-rm": {
+   "start": 53712,
+   "loop": 53728
+  },
+  "float-truncfd-rr": {
+   "start": 53768,
+   "loop": 53784
+  },
+  "float-truncfd-mr": {
+   "start": 53816,
+   "loop": 53832
+  },
+  "float-truncfd-rm": {
+   "start": 53872,
+   "loop": 53888
+  },
+  "float-floorfd-rr": {
+   "start": 53928,
+   "loop": 53944
+  },
+  "float-floorfd-mr": {
+   "start": 53976,
+   "loop": 53992
+  },
+  "float-floorfd-rm": {
+   "start": 54032,
+   "loop": 54048
+  },
+  "float-roundfb-rr": {
+   "start": 54088,
+   "loop": 54104
+  },
+  "float-roundfb-mr": {
+   "start": 54136,
+   "loop": 54152
+  },
+  "float-roundfb-rm": {
+   "start": 54192,
+   "loop": 54208
+  },
+  "float-roundfw-rr": {
+   "start": 54248,
+   "loop": 54264
+  },
+  "float-roundfw-mr": {
+   "start": 54296,
+   "loop": 54312
+  },
+  "float-roundfw-rm": {
+   "start": 54352,
+   "loop": 54368
+  },
+  "float-lfsr-r": {
+   "start": 54408,
+   "loop": 54420
+  },
+  "float-lfsr-m": {
+   "start": 54452,
+   "loop": 54464
+  },
+  "float-sfsr-r": {
+   "start": 54504,
+   "loop": 54516
+  },
+  "float-sfsr-m": {
+   "start": 54548,
+   "loop": 54560
+  },
+  "float-movbf-rr": {
+   "start": 54600,
+   "loop": 54612
+  },
+  "float-movbf-mr": {
+   "start": 54644,
+   "loop": 54656
+  },
+  "float-movbf-rm": {
+   "start": 54696,
+   "loop": 54708
+  },
+  "float-movbl-rr": {
+   "start": 54748,
+   "loop": 54760
+  },
+  "float-movbl-mr": {
+   "start": 54792,
+   "loop": 54804
+  },
+  "float-movbl-rm": {
+   "start": 54844,
+   "loop": 54856
+  },
+  "float-movwf-rr": {
+   "start": 54896,
+   "loop": 54908
+  },
+  "float-movwf-mr": {
+   "start": 54940,
+   "loop": 54952
+  },
+  "float-movwf-rm": {
+   "start": 54992,
+   "loop": 55004
+  },
+  "float-movwl-rr": {
+   "start": 55044,
+   "loop": 55056
+  },
+  "float-movwl-mr": {
+   "start": 55088,
+   "loop": 55100
+  },
+  "float-movwl-rm": {
+   "start": 55140,
+   "loop": 55152
+  },
+  "float-movdf-rr": {
+   "start": 55192,
+   "loop": 55204
+  },
+  "float-movdf-mr": {
+   "start": 55236,
+   "loop": 55248
+  },
+  "float-movdf-rm": {
+   "start": 55288,
+   "loop": 55300
+  },
+  "float-movdl-rr": {
+   "start": 55340,
+   "loop": 55352
+  },
+  "float-movdl-mr": {
+   "start": 55384,
+   "loop": 55396
+  },
+  "float-movdl-rm": {
+   "start": 55436,
+   "loop": 55448
+  },
+  "float-femptyl": {
+   "start": 55488,
+   "loop": 55500
+  },
+  "float-setl-m": {
+   "start": 55508,
+   "loop": 55524
+  },
+  "float-addl-rm": {
+   "start": 55564,
+   "loop": 55580
+  },
+  "float-subl-rm": {
+   "start": 55652,
+   "loop": 55668
+  },
+  "float-mull-rm": {
+   "start": 55740,
+   "loop": 55756
+  },
+  "float-divl-rm": {
+   "start": 55828,
+   "loop": 55844
+  },
+  "float-negl-rr": {
+   "start": 55916,
+   "loop": 55932
+  },
+  "float-negl-mr": {
+   "start": 55964,
+   "loop": 55980
+  },
+  "float-negl-rm": {
+   "start": 56020,
+   "loop": 56036
+  },
+  "float-absl-rr": {
+   "start": 56076,
+   "loop": 56092
+  },
+  "float-absl-mr": {
+   "start": 56124,
+   "loop": 56140
+  },
+  "float-absl-rm": {
+   "start": 56180,
+   "loop": 56196
+  },
+  "float-movl-rr": {
+   "start": 56236,
+   "loop": 56252
+  },
+  "float-movl-mr": {
+   "start": 56284,
+   "loop": 56300
+  },
+  "float-movl-rm": {
+   "start": 56340,
+   "loop": 56356
+  },
+  "float-movlf-rr": {
+   "start": 56396,
+   "loop": 56412
+  },
+  "float-movlf-mr": {
+   "start": 56444,
+   "loop": 56460
+  },
+  "float-movlf-rm": {
+   "start": 56500,
+   "loop": 56516
+  },
+  "float-roundld-rr": {
+   "start": 56556,
+   "loop": 56572
+  },
+  "float-roundld-mr": {
+   "start": 56604,
+   "loop": 56620
+  },
+  "float-roundld-rm": {
+   "start": 56660,
+   "loop": 56676
+  },
+  "divide-empty": {
+   "start": 56716,
+   "loop": 56728
+  },
+  "divide-set": {
+   "start": 56736,
+   "loop": 56748
+  },
+  "divide-setl": {
+   "start": 56780,
+   "loop": 56792
+  },
+  "divide-divf": {
+   "start": 56824,
+   "loop": 56836
+  },
+  "divide-divl": {
+   "start": 56892,
+   "loop": 56904
+  }
+ }
+}

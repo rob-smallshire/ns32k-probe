@@ -4,6 +4,9 @@ These were collected while writing the ns32000-guide site, and from earlier runs
 questions, and PROBE7 the T and P ones. The last column names the group of tests that asks each. Some
 of PROBE6's tests came up later and have no number here: the `edges` and `errata` groups.
 
+Both ran on real hardware on 2026-12-17. The answers are in
+[the findings](results/2026-12-17-cruxinc/20261217-cruxinc-probe6-probe7-findings.md).
+
 Add new questions at the end of a table, with `-` in the last column until a probe asks them.
 
 The timings marked "assumed" are ones the timing model or the guide already relies on.

@@ -1,0 +1,1021 @@
+NS32000 behaviour probe (PROBE6) results: build 8DF2FA55, 377 tests
+
+Environment
+  Pandora version 2.00 (H'200); configuration switches H'1: FPU
+  Free memory H'100 to H'FF9BC (OS_BYTE &83, &84); BBC OS version byte 3 (OSBYTE 0)
+  Runs started 4; finished
+  Entry (first run): R0=50 R1=1 R2=0 R3=0 R4=1 R5=28C368A9 R6=2D00 R7=4C1107
+    SP=H'FF9B8 FP=H'FFFFFF SB=H'0 MOD=H'100 UPSR=84; after OS_SVR PSR=0A84; INTBASE=H'FFE64
+
+Summary: 137 as expected, 238 observed, 2 hung
+
+basics: Basics: checks of the harness with known results
+  . basics.movq: MOVQD sets a register
+  . basics.add-carry: ADDQD carries out of bit 31
+  . basics.add-overflow: ADDD overflows into the sign
+  . basics.cmp-isr: CMPB as in the ISR's example: -1 against 127
+  . basics.cmp-equal: CMPD of equal values
+  . basics.sandbox: Memory writes reach the sandbox
+  . basics.meiw-isr: MEIW R2, R0 as in the ISR's example 2
+  . basics.deiw-even: DEIW R2, R0: remainder to R0, quotient to R1
+
+shifts: B12: shifts and rotations by the operand's length, or more
+  . shift.ashb.1: ASHB of H'93 by 1
+  . shift.ashb.-1: ASHB of H'93 by -1
+  . shift.ashb.7: ASHB of H'93 by 7
+  . shift.ashb.-7: ASHB of H'93 by -7
+  ? shift.ashb.8: ASHB of H'93 by 8
+      R0 A5A5A593 -> A5A5A500
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashb.-8: ASHB of H'93 by -8
+      R0 A5A5A593 -> A5A5A5FF
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashb.9: ASHB of H'93 by 9
+      R0 A5A5A593 -> A5A5A500
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashb.-9: ASHB of H'93 by -9
+      R0 A5A5A593 -> A5A5A5FF
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashb.32: ASHB of H'93 by 32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashb.-32: ASHB of H'93 by -32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashb.33: ASHB of H'93 by 33
+      R0 A5A5A593 -> A5A5A526
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashb.64: ASHB of H'93 by 64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashb.-64: ASHB of H'93 by -64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashb.127: ASHB of H'93 by 127
+      R0 A5A5A593 -> A5A5A500
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashb.-128: ASHB of H'93 by -128
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  . shift.ashw.1: ASHW of H'9321 by 1
+  . shift.ashw.-1: ASHW of H'9321 by -1
+  . shift.ashw.15: ASHW of H'9321 by 15
+  . shift.ashw.-15: ASHW of H'9321 by -15
+  ? shift.ashw.16: ASHW of H'9321 by 16
+      R0 A5A59321 -> A5A50000
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashw.-16: ASHW of H'9321 by -16
+      R0 A5A59321 -> A5A5FFFF
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashw.17: ASHW of H'9321 by 17
+      R0 A5A59321 -> A5A50000
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashw.-17: ASHW of H'9321 by -17
+      R0 A5A59321 -> A5A5FFFF
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashw.32: ASHW of H'9321 by 32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashw.-32: ASHW of H'9321 by -32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashw.33: ASHW of H'9321 by 33
+      R0 A5A59321 -> A5A52642
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashw.64: ASHW of H'9321 by 64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashw.-64: ASHW of H'9321 by -64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashw.127: ASHW of H'9321 by 127
+      R0 A5A59321 -> A5A50000
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashw.-128: ASHW of H'9321 by -128
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  . shift.ashd.1: ASHD of H'93215678 by 1
+  . shift.ashd.-1: ASHD of H'93215678 by -1
+  . shift.ashd.31: ASHD of H'93215678 by 31
+  . shift.ashd.-31: ASHD of H'93215678 by -31
+  ? shift.ashd.32: ASHD of H'93215678 by 32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashd.-32: ASHD of H'93215678 by -32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashd.33: ASHD of H'93215678 by 33
+      R0 93215678 -> 2642ACF0
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashd.-33: ASHD of H'93215678 by -33
+      R0 93215678 -> C990AB3C
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashd.64: ASHD of H'93215678 by 64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashd.-64: ASHD of H'93215678 by -64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashd.127: ASHD of H'93215678 by 127
+      R0 93215678 -> 00000000
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashd.-128: ASHD of H'93215678 by -128
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashb.positive: ASHB of H'49 by -8
+      R0 A5A5A549 -> A5A5A500
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashw.positive: ASHW of H'4990 by -16
+      R0 A5A54990 -> A5A50000
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.ashd.positive: ASHD of H'4990AB3C by -32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  . shift.lshb.1: LSHB of H'93 by 1
+  . shift.lshb.-1: LSHB of H'93 by -1
+  . shift.lshb.7: LSHB of H'93 by 7
+  . shift.lshb.-7: LSHB of H'93 by -7
+  ? shift.lshb.8: LSHB of H'93 by 8
+      R0 A5A5A593 -> A5A5A500
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshb.-8: LSHB of H'93 by -8
+      R0 A5A5A593 -> A5A5A500
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshb.9: LSHB of H'93 by 9
+      R0 A5A5A593 -> A5A5A500
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshb.-9: LSHB of H'93 by -9
+      R0 A5A5A593 -> A5A5A500
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshb.32: LSHB of H'93 by 32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshb.-32: LSHB of H'93 by -32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshb.33: LSHB of H'93 by 33
+      R0 A5A5A593 -> A5A5A526
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshb.64: LSHB of H'93 by 64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshb.-64: LSHB of H'93 by -64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshb.127: LSHB of H'93 by 127
+      R0 A5A5A593 -> A5A5A500
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshb.-128: LSHB of H'93 by -128
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  . shift.lshw.1: LSHW of H'9321 by 1
+  . shift.lshw.-1: LSHW of H'9321 by -1
+  . shift.lshw.15: LSHW of H'9321 by 15
+  . shift.lshw.-15: LSHW of H'9321 by -15
+  ? shift.lshw.16: LSHW of H'9321 by 16
+      R0 A5A59321 -> A5A50000
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshw.-16: LSHW of H'9321 by -16
+      R0 A5A59321 -> A5A50000
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshw.17: LSHW of H'9321 by 17
+      R0 A5A59321 -> A5A50000
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshw.-17: LSHW of H'9321 by -17
+      R0 A5A59321 -> A5A50000
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshw.32: LSHW of H'9321 by 32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshw.-32: LSHW of H'9321 by -32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshw.33: LSHW of H'9321 by 33
+      R0 A5A59321 -> A5A52642
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshw.64: LSHW of H'9321 by 64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshw.-64: LSHW of H'9321 by -64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshw.127: LSHW of H'9321 by 127
+      R0 A5A59321 -> A5A50000
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshw.-128: LSHW of H'9321 by -128
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  . shift.lshd.1: LSHD of H'93215678 by 1
+  . shift.lshd.-1: LSHD of H'93215678 by -1
+  . shift.lshd.31: LSHD of H'93215678 by 31
+  . shift.lshd.-31: LSHD of H'93215678 by -31
+  ? shift.lshd.32: LSHD of H'93215678 by 32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshd.-32: LSHD of H'93215678 by -32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshd.33: LSHD of H'93215678 by 33
+      R0 93215678 -> 2642ACF0
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshd.-33: LSHD of H'93215678 by -33
+      R0 93215678 -> 4990AB3C
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshd.64: LSHD of H'93215678 by 64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshd.-64: LSHD of H'93215678 by -64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshd.127: LSHD of H'93215678 by 127
+      R0 93215678 -> 00000000
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshd.-128: LSHD of H'93215678 by -128
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshb.positive: LSHB of H'49 by -8
+      R0 A5A5A549 -> A5A5A500
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshw.positive: LSHW of H'4990 by -16
+      R0 A5A54990 -> A5A50000
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.lshd.positive: LSHD of H'4990AB3C by -32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  . shift.rotb.1: ROTB of H'93 by 1
+  . shift.rotb.-1: ROTB of H'93 by -1
+  . shift.rotb.7: ROTB of H'93 by 7
+  . shift.rotb.-7: ROTB of H'93 by -7
+  ? shift.rotb.8: ROTB of H'93 by 8
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotb.-8: ROTB of H'93 by -8
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotb.9: ROTB of H'93 by 9
+      R0 A5A5A593 -> A5A5A527
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotb.-9: ROTB of H'93 by -9
+      R0 A5A5A593 -> A5A5A5C9
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotb.32: ROTB of H'93 by 32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotb.-32: ROTB of H'93 by -32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotb.33: ROTB of H'93 by 33
+      R0 A5A5A593 -> A5A5A527
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotb.64: ROTB of H'93 by 64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotb.-64: ROTB of H'93 by -64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotb.127: ROTB of H'93 by 127
+      R0 A5A5A593 -> A5A5A5C9
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotb.-128: ROTB of H'93 by -128
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  . shift.rotw.1: ROTW of H'9321 by 1
+  . shift.rotw.-1: ROTW of H'9321 by -1
+  . shift.rotw.15: ROTW of H'9321 by 15
+  . shift.rotw.-15: ROTW of H'9321 by -15
+  ? shift.rotw.16: ROTW of H'9321 by 16
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotw.-16: ROTW of H'9321 by -16
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotw.17: ROTW of H'9321 by 17
+      R0 A5A59321 -> A5A52643
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotw.-17: ROTW of H'9321 by -17
+      R0 A5A59321 -> A5A5C990
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotw.32: ROTW of H'9321 by 32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotw.-32: ROTW of H'9321 by -32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotw.33: ROTW of H'9321 by 33
+      R0 A5A59321 -> A5A52643
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotw.64: ROTW of H'9321 by 64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotw.-64: ROTW of H'9321 by -64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotw.127: ROTW of H'9321 by 127
+      R0 A5A59321 -> A5A5C990
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotw.-128: ROTW of H'9321 by -128
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  . shift.rotd.1: ROTD of H'93215678 by 1
+  . shift.rotd.-1: ROTD of H'93215678 by -1
+  . shift.rotd.31: ROTD of H'93215678 by 31
+  . shift.rotd.-31: ROTD of H'93215678 by -31
+  ? shift.rotd.32: ROTD of H'93215678 by 32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotd.-32: ROTD of H'93215678 by -32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotd.33: ROTD of H'93215678 by 33
+      R0 93215678 -> 2642ACF1
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotd.-33: ROTD of H'93215678 by -33
+      R0 93215678 -> 4990AB3C
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotd.64: ROTD of H'93215678 by 64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotd.-64: ROTD of H'93215678 by -64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotd.127: ROTD of H'93215678 by 127
+      R0 93215678 -> 4990AB3C
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotd.-128: ROTD of H'93215678 by -128
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotb.positive: ROTB of H'49 by -8
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotw.positive: ROTW of H'4990 by -16
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? shift.rotd.positive: ROTD of H'4990AB3C by -32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+
+division: B2 to B4: quotients that don't fit, and division by zero
+  . deib.fits: DEIB: high half H'F, low half H'21, divisor H'10
+  ? deib.equal: DEIB: high half H'10, low half H'21, divisor H'10
+      R2 A5A5A521 -> A5A5A501; R3 A5A5A510 -> A5A5A502
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      The quotient doesn't fit. R2 gets the remainder, and R3 the quotient.
+  ? deib.above: DEIB: high half H'11, low half H'21, divisor H'10
+      R2 A5A5A521 -> A5A5A501; R3 A5A5A511 -> A5A5A512
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      The quotient doesn't fit. R2 gets the remainder, and R3 the quotient.
+  ? deib.far: DEIB: high half H'FF, low half H'21, divisor H'10
+      R2 A5A5A521 -> A5A5A501; R3 A5A5A5FF -> A5A5A5F2
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      The quotient doesn't fit. R2 gets the remainder, and R3 the quotient.
+  . deiw.fits: DEIW: high half H'F, low half H'21, divisor H'10
+  ? deiw.equal: DEIW: high half H'10, low half H'21, divisor H'10
+      R2 A5A50021 -> A5A50001; R3 A5A50010 -> A5A50002
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      The quotient doesn't fit. R2 gets the remainder, and R3 the quotient.
+  ? deiw.above: DEIW: high half H'11, low half H'21, divisor H'10
+      R2 A5A50021 -> A5A50001; R3 A5A50011 -> A5A51002
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      The quotient doesn't fit. R2 gets the remainder, and R3 the quotient.
+  ? deiw.far: DEIW: high half H'FFFF, low half H'21, divisor H'10
+      R2 A5A50021 -> A5A50031
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      The quotient doesn't fit. R2 gets the remainder, and R3 the quotient.
+  . deid.fits: DEID: high half H'F, low half H'21, divisor H'10
+  ? deid.equal: DEID: high half H'10, low half H'21, divisor H'10
+      R2 00000021 -> 00000001; R3 00000010 -> 00000002
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      The quotient doesn't fit. R2 gets the remainder, and R3 the quotient.
+  ? deid.above: DEID: high half H'11, low half H'21, divisor H'10
+      R2 00000021 -> 00000001; R3 00000011 -> 10000002
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      The quotient doesn't fit. R2 gets the remainder, and R3 the quotient.
+  ? deid.far: DEID: high half H'FFFFFFFF, low half H'21, divisor H'10
+      R2 00000021 -> 00000031
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      The quotient doesn't fit. R2 gets the remainder, and R3 the quotient.
+  ? quob.lowest: QUOB: the most negative number by -1
+      no register changed
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+  ? quow.lowest: QUOW: the most negative number by -1
+      no register changed
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+  ? quod.lowest: QUOD: the most negative number by -1
+      no register changed
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+  ? remb.lowest: REMB: the most negative number by -1
+      R0 A5A5A580 -> A5A5A500
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+  ? remw.lowest: REMW: the most negative number by -1
+      R0 A5A58000 -> A5A50000
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+  ? remd.lowest: REMD: the most negative number by -1
+      R0 80000000 -> 00000000
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+  ? divb.lowest: DIVB: the most negative number by -1
+      no register changed
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+  ? divw.lowest: DIVW: the most negative number by -1
+      no register changed
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+  ? divd.lowest: DIVD: the most negative number by -1
+      no register changed
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+  ? modb.lowest: MODB: the most negative number by -1
+      R0 A5A5A580 -> A5A5A500
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+  ? modw.lowest: MODW: the most negative number by -1
+      R0 A5A58000 -> A5A50000
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+  ? modd.lowest: MODD: the most negative number by -1
+      R0 80000000 -> 00000000
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+  . quod.zero: QUOD by zero, in a register
+  . quod.zero-memory: QUOD by zero, in memory
+  . remd.zero: REMD by zero, in a register
+  . remd.zero-memory: REMD by zero, in memory
+  . divd.zero: DIVD by zero, in a register
+  . divd.zero-memory: DIVD by zero, in memory
+  . modd.zero: MODD by zero, in a register
+  . modd.zero-memory: MODD by zero, in memory
+  . deid.zero: DEID by zero, in registers
+  . deid.zero-memory: DEID by zero, in memory
+
+extended: B5 and B6: MEIi and DEIi in odd registers, and on the stack
+  . meib.r2: MEIB R0, R2
+  . deib.r2: DEIB R0, R2
+  ? meib.r1: MEIB R4, R1  [OI-5]
+      R0 A5A5A5A5 -> A5A5A503; R1 A5A5A523 -> A5A5A56B
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R1 and R0, R1 gets the low half.
+  ? deib.r1: DEIB R4, R1  [OI-5]
+      R0 A5A5A505 -> A5A5A552; R1 A5A5A521 -> A5A5A501
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R1 and R0, R1 gets the remainder.
+  ? meib.r3: MEIB R0, R3  [OI-5]
+      R2 A5A5A5A5 -> A5A5A503; R3 A5A5A523 -> A5A5A56B
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R3 and R2, R3 gets the low half.
+  ? deib.r3: DEIB R0, R3  [OI-5]
+      R2 A5A5A505 -> A5A5A552; R3 A5A5A521 -> A5A5A501
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R3 and R2, R3 gets the remainder.
+  ? meib.r5: MEIB R0, R5  [OI-5]
+      R4 A5A5A5A5 -> A5A5A503; R5 A5A5A523 -> A5A5A56B
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R5 and R4, R5 gets the low half.
+  ? deib.r5: DEIB R0, R5  [OI-5]
+      R4 A5A5A505 -> A5A5A552; R5 A5A5A521 -> A5A5A501
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R5 and R4, R5 gets the remainder.
+  ? meib.r7: MEIB R0, R7  [OI-5]
+      R6 A5A5A5A5 -> A5A5A503; R7 A5A5A523 -> A5A5A56B
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R7 and R6, R7 gets the low half.
+  ? deib.r7: DEIB R0, R7  [OI-5]
+      R6 A5A5A505 -> A5A5A552; R7 A5A5A521 -> A5A5A501
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R7 and R6, R7 gets the remainder.
+  . meiw.r2: MEIW R0, R2
+  . deiw.r2: DEIW R0, R2
+  ? meiw.r1: MEIW R4, R1  [OI-5]
+      R0 A5A5A5A5 -> A5A50003; R1 A5A52300 -> A5A56B00
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R1 and R0, R1 gets the low half.
+  ? deiw.r1: DEIW R4, R1  [OI-5]
+      R0 A5A50005 -> A5A55002; R1 A5A50021 -> A5A50001
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R1 and R0, R1 gets the remainder.
+  ? meiw.r3: MEIW R0, R3  [OI-5]
+      R2 A5A5A5A5 -> A5A50003; R3 A5A52300 -> A5A56B00
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R3 and R2, R3 gets the low half.
+  ? deiw.r3: DEIW R0, R3  [OI-5]
+      R2 A5A50005 -> A5A55002; R3 A5A50021 -> A5A50001
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R3 and R2, R3 gets the remainder.
+  ? meiw.r5: MEIW R0, R5  [OI-5]
+      R4 A5A5A5A5 -> A5A50003; R5 A5A52300 -> A5A56B00
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R5 and R4, R5 gets the low half.
+  ? deiw.r5: DEIW R0, R5  [OI-5]
+      R4 A5A50005 -> A5A55002; R5 A5A50021 -> A5A50001
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R5 and R4, R5 gets the remainder.
+  ? meiw.r7: MEIW R0, R7  [OI-5]
+      R6 A5A5A5A5 -> A5A50003; R7 A5A52300 -> A5A56B00
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R7 and R6, R7 gets the low half.
+  ? deiw.r7: DEIW R0, R7  [OI-5]
+      R6 A5A50005 -> A5A55002; R7 A5A50021 -> A5A50001
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R7 and R6, R7 gets the remainder.
+  . meid.r2: MEID R0, R2
+  . deid.r2: DEID R0, R2
+  ? meid.r1: MEID R4, R1  [OI-5]
+      R0 A5A5A5A5 -> 00000003; R1 23000000 -> 6B000000
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R1 and R0, R1 gets the low half.
+  ? deid.r1: DEID R4, R1  [OI-5]
+      R0 00000005 -> 50000002; R1 00000021 -> 00000001
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R1 and R0, R1 gets the remainder.
+  ? meid.r3: MEID R0, R3  [OI-5]
+      R2 A5A5A5A5 -> 00000003; R3 23000000 -> 6B000000
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R3 and R2, R3 gets the low half.
+  ? deid.r3: DEID R0, R3  [OI-5]
+      R2 00000005 -> 50000002; R3 00000021 -> 00000001
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R3 and R2, R3 gets the remainder.
+  ? meid.r5: MEID R0, R5  [OI-5]
+      R4 A5A5A5A5 -> 00000003; R5 23000000 -> 6B000000
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R5 and R4, R5 gets the low half.
+  ? deid.r5: DEID R0, R5  [OI-5]
+      R4 00000005 -> 50000002; R5 00000021 -> 00000001
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R5 and R4, R5 gets the remainder.
+  ? meid.r7: MEID R0, R7  [OI-5]
+      R6 A5A5A5A5 -> 00000003; R7 23000000 -> 6B000000
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R7 and R6, R7 gets the low half.
+  ? deid.r7: DEID R0, R7  [OI-5]
+      R6 00000005 -> 50000002; R7 00000021 -> 00000001
+      flags ------ -> ------  (PSR 0A00)
+      If the pair is R7 and R6, R7 gets the remainder.
+  ? meid.tos: MEID R1, TOS: does SP move?
+      R2 C0DE2222 -> 000FF9AC; R3 C0DE3333 -> 000FF9AC; R4 C0DE4444 -> 00010000; R5 C0DE5555 -> 00000001
+      flags ------ -> ------  (PSR 0A00)
+      R2 and R3 are SP before and after; R4 and R5 the double words then at SP.
+  ? deid.tos: DEID R1, TOS: does SP move?
+      R2 C0DE2222 -> 000FF9AC; R3 C0DE3333 -> 000FF9AC; R4 C0DE4444 -> 00000001; R5 C0DE5555 -> 50000002
+      flags ------ -> ------  (PSR 0A00)
+      R2 and R3 are SP before and after; R4 and R5 the double words then at SP.
+
+addresses: B1: does ADDR keep 32 bits?
+  ? addr.b.123456: ADDR 0(R0)[R0:B], R0, with R0 = H'123456
+      R0 00123456 -> 002468AC
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'002468AC; cut to 24 bits it would be H'002468AC.
+  ? addr.b.1234567: ADDR 0(R0)[R0:B], R0, with R0 = H'1234567
+      R0 01234567 -> 02468ACE
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'02468ACE; cut to 24 bits it would be H'00468ACE.
+  ? addr.b.12345678: ADDR 0(R0)[R0:B], R0, with R0 = H'12345678
+      R0 12345678 -> 2468ACF0
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'2468ACF0; cut to 24 bits it would be H'0068ACF0.
+  ? addr.b.fffffffd: ADDR 0(R0)[R0:B], R0, with R0 = H'FFFFFFFD
+      R0 FFFFFFFD -> FFFFFFFA
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'FFFFFFFA; cut to 24 bits it would be H'00FFFFFA.
+  ? addr.w.123456: ADDR 0(R0)[R0:W], R0, with R0 = H'123456
+      R0 00123456 -> 00369D02
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'00369D02; cut to 24 bits it would be H'00369D02.
+  ? addr.w.1234567: ADDR 0(R0)[R0:W], R0, with R0 = H'1234567
+      R0 01234567 -> 0369D035
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'0369D035; cut to 24 bits it would be H'0069D035.
+  ? addr.w.12345678: ADDR 0(R0)[R0:W], R0, with R0 = H'12345678
+      R0 12345678 -> 369D0368
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'369D0368; cut to 24 bits it would be H'009D0368.
+  ? addr.w.fffffffd: ADDR 0(R0)[R0:W], R0, with R0 = H'FFFFFFFD
+      R0 FFFFFFFD -> FFFFFFF7
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'FFFFFFF7; cut to 24 bits it would be H'00FFFFF7.
+  ? addr.d.123456: ADDR 0(R0)[R0:D], R0, with R0 = H'123456
+      R0 00123456 -> 005B05AE
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'005B05AE; cut to 24 bits it would be H'005B05AE.
+  ? addr.d.1234567: ADDR 0(R0)[R0:D], R0, with R0 = H'1234567
+      R0 01234567 -> 05B05B03
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'05B05B03; cut to 24 bits it would be H'00B05B03.
+  ? addr.d.12345678: ADDR 0(R0)[R0:D], R0, with R0 = H'12345678
+      R0 12345678 -> 5B05B058
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'5B05B058; cut to 24 bits it would be H'0005B058.
+  ? addr.d.fffffffd: ADDR 0(R0)[R0:D], R0, with R0 = H'FFFFFFFD
+      R0 FFFFFFFD -> FFFFFFF1
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'FFFFFFF1; cut to 24 bits it would be H'00FFFFF1.
+  ? addr.q.123456: ADDR 0(R0)[R0:Q], R0, with R0 = H'123456
+      R0 00123456 -> 00A3D706
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'00A3D706; cut to 24 bits it would be H'00A3D706.
+  ? addr.q.1234567: ADDR 0(R0)[R0:Q], R0, with R0 = H'1234567
+      R0 01234567 -> 0A3D709F
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'0A3D709F; cut to 24 bits it would be H'003D709F.
+  ? addr.q.12345678: ADDR 0(R0)[R0:Q], R0, with R0 = H'12345678
+      R0 12345678 -> A3D70A38
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'A3D70A38; cut to 24 bits it would be H'00D70A38.
+  ? addr.q.fffffffd: ADDR 0(R0)[R0:Q], R0, with R0 = H'FFFFFFFD
+      R0 FFFFFFFD -> FFFFFFE5
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'FFFFFFE5; cut to 24 bits it would be H'00FFFFE5.
+  ? addr.register-base.1234567: ADDR R0[R0:W], R0, with R0 = H'1234567
+      R0 01234567 -> 0369D035
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'0369D035; cut to 24 bits it would be H'0069D035.
+  ? addr.register-base.fffffffd: ADDR R0[R0:W], R0, with R0 = H'FFFFFFFD
+      R0 FFFFFFFD -> FFFFFFF7
+      flags ------ -> ------  (PSR 0A00)
+      The 32-bit sum is H'FFFFFFF7; cut to 24 bits it would be H'00FFFFF7.
+  ? addr.sum.2000002.1fffffe: ADDR 4(R0), R1, with R0 = H'1FFFFFE
+      R1 C0DE1111 -> 02000002
+      flags ------ -> ------  (PSR 0A00)
+      In R1. The 32-bit sum is H'02000002; cut to 24 bits it would be H'00000002.
+  ? addr.sum.2.fffffffe: ADDR 4(R0), R1, with R0 = -2
+      R1 C0DE1111 -> 00000002
+      flags ------ -> ------  (PSR 0A00)
+      In R1. The 32-bit sum is H'00000002; cut to 24 bits it would be H'00000002.
+  ? addr.sum.fffffffc.4: ADDR -8(R0), R1, with R0 = 4
+      R1 C0DE1111 -> FFFFFFFC
+      flags ------ -> ------  (PSR 0A00)
+      In R1. The 32-bit sum is H'FFFFFFFC; cut to 24 bits it would be H'00FFFFFC.
+  ? addr.sum.fffffffc.0: ADDR @-4, R1
+      R1 C0DE1111 -> FFFFFFFC
+      flags ------ -> ------  (PSR 0A00)
+      In R1. The 32-bit sum is H'FFFFFFFC; cut to 24 bits it would be H'00FFFFFC.
+  ? addr.cvtp: CVTP R1, 0(R0), R2, with large numbers
+      R2 C0DE2222 -> 091A2B3D
+      flags ------ -> ------  (PSR 0A00)
+      In R2. The 32-bit sum is H'091A2B3D; cut to 24 bits it would be H'011A2B3D.
+  ? addr.length.0: ADDR's operation code with length B: ADDR 0(R0), R1  [OI-8]
+      R1 A5A5A5A5 -> A5A5A57C
+      flags ------ -> ------  (PSR 0A00)
+      GENIX has addrb and addrw; the ISR leaves these codes undefined. With i = 10 the byte belongs to another format.
+  ? addr.length.1: ADDR's operation code with length W: ADDR 0(R0), R1  [OI-8]
+      R1 A5A5A5A5 -> A5A5567C
+      flags ------ -> ------  (PSR 0A00)
+      GENIX has addrb and addrw; the ISR leaves these codes undefined. With i = 10 the byte belongs to another format.
+
+edges: Ends of ranges, and things the guide says that were untested
+  . edge.absb: ABSB of the most negative number
+  . edge.absw: ABSW of the most negative number
+  . edge.absd: ABSD of the most negative number
+  . edge.negb: NEGB of the most negative number
+  . edge.negw: NEGW of the most negative number
+  . edge.negd: NEGD of the most negative number
+  . edge.addqd-0: ADDQD 0, R0 clears C and F, and nothing else
+  ? edge.ffsd.5.1f: FFSD: 1 bits only below the start
+      R0 A5A5A505 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  . edge.ffsd.5.21f: FFSD: bit 9 above the start
+  . edge.ffsd.5.20: FFSD: the start bit itself
+  . edge.ffsd.31.80000000: FFSD: bit 31, from 31
+  ? edge.ffsd.32.1: FFSD: a start of 32
+      R0 A5A5A520 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? edge.ffsd.40.ffffffff: FFSD: a start of 40
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  . edge.checkd.above: CHECKD of 101 against 10 to 100: what is left in R0?
+  . edge.checkd.below: CHECKD of 9 against 10 to 100: what is left in R0?
+  ? edge.extd.33: EXTD R1, R2, R0, 8, with offset 33
+      R0 C0DE0000 -> 0000003C
+      flags ------ -> ------  (PSR 0A00)
+      33 taken modulo 32 would give H'3C.
+  ? edge.extsd.long: EXTSD R2, R0, 7, 32: a field that runs off the register
+      R0 C0DE0000 -> FF2642AC
+      flags ------ -> ------  (PSR 0A00)
+  ? edge.extsd.long-memory: EXTSD sandbox, R0, 7, 32: a field in five bytes
+      R0 C0DE0000 -> FF090705
+      flags ------ -> ------  (PSR 0A00)
+  ? edge.inssd.long-memory: INSSD R2, sandbox, 7, 32: a field in five bytes
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 80 ff ff ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  ? edge.tbitd.33: TBITD R1, R2, with offset 33 and bit 1 set
+      no register changed
+      flags ------ -> --F---  (PSR 0A20)
+      F = 1 if the offset is taken modulo 32.
+  . edge.movmd-6: MOVMD of 6 double words: does it move 2?
+  ? edge.movsud: MOVSUD sandbox, sandbox+8, with no MMU
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 11 11 11 11 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+8 becomes 11111111 if it works as a plain move.
+  ? edge.movusd: MOVUSD sandbox, sandbox+8, with no MMU
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 11 11 11 11 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+8 becomes 11111111 if it works as a plain move.
+
+errata: OI-12: faults of the NS32016 Rev. N, 2000 times each
+  . errata.index-b.aligned: ADDR R2[R4:B], R0, after ADDD R1, 0(R3): UI85 item 5  [OI-12]
+  . errata.index-d.aligned: ADDR R2[R4:D], R0, after ADDD R1, 0(R3): UI85 item 5  [OI-12]
+  . errata.ashd.aligned: ASHD R4, TOS, with SP aligned: UI85 item 6  [OI-12]
+  . errata.lshd.aligned: LSHD R4, TOS, with SP aligned: UI85 item 6  [OI-12]
+  . errata.index-b.odd: ADDR R2[R4:B], R0, after ADDD R1, 1(R3): UI85 item 5  [OI-12]
+  . errata.index-d.odd: ADDR R2[R4:D], R0, after ADDD R1, 1(R3): UI85 item 5  [OI-12]
+  . errata.ashd.odd: ASHD R4, TOS, with SP odd: UI85 item 6  [OI-12]
+  . errata.lshd.odd: LSHD R4, TOS, with SP odd: UI85 item 6  [OI-12]
+
+psr: B7: BICPSRD and BISPSRD with an operand
+  ? psr.bispsrd-low: BISPSRD H'41: sets C and Z?  [OI-13]
+      no register changed
+      flags ------ -> -Z---C  (PSR 0A41)
+  ? psr.bicpsrd-low: BICPSRD H'41: clears C and Z?  [OI-13]
+      no register changed
+      flags NZFL-C -> N-FL--  (PSR 0AA4)
+  ? psr.bispsrd-high: BISPSRD H'FFFF0000  [OI-13]
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? psr.bicpsrd-high: BICPSRD H'FFFF0000  [OI-13]
+      no register changed
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+  ? psr.bispsrd-register: BISPSRD R1, with R1 = H'41  [OI-13]
+      no register changed
+      flags ------ -> -Z---C  (PSR 0A41)
+
+beyond: B8: data at addresses above 24 bits
+  ? beyond.register.2p24: 0(R3) and 4(R3), with R3 = sandbox + H'1000000  [OI-2]
+      R0 C0DE0000 -> 11111111; R1 C0DE1111 -> 22222222; R3 C0DE3333 -> 01001738
+      flags ------ -> ------  (PSR 0A00)
+      R0 = 11111111 and R1 = 22222222 if the address wraps at 24 bits.
+  ? beyond.displacement.2p24: A displacement of H'1000000, then H'1000000 + 4  [OI-2]
+      R0 C0DE0000 -> 11111111; R1 C0DE1111 -> 22222222; R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      R0 = 11111111 and R1 = 22222222 if the address wraps at 24 bits.
+  ? beyond.absolute.2p24: @(sandbox + H'1000000)  [OI-2]
+      R0 C0DE0000 -> 11111111; R1 C0DE1111 -> 22222222
+      flags ------ -> ------  (PSR 0A00)
+      R0 = 11111111 and R1 = 22222222 if the address wraps at 24 bits.
+  ? beyond.store.2p24: MOVD R1, 8(R3), with R3 = sandbox + H'1000000  [OI-2]
+      R3 C0DE3333 -> 01001738
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 0d f0 fe ca 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      The sandbox's third double word becomes CAFEF00D if the address wraps at 24 bits.
+  ? beyond.register.2p28: 0(R3) and 4(R3), with R3 = sandbox + H'10000000  [OI-2]
+      R0 C0DE0000 -> 11111111; R1 C0DE1111 -> 22222222; R3 C0DE3333 -> 10001738
+      flags ------ -> ------  (PSR 0A00)
+      R0 = 11111111 and R1 = 22222222 if the address wraps at 24 bits.
+  ? beyond.displacement.2p28: A displacement of H'10000000, then H'10000000 + 4  [OI-2]
+      R0 C0DE0000 -> 11111111; R1 C0DE1111 -> 22222222; R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      R0 = 11111111 and R1 = 22222222 if the address wraps at 24 bits.
+  ? beyond.absolute.2p28: @(sandbox + H'10000000)  [OI-2]
+      R0 C0DE0000 -> 11111111; R1 C0DE1111 -> 22222222
+      flags ------ -> ------  (PSR 0A00)
+      R0 = 11111111 and R1 = 22222222 if the address wraps at 24 bits.
+  ? beyond.store.2p28: MOVD R1, 8(R3), with R3 = sandbox + H'10000000  [OI-2]
+      R3 C0DE3333 -> 10001738
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 0d f0 fe ca 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      The sandbox's third double word becomes CAFEF00D if the address wraps at 24 bits.
+  ? beyond.register.-2p28: 0(R3) and 4(R3), with R3 = sandbox + -H'10000000  [OI-2]
+      R0 C0DE0000 -> 11111111; R1 C0DE1111 -> 22222222; R3 C0DE3333 -> F0001738
+      flags ------ -> ------  (PSR 0A00)
+      R0 = 11111111 and R1 = 22222222 if the address wraps at 24 bits.
+  ? beyond.displacement.-2p28: A displacement of -H'10000000, then -H'10000000 + 4  [OI-2]
+      R0 C0DE0000 -> 11111111; R1 C0DE1111 -> 22222222; R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      R0 = 11111111 and R1 = 22222222 if the address wraps at 24 bits.
+  ? beyond.absolute.-2p28: @(sandbox + -H'10000000)  [OI-2]
+      R0 C0DE0000 -> 11111111; R1 C0DE1111 -> 22222222
+      flags ------ -> ------  (PSR 0A00)
+      R0 = 11111111 and R1 = 22222222 if the address wraps at 24 bits.
+  ? beyond.store.-2p28: MOVD R1, 8(R3), with R3 = sandbox + -H'10000000  [OI-2]
+      R3 C0DE3333 -> F0001738
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 0d f0 fe ca 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      The sandbox's third double word becomes CAFEF00D if the address wraps at 24 bits.
+  ? beyond.index: 0(R3)[R4:Q], with R4 = 2^25  [OI-2]
+      R0 C0DE0000 -> 11111111; R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      R0 = 11111111 if it wraps.
+
+fodd: B9: double precision in odd F registers (NS32081)
+  . fodd.movl.f0-f2: MOVL F0, F2
+  ? fodd.movl.f1-f2: MOVL F1, F2  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 3FF11111 40022222 00000000 00000000 40355555 40466666 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.movl.f3-f4: MOVL F3, F4  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 3FF11111 40022222 40133333 40244444 00000000 00000000 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.movl.f7-f0: MOVL F7, F0  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 00000000 00000000 40133333 40244444 40355555 40466666 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.movl.f0-f3: MOVL F0, F3  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.movl.f0-f5: MOVL F0, F5  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.movl.f0-f7: MOVL F0, F7  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.movl.f1-f5: MOVL F1, F5  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.addl.f0-f2: ADDL F0, F2  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 3FF11111 40022222 D00F7777 4028CCCC 40355555 40466666 40577777 40688888  FSR 00000046
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.addl.f1-f2: ADDL F1, F2  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.addl.f0-f3: ADDL F0, F3  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.movl.f1-16(r3): MOVL F1, 16(R3)  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 f1 3f 22 22 02 40 33 33 13 40 44 44 24 40 00 00 00 00 00 00 00 00 77 77 57 40 88 88 68 40
+      F0-F7 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.movl.f3-16(r3): MOVL F3, 16(R3)  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 f1 3f 22 22 02 40 33 33 13 40 44 44 24 40 00 00 00 00 00 00 00 00 77 77 57 40 88 88 68 40
+      F0-F7 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.movl.8(r3)-f1: MOVL 8(R3), F1  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.movl.8(r3)-f3: MOVL 8(R3), F3  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.truncld.f1-r0: TRUNCLD F1, R0  [OI-6]
+      R0 C0DE0000 -> 00000000; R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.movlf.f1-f0: MOVLF F1, F0  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 00000000 40022222 40133333 40244444 40355555 40466666 40577777 40688888  FSR 00000011
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+  ? fodd.movfl.f0-f3: MOVFL F0, F3  [OI-6]
+      R3 C0DE3333 -> 00001738
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888  FSR 00000000
+      F0 to F7 start as 3FF11111 40022222 40133333 40244444 40355555 40466666 40577777 40688888.
+
+operands: B11: operands and registers that make no sense
+  ? operand.movb-immediate: MOVB R0, <immediate>  [OI-11]
+      R6 C0DE6666 -> A2A2A2A2
+      flags ------ -> ------  (PSR 0A00)
+      R6 = A2A2A2A2 if the bytes after the instruction were left alone.
+  ? operand.movw-immediate: MOVW R0, <immediate>  [OI-11]
+      R6 C0DE6666 -> A2A2A2A2
+      flags ------ -> ------  (PSR 0A00)
+      R6 = A2A2A2A2 if the bytes after the instruction were left alone.
+  ? operand.movd-immediate: MOVD R0, <immediate>  [OI-11]
+      R6 C0DE6666 -> A2A2A2A2
+      flags ------ -> ------  (PSR 0A00)
+      R6 = A2A2A2A2 if the bytes after the instruction were left alone.
+  H operand.addd-immediate: ADDD R0, <immediate>  [OI-11]
+      R6 = A2A2A2A2 if the bytes after the instruction were left alone.
+  H operand.movqd-immediate: MOVQD 3, <immediate>  [OI-11]
+      R6 = A2A2A2A2 if the bytes after the instruction were left alone.
+  ? operand.addr-immediate: ADDR <immediate>, R1  [OI-11]
+      R1 C0DE1111 -> 0000D2B8; R2 C0DE2222 -> 0000D2B8; R6 C0DE6666 -> A2A2A2A2
+      flags ------ -> ------  (PSR 0A00)
+      R2 is the address of the byte after the instruction.
+  ? operand.addr-register: ADDR R2, R1  [OI-11]
+      R1 C0DE1111 -> 12345678
+      flags ------ -> ------  (PSR 0A00)
+      Is a register's address its contents?
+  ? operand.mode-10011: MOVD <mode 10011>, R1  [OI-11]
+      R1 C0DE1111 -> C0D81CB8; R6 C0DE6666 -> A2A2A2A2
+      flags ------ -> ------  (PSR 0A00)
+  ? operand.index-immediate: MOVD <immediate>[R4:B], R1  [OI-11]
+      R1 C0DE1111 -> 00000000; R6 C0DE6666 -> A2A2A2A2
+      flags ------ -> ------  (PSR 0A00)
+      R1 = A2A2A2A2 if the address is that of the immediate.
+  ? operand.index-index: MOVD 0(R3)[R5:B][R4:B], R1  [OI-11]
+      R1 C0DE1111 -> 22222222; R3 C0DE3333 -> 00001738; R6 C0DE6666 -> A2A2A2A2
+      flags ------ -> ------  (PSR 0A00)
+      R1 = 44444444 if both indexes were added, 33333333 for R5 alone, 22222222 for R4 alone.
+  ? operand.movsb-10: MOVSB with the U/W field 10  [OI-11]
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+      R0 = 0, so it should move nothing.
+  ? operand.jump-register: JUMP R3 goes to the address in R3  [OI-11]
+      R0 C0DE0000 -> 00000000; R3 C0DE3333 -> 0000D66B
+      flags ------ -> ------  (PSR 0A00)
+      R0 = 0 if it jumped, and 1 if it fell through.
+  ? operand.jsr-register: JSR R3 goes to the address in R3  [OI-11]
+      R0 C0DE0000 -> 00000000; R3 C0DE3333 -> 0000D708; R4 C0DE4444 -> 00345678; R5 C0DE5555 -> 00345674; R6 C0DE6666 -> 0000D706
+      flags ------ -> ------  (PSR 0A00)
+      R0 = 0 if it jumped. R4 and R5 are SP before and after.
+  ? operand.spr-1: SPRD of processor register 0001 (reserved)  [OI-11]
+      R0 A5A5A5A5 -> C0DE1111
+      flags ------ -> ------  (PSR 0A00)
+  ? operand.spr-2: SPRD of processor register 0010 (reserved)  [OI-11]
+      R0 A5A5A5A5 -> C0DE2222
+      flags ------ -> ------  (PSR 0A00)
+  ? operand.spr-3: SPRD of processor register 0011 (reserved)  [OI-11]
+      R0 A5A5A5A5 -> C0DE3333
+      flags ------ -> ------  (PSR 0A00)
+  ? operand.spr-4: SPRD of processor register 0100 (reserved)  [OI-11]
+      R0 A5A5A5A5 -> C0DE4444
+      flags ------ -> ------  (PSR 0A00)
+  ? operand.spr-5: SPRD of processor register 0101 (reserved)  [OI-11]
+      R0 A5A5A5A5 -> C0DE5555
+      flags ------ -> ------  (PSR 0A00)
+  ? operand.spr-6: SPRD of processor register 0110 (reserved)  [OI-11]
+      R0 A5A5A5A5 -> C0DE6666
+      flags ------ -> ------  (PSR 0A00)
+  ? operand.spr-7: SPRD of processor register 0111 (reserved)  [OI-11]
+      R0 A5A5A5A5 -> C0DE7777
+      flags ------ -> ------  (PSR 0A00)
+  ? operand.spr-11: SPRD of processor register 1011 (USP on an NS32532)  [OI-11]
+      R0 A5A5A5A5 -> 0000DBA5
+      flags ------ -> ------  (PSR 0A00)
+  ? operand.spr-12: SPRD of processor register 1100 (CFG on an NS32532)  [OI-11]
+      R0 A5A5A5A5 -> 00000008
+      flags ------ -> ------  (PSR 0A00)
+      The guide suggests this test of CFG to tell the NS32532 apart.
+
+undefined: B10: undefined operations in valid formats
+  . und.3.1000: Format 3, op 1000  [OI-4]
+  . und.3.0001: Format 3, op 0001  [OI-4]
+  . und.3.0011: Format 3, op 0011  [OI-4]
+  . und.3.0101: Format 3, op 0101  [OI-4]
+  . und.3.0111: Format 3, op 0111  [OI-4]
+  . und.3.1001: Format 3, op 1001  [OI-4]
+  . und.3.1011: Format 3, op 1011  [OI-4]
+  . und.3.1101: Format 3, op 1101  [OI-4]
+  . und.3.1111: Format 3, op 1111  [OI-4]
+  . und.5.0100: Format 5, op 0100  [OI-4]
+  . und.5.0101: Format 5, op 0101  [OI-4]
+  . und.5.0110: Format 5, op 0110  [OI-4]
+  . und.5.0111: Format 5, op 0111  [OI-4]
+  . und.5.1000: Format 5, op 1000  [OI-4]
+  . und.5.1001: Format 5, op 1001  [OI-4]
+  . und.5.1010: Format 5, op 1010  [OI-4]
+  . und.5.1011: Format 5, op 1011  [OI-4]
+  . und.5.1100: Format 5, op 1100  [OI-4]
+  . und.5.1101: Format 5, op 1101  [OI-4]
+  . und.5.1110: Format 5, op 1110  [OI-4]
+  . und.5.1111: Format 5, op 1111  [OI-4]
+  . und.6.0100: Format 6, op 0100  [OI-4]
+  . und.6.1010: Format 6, op 1010  [OI-4]
+  . und.7.1010: Format 7, op 1010  [OI-4]
+  . und.14.0000: Format 14, op 0000 (RDVAL), with no MMU  [OI-4]
+  . und.14.0001: Format 14, op 0001 (WRVAL), with no MMU  [OI-4]
+  . und.14.0010: Format 14, op 0010 (LMR), with no MMU  [OI-4]
+  . und.14.0011: Format 14, op 0011 (SMR), with no MMU  [OI-4]
+  . und.14.0100: Format 14, op 0100, with no MMU  [OI-4]
+  . und.14.1001: Format 14, op 1001 (CINV on an NS32532), with no MMU  [OI-4]
+  . und.14.1111: Format 14, op 1111, with no MMU  [OI-4]
+  . und.15.16: Format 15, first byte H'16, with no custom slave  [OI-4]
+  . und.15.b6: Format 15, first byte H'B6, with no custom slave  [OI-4]
+  . und.19.26: Format 19, first byte H'26  [OI-4]
+  . und.19.46: Format 19, first byte H'46  [OI-4]
+  . und.19.66: Format 19, first byte H'66  [OI-4]
+  . und.19.86: Format 19, first byte H'86  [OI-4]
+  . und.19.c6: Format 19, first byte H'C6  [OI-4]
+  . und.19.e6: Format 19, first byte H'E6  [OI-4]
+  ? und.6.length: Format 6, op 0001, with the undefined length 10  [OI-4]
+      R0 12345678 -> 2468ACF0
+      flags ------ -> ------  (PSR 0A00)
+  ? und.7.length: Format 7, op 1000, with the undefined length 10  [OI-4]
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+
+undef-fpu: B10: undefined operations for the FPU
+  . und.12.0000: Format 12, op 0000  [OI-4]
+  . und.12.0010: Format 12, op 0010  [OI-4]
+  . und.12.0011: Format 12, op 0011  [OI-4]
+  . und.12.0100: Format 12, op 0100  [OI-4]
+  . und.12.0101: Format 12, op 0101  [OI-4]
+  . und.11.0110: Format 11, op 0110  [OI-4]
+  . und.11.0111: Format 11, op 0111  [OI-4]
+  . und.11.1010: Format 11, op 1010  [OI-4]
+  . und.11.1011: Format 11, op 1011  [OI-4]
+  . und.11.1110: Format 11, op 1110  [OI-4]
+  . und.11.1111: Format 11, op 1111  [OI-4]
+  . und.11.0011: Format 11, op 0011  [OI-4]
+  . und.11.1001: Format 11, op 1001  [OI-4]
