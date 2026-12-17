@@ -359,7 +359,12 @@ clocks come when the final remainder is negative, so that the quotient is one to
 - It was the best of about 19,000 variants, but it is the textbook one, not a tuned one. It needs 54 or 55 fraction
   bits; with 56, one case is wrong.
 
-This is strong evidence that the NS32081 Rev. D has such a divider, but it is still inferred from timings.
+- It also predicts divisions that it wasn't chosen on. Of 8,990 radix-2 variants, only the textbook one fits all 183
+  distinct divisions in PROBES 2 and 3, and it then gets all 46 of PROBE7's new ones. Always saying "no" gets 31.
+- The best of 15,000 radix-4 variants gets 173 of the 229.
+
+So the NS32081 Rev. D behaves exactly as a radix-2 SRT divider would, in every division timed. It very probably has
+one, but that is inferred from timings.
 
 **Does it need a pipeline?** National says that the chip decodes one instruction while it executes the last, and
 that a result is written to memory while the next instruction runs. We tried both in place of the one rule we

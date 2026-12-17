@@ -186,8 +186,8 @@ The overlap is what a divider that chooses its digits from an estimate would giv
 **A radix-2 SRT divider predicts every one.** This was found later the same day. Simulate the textbook version, with
 its remainder kept as a sum and a carry, for 26 steps (`DIVF`) or 55 (`DIVL`). The extra 6 clocks come exactly when
 the final remainder is negative. That is right for all 229 distinct divisions between registers in PROBES 2, 3 and 7.
-Non-restoring division gets 177. So the NS32081 Rev. D almost certainly divides this way, though that is
-inferred from timings. The README has the details.
+Non-restoring division gets 177. Chosen on PROBES 2 and 3 alone, the divider predicts all 46 of PROBE7's new
+divisions. So the NS32081 Rev. D very probably divides this way, though that is inferred from timings. The README has the details.
 
 ### The guide's loop over an array (P12)
 
