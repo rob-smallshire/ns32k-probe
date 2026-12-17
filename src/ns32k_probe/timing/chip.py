@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable
+from fractions import Fraction
 
 from ns32k_probe.timing.bus import ACORN_32016, Board, Bus
 from ns32k_probe.timing.events import Operand, Step
-from ns32k_probe.timing.timings import ASSUMED, TIMINGS
+from ns32k_probe.timing.timings import ALIKE, TIMINGS
 
 
 class UnknownInstruction(Exception):
@@ -20,10 +21,42 @@ class UnknownInstruction(Exception):
 
 SHIFTS = {"ASHi", "LSHi", "ROTi"}
 DIVIDES = {"QUOi", "REMi", "DIVi", "MODi"}
+LONG = SHIFTS | DIVIDES | {"MULi", "MEIi", "DEIi", "FFSi"}
 BITS = {"TBITi", "SBITi", "SBITIi", "CBITi", "CBITIi", "IBITi"}
 FIELDS = {"EXTi", "EXTSi", "INSi", "INSSi"}
+SPECIAL_REGISTERS = {"PSR", "INTBASE", "UPSR"}
+STRINGS = {"MOVSi", "MOVST", "CMPSi", "CMPST", "SKPSi", "SKPST"}
 FP = {"ADDf", "SUBf", "MULf", "DIVf", "CMPf", "MOVf", "NEGf", "ABSf", "MOVLF", "MOVFL", "MOVif",
       "ROUNDfi", "TRUNCfi", "FLOORfi", "LFSR", "SFSR"}
+
+
+CORRECTED = 0.4             # the part of a quotient beyond which a division takes a step more
+
+
+# Where a form has no cost of its own, the forms whose cost it shares.
+FALLBACKS = {"immediate": ("register",), "store": ("memory",)}
+
+
+def _form(step: Step) -> str:
+    """Which operands are in memory: `register` if none is, `immediate` likewise but for a constant,
+    `load` for the source alone, `store` for the destination alone, and `memory` for both."""
+    if not step.operands:
+        return "register"
+    *sources, last = step.operands
+    if last.in_memory:
+        if not sources:
+            return "load" if last.access == "read" else "memory"
+        return "memory" if sources[0].in_memory else "store"
+    first = sources[0] if sources else last
+    return "load" if first.in_memory else first.mode if first.mode == "immediate" else "register"
+
+
+def _parts(step: Step, op: Operand) -> list[tuple[int, int]]:
+    """The addresses and sizes of an operand's transfers. MEI and DEI move each half of their
+    double-length destination by itself, so a byte takes them as long as a word."""
+    if step.name in ("MEIi", "DEIi") and op.access == "rmw":
+        return [(op.address, step.size), (op.address + step.size, step.size)]
+    return [(op.address, op.size)]
 
 
 def shift_clocks(bits: int) -> int:
@@ -35,6 +68,7 @@ class Chip:
     def __init__(self, board: Board = ACORN_32016, timings: dict | None = None, start_address: int = 0):
         self.bus = Bus(board, start_address)
         self.t = TIMINGS if timings is None else timings
+        self.was_long = False               # whether the last instruction was one of LONG
 
     @property
     def time(self) -> float:
@@ -44,6 +78,12 @@ class Chip:
 
     def _wait(self, key: str, count: float = 1) -> None:
         self.bus.time += self.t[key] * count
+
+    def _wait_form(self, name: str, step: Step) -> None:
+        """Wait for an operation that may have a cost for each form: by which operands are in memory."""
+        form = _form(step)
+        keys = [f"{name}.{f}" for f in (form, *FALLBACKS.get(form, ()))]
+        self._wait(next((key for key in keys if key in self.t), name))
 
     def _read(self, address: int, size: int) -> None:
         _, end = self.bus.data(address, size)
@@ -85,19 +125,25 @@ class Chip:
         if op.scale:
             self._wait("index")
             self._wait(f"index.{op.scale}")
+            if op.access == "addr":
+                self._wait("index.address")
 
     def _operands(self, step: Step) -> None:
         for op in step.operands:
             self._address(op)
             if op.in_memory and op.access in ("read", "rmw"):
-                self._read(op.address, op.size)
+                for address, size in _parts(step, op):
+                    self._read(address, size)
+                    if step.name == "MEIi":
+                        break                   # only the low half is an operand
 
     def _store(self, step: Step) -> None:
         if not step.operands:
             return
         op = step.operands[-1]
         if op.in_memory and op.access in ("write", "rmw"):
-            self._write(op.address, op.size)
+            for address, size in _parts(step, op):
+                self._write(address, size)
 
     def _implied(self, step: Step) -> None:
         for length in step.implied:
@@ -111,12 +157,16 @@ class Chip:
             self._run(step)
         except KeyError as exc:
             raise UnknownInstruction(f"{step.name}: the probes did not measure {exc}") from None
+        self.was_long = step.name in LONG
         return self.bus.time
 
     def _run(self, step: Step) -> None:
         name, bus = step.name, self.bus
         bus.take(step.basic)
-        if step.taken or name in ("Bcond", "ACBi"):
+        if "trap" in step.facts:
+            self._trap(step)
+            bus.flush(step.next_address)
+        elif step.taken or name in ("Bcond", "ACBi"):
             self._control(step)
             if step.taken:
                 bus.flush(step.next_address)
@@ -124,7 +174,7 @@ class Chip:
             self._registers(step)
         elif name in ("MOVMi", "CMPMi"):
             self._block(step)
-        elif name in ("MOVSi", "MOVST", "CMPSi", "SKPSi"):
+        elif name in STRINGS:
             self._string(step)
         elif name in FP:
             self._float(step)
@@ -155,13 +205,21 @@ class Chip:
         self._wait("decode" if step.operands else "branch.decode")
         self._operands(step)
         self._implied(step)
-        self._wait(f"{name}.before")
+        self._wait("CASEi.register" if name == "CASEi" and step.operands[0].mode == "register" else f"{name}.before")
         for is_write, address, size in step.accesses:
             (self._write if is_write else self._read)(address, size)
-            if name in ("CXP", "RXP"):
+            if name in ("CXP", "CXPD", "RXP"):
                 self._wait("module.access")
         if name == "RET":
             self._wait("RET.after")
+
+    def _trap(self, step: Step) -> None:
+        """A trap. Only one that comes before its instruction has changed anything."""
+        self._wait("decode")
+        self._operands(step)
+        self._wait(f"{step.name}.trap")
+        for is_write, address, size in step.accesses:
+            (self._write if is_write else self._read)(address, size)
 
     def _registers(self, step: Step) -> None:
         name = step.name
@@ -176,6 +234,8 @@ class Chip:
     def _integer(self, step: Step) -> None:
         name, facts, t = step.name, step.facts, self.t
         self._wait("decode")
+        if name in LONG and not self.was_long:
+            self._wait("long.after_short")
         if name in BITS | FIELDS:
             self._bits(step)
             return
@@ -187,18 +247,28 @@ class Chip:
                 self._read(bounds.address + n, n)
             self._wait(f"CHECKi.{facts['outcome']}")
             return
+        if name in ("MOVSUi", "MOVUSi"):
+            source, dest = step.operands
+            self._operands(step)
+            self._read(source.address, step.size)
+            self._wait("MOVSUi")
+            self._write(dest.address, step.size)
+            return
         in_memory = bool(step.operands) and step.operands[-1].in_memory and step.operands[-1].access != "read"
-        if in_memory and len(step.operands) == 2 and step.operands[0].mode == "register":
+        if (in_memory and len(step.operands) == 2 and step.operands[0].mode == "register"
+                and f"{ALIKE.get(name, name)}.store" not in t):
             self._wait("register_to_memory")
         self._operands(step)
         if name in SHIFTS | DIVIDES | {"MULi"} and step.operands[0].in_memory:
             self._wait("long.memory_source")
         if name in SHIFTS:
             count = facts["count"]
-            self._wait("shift.base")
-            if count % 32:
+            self._wait("shift.memory" if in_memory else "shift.base")
+            if count:
                 self._wait("shift.some")
                 self._wait("shift.bit", abs(count))
+                if count < 0:
+                    self._wait("shift.right")
         elif name == "FFSi":
             position = facts["position"]
             if position is None:
@@ -206,6 +276,9 @@ class Chip:
             else:
                 self._wait("FFSi.found")
                 self._wait("FFSi.bit", position - facts["start"])
+            if facts["start"]:
+                self._wait("FFSi.start")
+                self._wait("shift.bit", facts["start"])
         elif name in DIVIDES:
             dividend, divisor = facts["dividend"], facts["divisor"]
             key = f"{name}." + ("-" if dividend < 0 else "+") + ("-" if divisor < 0 else "+")
@@ -213,17 +286,28 @@ class Chip:
                 key += ".inexact" if dividend % divisor else ".exact"
             self._wait(key)
             self._wait("multiply.byte", step.size)
-        elif name in ("MULi", "MEIi", "DEIi", "INDEXi"):
-            self._wait(f"{name}.memory" if in_memory else name)
+            if in_memory:
+                self._wait("divide.memory")
+        elif name == "INDEXi":
+            self._wait_form(name, step)
+        elif name in ("MULi", "MEIi", "DEIi"):
+            self._wait_form(name, step)
             self._wait("multiply.byte", step.size)
         elif name in ("ADDPi", "SUBPi"):
             self._wait("decimal.carry" if _decimal_carry(step) else "decimal")
+            if in_memory:
+                self._wait("decimal.memory")
         else:
-            name = ASSUMED.get(name, name)
-            key = f"{name}.memory" if in_memory else name
-            if not in_memory and len(step.operands) == 2 and not step.operands[0].in_memory:
-                key = f"{name}.register" if f"{name}.register" in t else key
-            self._wait(key)
+            name = ALIKE.get(name, name)
+            self._wait_form(name, step)
+            if name == "ABSi" and facts["source"] < 0:
+                self._wait("ABSi.negative")
+            elif name == "Scondi" and facts["true"] and not in_memory:
+                self._wait("Scondi.true")
+            elif name in ("SPRi", "LPRi") and facts["register"] in SPECIAL_REGISTERS:
+                self._wait(f"{name}.{facts['register']}")
+            elif name == "BICPSRi":
+                self._wait(f"BICPSRi.{step.size}")          # double words were not measured
         self._store(step)
 
     def _bits(self, step: Step) -> None:
@@ -247,11 +331,14 @@ class Chip:
         if base.in_memory:
             self._wait("field.memory")
             self._read(facts["address"], 4)
+            if name.startswith("EXT"):
+                self._wait(f"{name}.memory")
         if offset:
             kind = "extract" if name.startswith("EXT") else "insert"
             self._wait(f"{kind}.some")
             self._wait(f"{kind}.bit", offset)
         if base.in_memory and name.startswith("INS"):
+            self._wait(f"{name}.memory")
             self._write(facts["address"], 4)
         elif name.startswith("EXT"):
             self._store(step)
@@ -273,9 +360,10 @@ class Chip:
 
     def _string(self, step: Step) -> None:
         name, facts = step.name, step.facts
-        n = 1 if name == "MOVST" else step.size
+        translated = name.endswith("T")
+        n = 1 if translated else step.size
         if not facts["count"]:
-            self._wait(f"{name}.zero" if name != "MOVST" else "MOVSi.zero")
+            self._wait(f"{name.removesuffix('T')}i.zero" if translated else f"{name}.zero")
             return
         slow = name != "MOVSi" or facts["backward"] or facts["match"]
         key = "MOVSi.options" if name == "MOVSi" and slow else name
@@ -283,10 +371,10 @@ class Chip:
         delta, source, dest = -n if facts["backward"] else n, facts["source"], facts["dest"]
         for k in range(facts["elements"]):
             self._read(source + k * delta, n)
-            if name == "CMPSi":
+            if name.startswith("CMPS"):
                 self._read(dest + k * delta, n)
             self._wait(f"{key}.element")
-            if name == "MOVST":
+            if translated:
                 self._read(source, 1)           # the translation table; its address does not matter
             if name.startswith("MOVS"):
                 self._write(dest + k * delta, n)
@@ -302,7 +390,7 @@ class Chip:
             self._address(op)
             if op.in_memory and op.access in ("read", "rmw"):
                 self._read(op.address, op.size)
-                if step.name == "MOVif":
+                if step.name in ("MOVif", "LFSR"):
                     self._wait("slave.load.integer")
                 else:
                     self._wait("slave.load")
@@ -311,8 +399,13 @@ class Chip:
         self.bus.time += self._float_clocks(step)
         op = step.operands[-1]
         if op.in_memory and op.access in ("write", "rmw"):
-            self._wait("slave.store")
-            self._wait("slave.store.more", op.size // 8)
+            if step.name in ("ROUNDfi", "TRUNCfi", "FLOORfi"):
+                self._wait("slave.store.integer")
+            elif step.name == "SFSR":
+                self._wait("SFSR.store")
+            else:
+                self._wait("MOVif.store" if step.name == "MOVif" else "slave.store")
+                self._wait("slave.store.more", op.size // 8)
             self._write(op.address, op.size)
 
     def _float_clocks(self, step: Step) -> float:
@@ -367,18 +460,24 @@ class Chip:
         return t["ADDf.both"] + shift_clocks(align if normalise == 1 else normalise)
 
     def _divide_clocks(self, dividend: float, divisor: float, fsize: int) -> float:
-        """Some divides take 6 clocks more (single) or less (long) than this; we don't know why."""
+        """Some divides take 6 clocks more, as if the chip had to correct the quotient. It depends on
+        the quotient's bits beyond those it keeps. The two times overlap, so no bound is exact: this one
+        misjudges about one measured divide in five."""
         t = self.t
         if not dividend:
             return t["DIVf.zero"]
-        below = abs(math.frexp(dividend)[0]) < abs(math.frexp(divisor)[0])
-        return (t["DIVf.long"] if fsize == 8 else 0) + (t["DIVf.below"] if below else 0)
+        a, b = (Fraction(abs(math.frexp(x)[0])) for x in (dividend, divisor))
+        beyond = a / b * 2 ** (54 if fsize == 8 else 25) % 1
+        return ((t["DIVf.long"] if fsize == 8 else 0) + (t["DIVf.below"] if a < b else 0)
+                + (t["DIVf.correct"] if beyond > CORRECTED else 0))
 
     def _to_integer_clocks(self, name: str, value: float) -> float:
         t = self.t
         if not value:
             return t["integer.zero"]        # not measured: raises UnknownInstruction
         clocks = shift_clocks(max(36 - (math.frexp(value)[1] - 1), 0))
+        if name == "ROUNDfi" and abs(round(value)) > abs(value):
+            clocks += t["ROUNDfi.up"]
         if name == "FLOORfi" and value < 0:
             clocks += t["FLOORfi.negative"] + (t["FLOORfi.adjust"] if value != math.floor(value) else 0)
         return clocks

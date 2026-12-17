@@ -57,10 +57,10 @@ times in 256, at the start and the end.
 - `program2-84428AC6.zip`, `program3-3A57B202.zip` and `program4-1FAF34A8.zip` hold the programs that
   ran, rebuilt on 2026-12-16 from the commits that made them. Their hashes and manifests match.
 - `kernels2-84428AC6.json` and so on give the addresses of each program's kernels.
-- `timing-model-report.txt` compares the model with every row, and `timing-oracle.tsv` lists both.
-  The repository's README explains the columns.
+- `../timing-model-report.txt` compares the model with every row, including PROBE7's, and `../timing-oracle.tsv`
+  lists both. The repository's README explains the columns.
 
-`uv run ns32k-probe model results/2026-12-11-cruxinc`
+`uv run ns32k-probe model results`
 
 ## PROBE5
 

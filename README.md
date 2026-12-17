@@ -320,16 +320,16 @@ timing model doesn't use these results yet.
 
 ## The timing model
 
-`ns32k_probe/timing/` is a model of how long the NS32016 and NS32081 take, fitted to PROBE2 to
-PROBE4's measurements. It can serve as a test oracle for an emulator.
+`ns32k_probe/timing/` is a model of how long the NS32016 and NS32081 take, fitted to the measurements of
+PROBES 2, 3, 4 and 7. It can serve as a test oracle for an emulator.
 
 ```sh
-uv run ns32k-probe model results/2026-12-11-cruxinc
-uv run ns32k-probe model results/2026-12-11-cruxinc --export timing-oracle.tsv
+uv run ns32k-probe model results
+uv run ns32k-probe model results --export results/timing-oracle.tsv
 ```
 
-The first compares the model with every measured row. The second also writes the oracle table. Both
-outputs for these results are kept beside them, as `timing-model-report.txt` and `timing-oracle.tsv`.
+The first compares the model with every measured row. The second also writes the oracle table. Both outputs
+are kept, as `results/timing-model-report.txt` and `results/timing-oracle.tsv`.
 
 **What it simulates.**
 - The bus, at 4 clocks a cycle, with odd addresses costing extra cycles.
@@ -338,40 +338,48 @@ outputs for these results are kept beside them, as `timing-model-report.txt` and
 - The board, kept apart from the chips: DRAM refresh, wait states and an MMU (`Board` in `bus.py`).
   Refresh follows Acorn's circuit diagram, with nothing fitted.
 
-**How good it is.** Over the 1,907 rows it was fitted to, the mean error is 0.73%, the median 0.32% and
-the worst 6.8%.
+**How good it is.** Over the 2,837 rows it was fitted to, the mean error is 0.67%, the median 0.17% and
+the worst 12%.
 
-As a check, the values were disturbed and refitted six times, each time without a random quarter of the
-distinct loops. The loops left out then had a mean error of 0.7 to 1.0%, against 0.6 to 0.7% for the loops
-kept, and the worst missed by 8 to 15%. This is a weak test: the rules themselves
-were worked out from all the rows, many of the loops are alike, and each refit started near the
-final values. The model has not been tried on real programs, or on any other board or chip revision.
+That is on the rows it was fitted to. To see how well it predicts, we set aside a random quarter of the distinct
+loops, disturbed every value, and fitted the rest. The loops set aside then had mean errors of 0.67% and 0.93%, in
+two trials. In the second, the worst was 59%.
 
-The largest known gap is a 6-clock step in `DIVF` and `DIVL` that depends on the operands in a way we
-can't predict, so those can be up to 5% out.
+The largest known gaps:
+- **`DIVF` and `DIVL`** sometimes take 6 clocks more. We know roughly which, but the model misjudges about one in
+  five, and is then 4 to 6% out.
+- **A tight loop** of `ADDD -4(R1)[R2:D], R0` and `ACBD` takes 46.3 clocks an element at an even address, and the
+  model says 50.6.
+- **`MOVD R1, TOS` then `MOVD TOS, R0`,** `JUMP` to an absolute address, and `INSSi` in memory are 10 to 12% slow.
+
+**Does it need a pipeline?** National says that the chip decodes one instruction while it executes the last, and
+that a result is written to memory while the next instruction runs. We tried both in place of the one rule we
+use, `long.after_short`:
+- Decoding in parallel fits: it finds 3 clocks for a short opcode and 5 for a long one. But it does no better
+  than the rule, with a mean of 0.59% for each before rounding to whole clocks, and a worse median.
+- Writing in parallel fits badly, with a mean of 1.1%. Each extra bus cycle of a write costs its full 4 clocks.
+
+So the model stays simple. This says what the totals can distinguish, not how the chip is built.
 
 **Fitting it again,** after new measurements or a change to the rules:
 
 ```sh
-uv run ns32k-probe fit results/2026-12-11-cruxinc                         # about 5 minutes
-uv run ns32k-probe fit results/2026-12-11-cruxinc --hold-out 1 --hold-out 2    # the check above
+uv sync --extra fit
+uv run ns32k-probe fit results                                  # about 7 minutes
+uv run ns32k-probe fit results --hold-out 1 --hold-out 2        # the check above
 ```
 
 The first lists the values in `timings.py` that would change, and leaves you to change them. `fit.py` explains
-the method. It is a tidier form of the scripts that found the present values, which worked through hand-picked
-rows from several random starts, so it doesn't settle on exactly the same ones. From the present values it changes
-about 40, mostly by a clock or two: the mean error over the distinct loops falls from 0.75% to 0.67%, but the worst
-grows from 6.8% to 8.4%. That is no clear gain, so they were left alone.
+the method.
 
 **Using it from an emulator.** `events.py`, `bus.py`, `timings.py` and `chip.py` need only the
 standard library. Describe each executed instruction as a `Step`, pass it to `Chip.run`, and read
-`Chip.time`. An instruction that the probes did not measure raises `UnknownInstruction`, except that
-`SUB`, `OR`, `XOR`, `BIC`, `ADDC` and `SUBC` are assumed to take as long as `ADD`.
+`Chip.time`. An instruction that the probes did not measure raises `UnknownInstruction`.
 
 **Using the table from any language.** Each line of `timing-oracle.tsv` is one measured loop. To
 reproduce one:
-1. Unpack `PROBE2`, `PROBE3` or `PROBE4` from the `programN-HASH.zip` beside the results, and load it
-   at H'1000.
+1. Unpack `PROBE2`, `PROBE3`, `PROBE4` or `PROBE7` from the `programN-HASH.zip` beside its results, and load
+   it at H'1000.
 2. Set R0 to R6 and, if `fpu` is 1, F0 to F7 from the table, which is in hexadecimal.
 3. Store a loop count in the variable `cur_l` (its address is in `kernelsN-HASH.json`), and start at
    `start`.

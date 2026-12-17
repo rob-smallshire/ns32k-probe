@@ -36,16 +36,18 @@ class Kernels:
     manifest: dict
     addresses: dict
     image: bytes
+    results_filepath: Path
 
     @classmethod
     def load(cls, dirpath: Path, number: int) -> Kernels:
-        """PROBE<number>'s manifest, program and addresses from a results directory."""
-        (manifest_filepath,) = dirpath.glob(f"manifest{number}-*.json")
-        suffix = manifest_filepath.stem.removeprefix("manifest")
+        """PROBE<number>'s manifest, program and addresses, found anywhere under a results directory."""
+        (manifest_filepath,) = dirpath.rglob(f"manifest{number}-*.json")
+        suffix, dirpath = manifest_filepath.stem.removeprefix("manifest"), manifest_filepath.parent
         with zipfile.ZipFile(dirpath / f"program{suffix}.zip") as archive:
             image = archive.read(f"PROBE{number}")
         return cls(json.loads(manifest_filepath.read_text()),
-                   json.loads((dirpath / f"kernels{suffix}.json").read_text()), image)
+                   json.loads((dirpath / f"kernels{suffix}.json").read_text()), image,
+                   dirpath / f"RESULT{number}")
 
     def register(self, value) -> int:
         if isinstance(value, int):
@@ -69,7 +71,7 @@ class Kernels:
         machine.r[:7] = [self.register(v) for v in row["registers"]]
         if case["fpu"]:
             machine.f[:] = [v & 0xFFFFFFFF for v in row["f_words"]]
-        machine.procregs.update(FP=0, SP=0xFF00, SB=0, MOD=0)
+        machine.procregs.update(FP=0, SP=machine.stack, SB=0, MOD=0, INTBASE=0)
         machine.store(addresses["cur_l"], 4, 1 if check else PASSES)
         machine.pc, loop = addresses["cases"][row["case"]]["start"], addresses["cases"][row["case"]]["loop"]
         if check:

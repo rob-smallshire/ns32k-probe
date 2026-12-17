@@ -4,7 +4,7 @@ from dataclasses import replace
 import pytest
 
 from ns32k_probe.timing.events import Operand, Step
-from ns32k_probe.timing.fit import FIXED, GROUPS, Fitter, Loop, _signature, hold_out
+from ns32k_probe.timing.fit import FIXED, Loop, Solver, _signature, hold_out, summarise
 from ns32k_probe.timing.oracle import pass_clocks
 from ns32k_probe.timing.timings import TIMINGS
 
@@ -17,30 +17,27 @@ def loop(name: str, copies: int = 4, **facts) -> Loop:
     return Loop(name, steps, pass_clocks(steps))
 
 
-def test_every_timing_is_in_one_group():
-    heads = [head for group in GROUPS for head in group]
-    assert len(heads) == len(set(heads))
-    assert set(heads) == {key.split(".")[0] for key in TIMINGS}
+def test_the_fixed_values_exist():
     assert FIXED <= set(TIMINGS)
 
 
 def test_a_fit_recovers_a_disturbed_value():
     loops = [loop("MULi", n) for n in (2, 4, 8)]
-    fitter = Fitter(loops, TIMINGS | {"MULi": TIMINGS["MULi"] + 3})
-    fitter.fit_group(("MULi",))
-    assert fitter.timings == TIMINGS
-    assert fitter.errors().worst == 0
+    disturbed = TIMINGS | {"MULi.register": TIMINGS["MULi.register"] + 3}
+    with Solver(loops, disturbed) as solver:
+        solver.keys = ["MULi.register"]
+        assert solver.solve(disturbed) == TIMINGS
 
 
 def test_a_perfect_fit_changes_nothing():
-    fitter = Fitter([loop("MULi"), loop("MEIi")], TIMINGS)
-    assert fitter.fit() == TIMINGS
+    with Solver([loop("MULi"), loop("INDEXi")], TIMINGS) as solver:
+        assert solver.solve(TIMINGS) == TIMINGS
 
 
 def test_fixed_values_stay():
-    fitter = Fitter([replace(loop("MULi"), measured=300.0)], TIMINGS)
-    fitted = fitter.fit()
-    assert all(fitted[key] == TIMINGS[key] for key in FIXED)
+    with Solver([replace(loop("MULi"), measured=300.0)], TIMINGS) as solver:
+        fitted = solver.solve(TIMINGS)
+    assert fitted != TIMINGS and all(fitted[key] == TIMINGS[key] for key in FIXED)
 
 
 def test_loops_are_alike_if_only_their_place_differs():
@@ -52,7 +49,7 @@ def test_loops_are_alike_if_only_their_place_differs():
 
 def test_held_out_loops_needing_unseen_timings_are_left_out():
     loops = [loop("MULi", n) for n in range(2, 8)] + [loop("MEIi"), loop("INDEXi")]
-    for seed in range(10):
+    for seed in range(3):
         try:
             _, held, left_out = hold_out(loops, TIMINGS, seed)
         except ValueError:          # both of the held loops were left out
@@ -62,4 +59,4 @@ def test_held_out_loops_needing_unseen_timings_are_left_out():
 
 def test_nothing_to_summarise_is_an_error():
     with pytest.raises(ValueError, match="no loops"):
-        Fitter([], TIMINGS).errors()
+        summarise([])

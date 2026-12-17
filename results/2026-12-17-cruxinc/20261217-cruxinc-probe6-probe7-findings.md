@@ -42,7 +42,7 @@ BREAK during a save. Its length alone was enough for the probe to say it was "no
 | B7 | `BISPSRD` and `BICPSRD` | No trap. The low bits work; the upper half of the operand did nothing |
 | B8 | Data addresses above 24 bits | They wrap at 24 bits, for loads, stores, displacements, absolute and scaled index |
 | B9 | Double precision in odd F registers | As a source it reads as 0. As a destination, nothing is written. See below |
-| B10 | Undefined operations in valid formats | All 52 tried trapped, 50 of them UND. The two sent to the FPU (format 11, 0011 and 1001) trapped FPU |
+| B10 | Undefined operations in valid formats | All 52 tried trapped, 50 of them UND. They include formats 12, 15 and 19, and the MMU's instructions with no MMU. The two sent to the FPU (format 11, 0011 and 1001) trapped FPU |
 | B11 | Operands that make no sense | See below |
 | B12 | Shifts by the length or more | See below |
 
@@ -186,7 +186,7 @@ inferred. A model can use a threshold near 0.4: a good guess, though not exact.
 
 ### The guide's loop over an array (P12)
 
-| Array | Measured, an element | Model |
+| The loop's first instruction | Measured, an element | Model |
 |---|---|---|
 | Even address | **46.3** | 50.8 |
 | Odd address | 51.0 | 52.0 |
@@ -225,6 +225,17 @@ Traps and frames have one row each here, the empty loop. The large errors have a
 4. **`FFSi`** from a start above 0.
 5. **Small errors that show in short instructions:** `ADDR` is 1 to 2 clocks slower than modelled, `ANDD` between
    registers 2 quicker, and `MOVZiD` between registers 4 slower.
+
+### After refitting
+
+The same day, the model was corrected, taught the remaining instructions and fitted to all four probes. Its mean
+error over PROBE7 is now about 1%, and over all 2,837 rows 0.67%. Two rules came out of it:
+- **A long instruction after a short one takes a clock or two more** than after another long one. `MOVD` then
+  `MULD` costs about 5 clocks more than `MULD` alone, and each further `MOVD` about 3.
+- **`MEI` and `DEI` move each half of their double-length operand separately,** so a byte costs as much as a word.
+
+The array loop, at 46.3 clocks when it starts at an even address, is still not explained: the model now says 50.6. The repository's README says
+what else was tried.
 
 ## What follows from this
 

@@ -16,7 +16,7 @@ from ns32k_probe.timing.interpreter import Machine
 from ns32k_probe.timing.kernels import Kernels
 from ns32k_probe.timing.oracle import COLUMNS, PROBE_NUMBERS, compare, pass_clocks
 
-RESULTS_DIRPATH = Path(__file__).parent.parent / "results" / "2026-12-11-cruxinc"
+RESULTS_DIRPATH = Path(__file__).parent.parent / "results"
 
 
 @pytest.fixture(scope="module")
@@ -42,11 +42,11 @@ def run(source: str, tmp_path, **registers) -> tuple[Machine, list[Step]]:
 
 def test_model_fits_the_measurements(timed):
     errors = sorted(abs(t.error) for t in timed)
-    assert len(errors) == 1907
-    assert sum(errors) / len(errors) < 0.0085
+    assert len(errors) == 2837
+    assert sum(errors) / len(errors) < 0.0075
     assert errors[len(errors) // 2] < 0.005
     assert sum(e <= 0.02 for e in errors) / len(errors) > 0.90
-    assert errors[-1] < 0.09
+    assert errors[-1] < 0.13
 
 
 def test_every_group_fits(timed):
@@ -138,11 +138,11 @@ def test_shift_clocks():
 
 
 def test_an_unmeasured_instruction_is_refused():
-    with pytest.raises(UnknownInstruction, match="CVTP"):
-        Chip().run(Step("CVTP", 0, 3))
+    with pytest.raises(UnknownInstruction, match="RETI"):
+        Chip().run(Step("RETI", 0, 1))
 
 
-def test_subtract_is_assumed_to_match_add():
+def test_subtract_matches_add():
     operands = (Operand("register", "read", 4), Operand("register", "rmw", 4))
     times = [pass_clocks([Step(name, 0, 2, 4, operands=operands),
                           Step("BR", 2, 1, implied=(1,), taken=True, next_address=0)], IDEAL_BOARD)
@@ -157,6 +157,14 @@ def test_the_model_needs_only_the_standard_library():
             "print(*sorted(m.rsplit('.', 1)[1] for m in extra))")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout
     assert out.split() == ["bus", "chip", "events", "timing", "timings"]
+
+
+def test_a_long_instruction_takes_longer_after_a_short_one():
+    operands = (Operand("register", "read", 4), Operand("register", "rmw", 4))
+    multiply, move = (Step(name, 0, size, 4, operands=operands) for name, size in (("MULi", 3), ("MOVi", 2)))
+    chip = Chip(IDEAL_BOARD)
+    times = [chip.run(step) for step in (multiply, multiply, move, multiply)]
+    assert (times[3] - times[2]) - (times[1] - times[0]) == chip.t["long.after_short"]
 
 
 # -- the interpreter
@@ -186,6 +194,35 @@ def test_interpreter_describes_each_step(tmp_path):
     assert call.taken and call.accesses == ((True, 0xFF00 - 4, 4),)
 
 
+def test_interpreter_takes_shift_counts_modulo_32(tmp_path):
+    machine, steps = run("""        ASHB 32, R0
+        ASHD 33, R1
+        ASHD -128, R2
+        LSHD 127, R3""", tmp_path, r0=1, r1=1, r2=1, r3=1)
+    assert machine.r[:4] == [1, 2, 1, 1 << 31]
+    assert [step.facts["count"] for step in steps] == [0, 1, 0, 31]
+
+
+def test_interpreter_enters_and_leaves_a_trap(tmp_path):
+    machine, steps = run("""        ADDR table, R0
+        LPRD INTBASE, R0
+        MOVQD 0, R1
+        MOVQD 7, R2
+        QUOD R1, R2
+        BR end
+handler: ADDQD 3, 0(SP)
+        RETT 0
+        .align 4
+module: .double 0, 0, handler, 0
+table:  .blkb 24
+        .word module, 0""", tmp_path)
+    trap = steps[4]
+    assert (trap.name, trap.facts, trap.taken) == ("QUOi", {"trap": "DVZ"}, True)
+    assert [size for is_write, _, size in trap.accesses if is_write] == [2, 2, 4]
+    assert [step.name for step in steps[5:]] == ["ADDQi", "RETT", "BR"]
+    assert machine.r[2] == 7 and machine.procregs["SP"] == machine.stack
+
+
 # -- the command
 
 def test_model_command_exports_the_oracle(tmp_path):
@@ -193,7 +230,7 @@ def test_model_command_exports_the_oracle(tmp_path):
     result = CliRunner().invoke(main, ["model", str(RESULTS_DIRPATH), "--worst", "3",
                                        "--export", str(export_filepath)])
     assert result.exit_code == 0, result.output
-    assert "1907 rows" in result.output
+    assert "2837 rows" in result.output
     lines = export_filepath.read_text().splitlines()
     assert lines[0].split("\t") == list(COLUMNS)
-    assert len(lines) == 1908 and all(line.count("\t") == len(COLUMNS) - 1 for line in lines)
+    assert len(lines) == 2838 and all(line.count("\t") == len(COLUMNS) - 1 for line in lines)

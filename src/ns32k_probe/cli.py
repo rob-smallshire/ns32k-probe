@@ -148,8 +148,8 @@ def compare_command(a_filepath, b_filepath, manifest_filepath):
 @click.option("--export", "export_filepath", type=click.Path(dir_okay=False, path_type=Path),
               help="Also write the measured and modelled times as a tab-separated table.")
 def model_command(results_dirpath, worst, export_filepath):
-    """Compare the timing model with PROBE2 to PROBE4's results in DIRECTORY, which also holds
-    their manifests, programs and kernel addresses."""
+    """Compare the timing model with the results of PROBES 2, 3, 4 and 7, anywhere in DIRECTORY, each
+    beside its manifest, program and kernel addresses."""
     from ns32k_probe.timing.oracle import compare, export, report
     timed = compare(results_dirpath)
     click.echo(report(timed, worst), nl=False)
@@ -166,7 +166,11 @@ def model_command(results_dirpath, worst, export_filepath):
 def fit_command(results_dirpath, seeds):
     """Refit the timing model's clocks to the results in DIRECTORY, starting from the present ones, and
     list any that would change. Takes several minutes, and writes nothing."""
-    from ns32k_probe.timing.fit import Fitter, distinct_loops, hold_out
+    try:
+        import scipy  # noqa: F401
+    except ImportError:
+        raise click.ClickException("fitting needs numpy and scipy: run `uv sync --extra fit`") from None
+    from ns32k_probe.timing.fit import Solver, distinct_loops, hold_out, summarise
     from ns32k_probe.timing.timings import TIMINGS
     loops = distinct_loops(results_dirpath)
     if seeds:
@@ -175,9 +179,9 @@ def fit_command(results_dirpath, seeds):
             click.echo(f"seed {seed}\n  fitted    {fitted}\n  held out  {held}\n"
                        f"  {left_out} more were held out, but use a timing that no fitted loop does")
         return
-    fitter = Fitter(loops, TIMINGS)
-    click.echo(f"now: {fitter.errors()}")
-    fitted = fitter.fit(progress=click.echo)
+    with Solver(loops, TIMINGS) as solver:
+        click.echo(f"now: {summarise(solver.errors(TIMINGS))}")
+        fitted = solver.solve(TIMINGS, click.echo)
     for key, value in TIMINGS.items():
         if fitted[key] != value:
             click.echo(f"  {key}: {value} -> {fitted[key]}")

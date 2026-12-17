@@ -1,43 +1,32 @@
 """Fit the model's internal clocks, `TIMINGS`, to the probes' measurements.
 
-The fit changes one or two whole numbers at a time, and keeps a change if the mean error over the
-distinct loops falls. It works through GROUPS in order, the parts that nearly every instruction uses
-first, and repeats until nothing improves. This finds a local optimum, so it needs a sensible start.
+A loop's time is nearly linear in the clocks, until one of them hides behind a bus cycle. So `solve` finds how
+each loop responds to each clock, solves a linear program for the changes that make the total error least,
+and repeats. It then does the same for whole numbers, and ends by trying each clock a little either way, since
+the times of branches move in steps that a linear program can't see across.
 
-Only totals were measured, so several sets of values can fit equally well. FIXED holds the values that
+Only totals were measured, so several sets of values can fit almost equally well. FIXED holds the values that
 the measurements can't settle, or that come from the ISR's Appendix B.
+
+This needs numpy and scipy: `uv sync --extra fit`. The model itself doesn't.
 """
 from __future__ import annotations
 
-import itertools
 import random
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 from ns32k_probe.timing.events import Step
 from ns32k_probe.timing.oracle import measured_rows, pass_clocks
 
-FIXED = frozenset({"read.overlap", "write.tail", "index.1", "index.2", "index.4", "index.8",
-                   "multiply.byte", "shift.bit", "FFSi.bit", "ADDf.base", "SUBf.base"})
-
-# Values fitted together, because the same loops depend on them. Each entry is a whole key or its first part.
-GROUPS: tuple[tuple[str, ...], ...] = (
-    ("decode", "read", "write", "address", "displacement", "immediate", "index", "pointer", "tos",
-     "register_to_memory", "ACBi", "NOP", "MOVi", "ADDi", "ANDi", "CMPi", "MOVZiD", "MOVXiD", "MULi"),
-    ("MOVQi",), ("ADDR",), ("BICPSRi",),
-    ("branch",), ("JUMP",), ("CASEi",), ("BSR", "JSR", "RET"), ("CXP", "RXP", "module"),
-    ("ENTER", "EXIT", "SAVE", "RESTORE", "registers"),
-    ("shift",), ("FFSi",), ("long",), ("bit",),
-    ("EXTi", "EXTSi", "INSi", "INSSi", "field", "extract", "insert"),
-    ("CHECKi",), ("INDEXi",), ("MEIi",), ("DEIi",), ("multiply",), ("decimal",),
-    ("QUOi",), ("REMi",), ("DIVi",), ("MODi",),
-    ("MOVMi", "CMPMi", "block"), ("MOVSi",), ("MOVST",), ("CMPSi",), ("SKPSi",),
-    ("MOVf", "slave"), ("NEGf",), ("ABSf",), ("MOVLF",), ("MOVFL",), ("LFSR",), ("SFSR",),
-    ("ADDf", "SUBf"), ("MULf",), ("DIVf",), ("CMPf",), ("MOVif",), ("ROUNDfi", "TRUNCfi", "FLOORfi"),
-)
-PAIR_STEPS = ((1, -1), (-1, 1), (1, 1), (-1, -1), (2, -2), (-2, 2), (2, -1), (-2, 1), (1, -2), (-1, 2))
+FIXED = frozenset({"read.overlap", "write.tail", "index.1", "index.2", "index.4", "index.8", "multiply.byte",
+                   "shift.bit", "FFSi.bit", "ADDf.base", "SUBf.base", "RETT.before", "BICPSRi.1"})
 MAXIMUM_ERROR = 0.6         # a worse error counts as this, so that one odd loop can't dominate
+REACH = 4                   # the most that a clock may change in one round
+
+Progress = Callable[[str], None]
 
 
 @dataclass(frozen=True)
@@ -73,10 +62,6 @@ class _Recorder(dict):
         return super().__getitem__(key)
 
 
-def group_keys(group: Iterable[str], timings: dict[str, int]) -> list[str]:
-    return [key for key in timings if key.split(".")[0] in group]
-
-
 def distinct_loops(results_dirpath: Path) -> list[Loop]:
     """The measured loops, with those that the model can't tell apart made into one."""
     found: dict[str, list] = {}
@@ -94,69 +79,6 @@ def _signature(steps: Iterable[Step]) -> str:
                  for step in steps])
 
 
-class Fitter:
-    def __init__(self, loops: Sequence[Loop], timings: dict[str, int]):
-        self.loops = loops
-        self.timings = dict(timings)
-        self._clocks: dict[tuple, float] = {}
-        self._used = [tuple(sorted(used_by(loop, timings))) for loop in loops]
-        self.used = frozenset().union(*self._used)
-
-    def error(self, index: int, timings: dict[str, int]) -> float:
-        loop, key = self.loops[index], (index, *(timings[k] for k in self._used[index]))
-        if key not in self._clocks:
-            self._clocks[key] = pass_clocks(loop.steps, timings=timings)
-        return abs(self._clocks[key] / loop.measured - 1)
-
-    def errors(self) -> Errors:
-        return summarise(self.error(index, self.timings) for index in range(len(self.loops)))
-
-    def fit(self, reach: int = 3, progress=lambda text: None) -> dict[str, int]:
-        """Fit every group, again and again, until a whole round changes nothing."""
-        for number in itertools.count(1):
-            before = dict(self.timings)
-            for group in GROUPS:
-                self.fit_group(group, reach)
-            changes = sum(before[k] != self.timings[k] for k in before)
-            progress(f"round {number}: {changes} values changed; {self.errors()}")
-            if not changes:
-                return self.timings
-
-    def fit_group(self, group: Iterable[str], reach: int = 3) -> None:
-        """Fit the values of one group, looking up to `reach` clocks either side of each."""
-        keys = [k for k in group_keys(group, self.timings) if k not in FIXED and k in self.used]
-        loops_using = {k: {i for i, used in enumerate(self._used) if k in used} for k in keys}
-        pairs = [pair for pair in itertools.combinations(keys, 2) if loops_using[pair[0]] & loops_using[pair[1]]]
-        while True:
-            improved = False
-            for key in keys:
-                for step in _steps(reach):
-                    improved |= self._attempt({key: step}, loops_using[key])
-            if improved:
-                continue
-            for a, b in pairs:
-                for step_a, step_b in PAIR_STEPS:
-                    improved |= self._attempt({a: step_a, b: step_b}, loops_using[a] | loops_using[b])
-            if not improved:
-                return
-
-    def _attempt(self, change: dict[str, int], affected: set[int]) -> bool:
-        """Make a change if it reduces the total error, giving up as soon as it can't."""
-        trial = self.timings | {key: self.timings[key] + step for key, step in change.items()}
-        limit = sum(min(self.error(i, self.timings), MAXIMUM_ERROR) for i in affected) - 1e-9
-        total = 0.0
-        for index in affected:
-            total += min(self.error(index, trial), MAXIMUM_ERROR)
-            if total >= limit:
-                return False
-        self.timings = trial
-        return True
-
-
-def _steps(reach: int) -> list[int]:
-    return [sign * size for size in range(1, reach + 1) for sign in (1, -1)]
-
-
 def used_by(loop: Loop, timings: dict[str, int]) -> set[str]:
     """The timings that decide how long the model takes over a loop."""
     recorder = _Recorder(timings)
@@ -164,15 +86,133 @@ def used_by(loop: Loop, timings: dict[str, int]) -> set[str]:
     return recorder.used
 
 
+def error(loop: Loop, timings: dict[str, float]) -> float:
+    """The model's error on a loop, as a signed fraction."""
+    return pass_clocks(loop.steps, timings=timings) / loop.measured - 1
+
+
 def summarise(errors: Iterable[float]) -> Errors:
-    ordered = sorted(errors)
+    ordered = sorted(abs(e) for e in errors)
     count = len(ordered)
     if not count:
         raise ValueError("no loops to summarise")
     return Errors(count, sum(ordered) / count, ordered[count // 2], ordered[int(count * .9)], ordered[-1])
 
 
-def hold_out(loops: Sequence[Loop], timings: dict[str, int], seed: int, progress=lambda text: None) -> tuple[Errors, Errors, int]:
+_loops: Sequence[Loop] = ()         # each worker process's copy
+
+
+def _start_worker(loops: Sequence[Loop]) -> None:
+    global _loops
+    _loops = loops
+
+
+def _evaluate(job: tuple[int, dict[str, float], dict[str, float]]) -> float:
+    index, timings, changes = job
+    return error(_loops[index], timings | changes if changes else timings)
+
+
+class Solver:
+    """Use as a context manager, which keeps a pool of processes."""
+
+    def __init__(self, loops: Sequence[Loop], timings: dict[str, int]):
+        self.loops = loops
+        used = [used_by(loop, timings) for loop in loops]
+        self.loops_using: dict[str, list[int]] = {}
+        for index, keys in enumerate(used):
+            for key in keys:
+                self.loops_using.setdefault(key, []).append(index)
+        self.keys = [k for k in timings if k in self.loops_using and k not in FIXED]
+        self.pool = ProcessPoolExecutor(initializer=_start_worker, initargs=(loops,))
+
+    def __enter__(self) -> Solver:
+        return self
+
+    def __exit__(self, *_) -> None:
+        self.pool.shutdown()
+
+    def errors(self, timings: dict[str, float]) -> list[float]:
+        return self._evaluate([(i, timings, {}) for i in range(len(self.loops))])
+
+    def _evaluate(self, jobs: list) -> list[float]:
+        return list(self.pool.map(_evaluate, jobs, chunksize=max(1, min(64, len(jobs) // 40))))
+
+    def solve(self, timings: dict[str, int], progress: Progress = lambda text: None) -> dict[str, int]:
+        """Whole-number timings with the least total error that this can find, starting from `timings`."""
+        start = self._improve({k: float(v) for k, v in timings.items()}, False, progress)
+        whole = {k: round(v) for k, v in start.items()}
+        whole = min((whole, dict(timings)), key=lambda t: _total(self.errors(t)))
+        return self._nudge(self._improve(whole, True, progress), progress)
+
+    def _improve(self, timings: dict, whole: bool, progress: Progress) -> dict:
+        """Solve linear programs until they stop helping."""
+        errors, reach = self.errors(timings), float(REACH)
+        while reach >= (1 if whole else .25):
+            trial = timings | self._step(timings, errors, reach, whole)
+            trial_errors = self.errors(trial)
+            if _total(trial_errors) < _total(errors) * .999:
+                timings, errors = trial, trial_errors
+                progress(f"{'whole' if whole else 'real'} numbers: {summarise(errors)}")
+            else:
+                reach /= 2
+        return timings
+
+    def _step(self, timings: dict, errors: list[float], reach: float, whole: bool) -> dict:
+        """The new values, each within `reach`, that would be best if every loop's time were linear in them."""
+        import numpy as np
+        from scipy import sparse
+        from scipy.optimize import Bounds, LinearConstraint, milp
+        rows = [(i, j) for j, key in enumerate(self.keys) for i in self.loops_using[key]]
+        changed = self._evaluate([(i, timings, {self.keys[j]: timings[self.keys[j]] + 1}) for i, j in rows])
+        loops, keys, e = len(self.loops), len(self.keys), np.array(errors)
+        slopes = sparse.csr_matrix(([c - e[i] for c, (i, _) in zip(changed, rows)], tuple(zip(*rows))), (loops, keys))
+        now = np.array([timings[k] for k in self.keys], float)
+        rest, identity = e - slopes @ now, sparse.identity(loops)
+        result = milp(
+            np.r_[np.zeros(keys), np.ones(loops)],
+            constraints=LinearConstraint(sparse.bmat([[slopes, -identity], [-slopes, -identity]]).tocsr(),
+                                         ub=np.r_[-rest, rest]),
+            bounds=Bounds(np.r_[now - reach, np.zeros(loops)], np.r_[now + reach, np.full(loops, np.inf)]),
+            integrality=np.r_[np.full(keys, int(whole)), np.zeros(loops)],
+            options={"time_limit": 60, "mip_rel_gap": .002})
+        if result.x is None:
+            return {}
+        return {k: int(round(v)) if whole else float(v) for k, v in zip(self.keys, result.x)}
+
+    def _nudge(self, timings: dict, progress: Progress) -> dict:
+        """Change one value at a time, by up to REACH. Changes that share no loop are made together."""
+        moves = [(key, step) for key in self.keys for step in range(-REACH, REACH + 1) if step]
+        while True:
+            errors = [_capped(e) for e in self.errors(timings)]
+            jobs = [(move, i) for move in moves for i in self.loops_using[move[0]]]
+            results = self._evaluate([(i, timings, {key: timings[key] + step}) for (key, step), i in jobs])
+            gains: dict[tuple, float] = {}
+            for (move, i), result in zip(jobs, results):
+                gains[move] = gains.get(move, 0) + errors[i] - _capped(result)
+            touched: set[int] = set()
+            changes = {}
+            for (key, step), gain in sorted(gains.items(), key=lambda item: -item[1]):
+                if gain <= 1e-5:
+                    break
+                if touched.isdisjoint(self.loops_using[key]):
+                    changes[key] = timings[key] + step
+                    touched.update(self.loops_using[key])
+            if not changes:
+                return timings
+            timings = timings | changes
+            progress(f"{len(changes)} values moved: {summarise(self.errors(timings))}")
+
+
+def _capped(value: float) -> float:
+    return min(abs(value), MAXIMUM_ERROR)
+
+
+def _total(errors: Iterable[float]) -> float:
+    return sum(map(_capped, errors))
+
+
+def hold_out(loops: Sequence[Loop], timings: dict[str, int], seed: int,
+             progress: Progress = lambda text: None) -> tuple[Errors, Errors, int]:
     """Set aside a random quarter of the loops, disturb the timings, and fit them to the rest.
 
     Returns the errors of the loops fitted, and of those set aside, and how many of those were left out
@@ -180,9 +220,11 @@ def hold_out(loops: Sequence[Loop], timings: dict[str, int], seed: int, progress
     rng = random.Random(seed)
     held = set(rng.sample(range(len(loops)), len(loops) // 4))
     disturbed = {k: v if k in FIXED else v + rng.randint(-3, 3) for k, v in timings.items()}
-    fitter = Fitter([loop for i, loop in enumerate(loops) if i not in held], disturbed)
-    fitted = fitter.fit(progress=progress)
+    kept = [loop for i, loop in enumerate(loops) if i not in held]
+    with Solver(kept, disturbed) as solver:
+        fitted = solver.solve(disturbed, progress)
+        settled = set(solver.loops_using)
+        errors = summarise(solver.errors(fitted))
     unseen = [loops[i] for i in sorted(held)]
-    fair = [loop for loop in unseen if used_by(loop, timings) <= fitter.used]
-    errors = summarise(abs(pass_clocks(loop.steps, timings=fitted) / loop.measured - 1) for loop in fair)
-    return fitter.errors(), errors, len(unseen) - len(fair)
+    fair = [loop for loop in unseen if used_by(loop, timings) <= settled]
+    return errors, summarise(error(loop, fitted) for loop in fair), len(unseen) - len(fair)

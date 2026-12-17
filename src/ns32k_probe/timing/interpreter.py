@@ -18,6 +18,13 @@ SCALES = {28: 1, 29: 2, 30: 4, 31: 8}
 MEMORY_BASES = {24: "FP", 25: "SP", 26: "SB"}
 MEMORY_RELATIVE_BASES = {16: "FP", 17: "SP", 18: "SB"}
 PROCREGS = {v: k for k, v in isa.PROCREGS.items()}
+VECTORS = {"DVZ": 6, "FLG": 7, "BPT": 8, "UND": 10, "SVC": 5}
+STRINGS = {"MOVSi", "MOVST", "CMPSi", "CMPST", "SKPSi", "SKPST"}
+TRAPPING = {"SVC": "SVC", "BPT": "BPT", "FLAG": "FLG"}
+
+
+class _Trap(Exception):
+    """An instruction traps, before changing anything."""
 
 
 class Unsupported(Exception):
@@ -44,7 +51,7 @@ def _by_width() -> list[tuple[int, list]]:
 
 
 @cache
-def _match(word: int) -> isa.Instruction:
+def _match(word: int) -> isa.Instruction | None:
     best = None
     for width, instructions in _by_width():
         low = word & ((1 << 8 * width) - 1)
@@ -52,20 +59,21 @@ def _match(word: int) -> isa.Instruction:
             if low & ins.mask == ins.value and (
                     best is None or ins.mask.bit_count() > best.mask.bit_count()):
                 best = ins
-    if best is None:
-        raise Unsupported(f"no instruction matches {word:06X}")
     return best
 
 
 class Machine:
-    def __init__(self, image: bytes, origin: int, *, stack: int = 0xFF00):
-        self.memory = bytearray(0x10000)
+    def __init__(self, image: bytes, origin: int):
+        size = 0x10000 if origin + len(image) < 0xF000 else 0x100000
+        self.memory = bytearray(size)
+        self.stack = size - 0x100
         self.memory[origin:origin + len(image)] = image
         self.r = [0] * 8
         self.f = [0] * 8                    # each register's 32 bits
-        self.procregs = {"FP": 0, "SP": stack, "SB": 0, "MOD": 0}
+        self.procregs = {"FP": 0, "SP": self.stack, "SB": 0, "MOD": 0, "INTBASE": 0}
         self.pc = origin
         self.z = self.c = self.flag = False
+        self.other_flags = 0                # the rest of the PSR, which nothing here tests
 
     # -- memory and registers
 
@@ -99,6 +107,15 @@ class Machine:
         self.procregs["SP"] += size
         return self.load(address, size), (False, address, size)
 
+    @property
+    def psr(self) -> int:
+        return self.other_flags | self.c | self.flag << 5 | self.z << 6
+
+    @psr.setter
+    def psr(self, value: int) -> None:
+        self.c, self.flag, self.z = bool(value & 1), bool(value & 0x20), bool(value & 0x40)
+        self.other_flags = value & 0xFFFF & ~0x61
+
     # -- operands
 
     def _operand(self, mode: int, index: int | None, access: str, size: int, start: int,
@@ -112,7 +129,7 @@ class Machine:
             op.scale, op.access = SCALES[mode], access
             return op, None
         if mode < 8:
-            return Operand("register", access, size), mode
+            return Operand("register", access, size, self.r[mode] if access == "addr" else 0), mode
         if mode < 16 or mode in MEMORY_BASES:
             base = self.r[mode - 8] if mode < 16 else self.procregs[MEMORY_BASES[mode]]
             disp, length = self._displacement()
@@ -155,6 +172,8 @@ class Machine:
         """Execute one instruction and describe it."""
         start = self.pc
         ins = _match(self.load(start, 3))
+        if ins is None:
+            return self._trap(Step("UND", start, 1), "UND")
         word = self.load(start, ins.width // 8)
         self.pc += ins.width // 8
         fields = {name: (word >> lsb) & ((1 << width) - 1) for name, (lsb, width) in ins.fields.items()}
@@ -182,10 +201,27 @@ class Machine:
         self._start, self._next, self._taken, self._accesses, self._facts = start, self.pc, False, [], {}
         isize = isa.LENGTHS[ins.choice["i"]] if "i" in ins.choice else 4
         fsize = isa.LENGTHS[ins.choice["f"]] if "f" in ins.choice else 0
-        self._execute(name, isize, fsize)
+        described = [operands[op.name] for op in generals]
+        try:
+            self._execute(name, isize, fsize)
+        except _Trap as trap:
+            return self._trap(Step(name, start, basic, isize, fsize, tuple(described), tuple(implied)), *trap.args)
         self.pc = self._next
-        return Step(name, start, basic, isize, fsize, tuple(operands[op.name] for op in generals),
+        return Step(name, start, basic, isize, fsize, tuple(described),
                     tuple(implied), self._taken, self._next, tuple(self._accesses), self._facts)
+
+    def _trap(self, step: Step, trap: str) -> Step:
+        """Enter a trap's handler, whose return address is that of the instruction that trapped."""
+        if not self.procregs["INTBASE"]:
+            raise Unsupported(f"a {trap} trap with no dispatch table")
+        mod, vector = self.procregs["MOD"], self.procregs["INTBASE"] + 4 * VECTORS[trap]
+        pushes = [self._push(2, self.psr), self._push(2, mod), self._push(4, step.address)]
+        new_mod, offset = self.load(vector, 2), self.load(vector + 2, 2)
+        self.procregs.update(MOD=new_mod, SB=self.load(new_mod, 4))
+        self.pc = step.next_address = self.load(new_mod + 8, 4) + offset
+        step.taken, step.facts = True, {"trap": trap}
+        step.accesses = (*pushes, (False, vector, 4), (False, new_mod, 4), (False, new_mod + 8, 4))
+        return step
 
     def _get(self, name: str) -> int:
         op, number = self._operands[name], self._numbers[name]
@@ -231,14 +267,28 @@ class Machine:
 
     def _execute(self, name: str, n: int, fsize: int) -> None:
         get, put, facts = self._get, self._put, self._facts
-        if name in ("ADDi", "SUBi", "ANDi", "ORi", "XORi", "BICi"):
+        if name in ("ADDi", "SUBi", "ADDCi", "SUBCi", "ANDi", "ORi", "XORi", "BICi"):
             a, b = get("src"), get("dest")
-            put("dest", {"ADDi": b + a, "SUBi": b - a, "ANDi": b & a, "ORi": b | a, "XORi": b ^ a,
-                         "BICi": b & ~a}[name])
-        elif name == "MOVi":
+            put("dest", {"ADDi": b + a, "SUBi": b - a, "ADDCi": b + a + self.c, "SUBCi": b - a - self.c,
+                         "ANDi": b & a, "ORi": b | a, "XORi": b ^ a, "BICi": b & ~a}[name])
+        elif name in ("NEGi", "ABSi", "COMi", "NOTi"):
+            value = signed(get("src"), n)
+            facts["source"] = value
+            put("dest", {"NEGi": -value, "ABSi": abs(value), "COMi": ~value, "NOTi": value ^ 1}[name])
+        elif name in ("MOVi", "MOVSUi", "MOVUSi"):
             put("dest", get("src"))
         elif name == "CMPi":
             self.z = get("src1") == get("src2")
+        elif name == "CMPQi":
+            self.z = unsigned(signed(self._values["src1"] << 4, 1) >> 4, n) == get("src2")
+        elif name == "Scondi":
+            facts["true"] = {"EQ": self.z, "NE": not self.z}[self._ins.choice["cond"]]
+            put("dest", int(facts["true"]))
+        elif name == "CVTP":
+            put("dest", self._operands["base"].address * 8 + self.r[self._values["offset"]])
+        elif name in TRAPPING:
+            if name != "FLAG" or self.flag:
+                raise _Trap(TRAPPING[name])
         elif name == "MOVQi":
             put("dest", signed(self._values["src"] << 4, 1) >> 4)
         elif name == "ADDQi":
@@ -275,12 +325,16 @@ class Machine:
             self._accesses.append(access)
             self.procregs["SP"] += self._values["constant"]
             self._jump(value)
-        elif name == "CXP":
+        elif name in ("CXP", "CXPD"):
             mod = self.procregs["MOD"]
-            entry = self.load(mod + 4, 4) + 4 * self._values["index"]
+            if name == "CXP":
+                entry = self.load(mod + 4, 4) + 4 * self._values["index"]
+                self._accesses.append((False, mod + 4, 4))
+            else:
+                entry = self._operands["desc"].address
             descriptor = self.load(entry, 4)
             new_mod = descriptor & 0xFFFF
-            self._accesses += [(False, mod + 4, 4), (False, entry, 2), (False, entry + 2, 2)]
+            self._accesses += [(False, entry, 2), (False, entry + 2, 2)]
             self.procregs["SP"] -= 2
             self._accesses += [self._push(2, mod), self._push(4, self._next)]
             self._accesses += [(False, new_mod, 4), (False, new_mod + 8, 4)]
@@ -292,6 +346,14 @@ class Machine:
             self.procregs["SP"] += 2 + self._values["constant"]
             self.procregs.update(MOD=mod, SB=self.load(mod, 4))
             self._accesses += [access1, access2, (False, mod, 4)]
+            self._jump(address)
+        elif name == "RETT":
+            address, access1 = self._pop(4)
+            mod, access2 = self._pop(2)
+            self.psr, access3 = self._pop(2)
+            self.procregs["SP"] += self._values["constant"]
+            self.procregs.update(MOD=mod, SB=self.load(mod, 4))
+            self._accesses += [access1, access2, access3, (False, mod, 4)]
             self._jump(address)
         elif name == "CASEi":
             self._jump(self._start + signed(get("src"), n))
@@ -314,12 +376,20 @@ class Machine:
                 self._accesses.append(access)
             facts["registers"] = len(registers)
         elif name == "LPRi":
-            register = PROCREGS[self._values["procreg"]]
-            self.procregs[register] = get("src")
-            facts["register"] = register
+            facts["register"] = register = PROCREGS[self._values["procreg"]]
+            if register in ("PSR", "UPSR"):
+                self.psr = get("src") if register == "PSR" else self.psr & 0xFF00 | get("src")
+            else:
+                self.procregs[register] = get("src")
+        elif name == "SPRi":
+            facts["register"] = register = PROCREGS[self._values["procreg"]]
+            put("dest", self.psr if register in ("PSR", "UPSR") else self.procregs[register])
         elif name == "BICPSRi":
-            if get("src") & 1:
-                self.c = False
+            self.psr &= ~get("src")
+        elif name == "BISPSRi":
+            self.psr |= get("src")
+        elif name == "ADJSPi":
+            self.procregs["SP"] -= signed(get("src"), n)
         elif name == "MULi":
             facts.update(multiplier=signed(get("src"), n), multiplicand=signed(get("dest"), n))
             put("dest", facts["multiplier"] * facts["multiplicand"])
@@ -329,11 +399,15 @@ class Machine:
             self._put_pair("dest", n, a * b)
         elif name == "DEIi":
             divisor, dividend = get("src"), self._get_pair("dest", n)
+            if not divisor:
+                raise _Trap("DVZ")
             facts.update(divisor=divisor, dividend=dividend)
             quotient, remainder = divmod(dividend, divisor)
             self._put_pair("dest", n, remainder | quotient << 8 * n)
         elif name in ("QUOi", "REMi", "DIVi", "MODi"):
             divisor, dividend = signed(get("src"), n), signed(get("dest"), n)
+            if not divisor:
+                raise _Trap("DVZ")
             facts.update(divisor=divisor, dividend=dividend)
             floor_q, modulus = divmod(dividend, divisor)
             truncated = abs(dividend) // abs(divisor) * (1 if (dividend < 0) == (divisor < 0) else -1)
@@ -341,7 +415,7 @@ class Machine:
                          "DIVi": floor_q, "MODi": modulus}[name])
         elif name in ("ASHi", "LSHi", "ROTi"):
             count, bits = signed(get("count"), 1), 8 * n
-            facts["count"] = count
+            facts["count"] = count = int(math.fmod(count, 32))      # as measured: modulo 32, keeping its sign
             value = signed(get("dest"), n) if name == "ASHi" else get("dest")
             if name == "ROTi":
                 k = count % bits
@@ -400,8 +474,8 @@ class Machine:
                 elif value != self.load(dest + k * n, n):
                     facts["compared"] = k + 1
                     break
-        elif name in ("MOVSi", "MOVST", "CMPSi", "SKPSi"):
-            self._string(name, 1 if name == "MOVST" else n)
+        elif name in STRINGS:
+            self._string(name, 1 if name.endswith("T") else n)
         else:
             self._execute_float(name, n, fsize)
 
@@ -454,12 +528,12 @@ class Machine:
         while r[0]:
             value = self.load(r[1], n)
             done += 1
-            if name == "MOVST":
+            if name.endswith("T"):
                 value = self.memory[r[3] + value]
             if (until and value == unsigned(r[4], n)) or (whilst and value != unsigned(r[4], n)):
                 facts["stopped"] = True
                 break
-            if name == "CMPSi":
+            if name.startswith("CMPS"):
                 if value != self.load(r[2], n):
                     facts["stopped"] = True
                     break

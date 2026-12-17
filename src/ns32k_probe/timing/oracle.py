@@ -12,7 +12,7 @@ from ns32k_probe.timing.chip import Chip
 from ns32k_probe.timing.events import Step
 from ns32k_probe.timing.kernels import Kernels
 
-PROBE_NUMBERS = (2, 3, 4)
+PROBE_NUMBERS = (2, 3, 4, 7)
 WARM_UP_PASSES = 4
 MINIMUM_CLOCKS = 3000       # run for at least this long, so that refreshes average out
 MINIMUM_PASSES = 8
@@ -52,11 +52,11 @@ def pass_clocks(steps: list[Step], board: Board = ACORN_32016, timings: dict | N
 
 
 def measured_rows(results_dirpath: Path) -> Iterator[tuple[int, Kernels, dict, list[Step], float]]:
-    """Every row that PROBE2 to PROBE4 measured: the probe, its kernels, the row, the steps of one pass
+    """Every row that PROBES 2, 3, 4 and 7 measured: the probe, its kernels, the row, the steps of one pass
     of its loop, and the CPU clocks that a pass took."""
     for number in PROBE_NUMBERS:
         kernels = Kernels.load(results_dirpath, number)
-        results = load(results_dirpath / f"RESULT{number}")
+        results = load(kernels.results_filepath)
         if results.suite_hash != kernels.manifest["hash"]:
             raise ValueError(f"RESULT{number} is not from the program beside it")
         cycles = measurement_cycles(kernels.manifest, results, CPU_HZ)
@@ -66,7 +66,7 @@ def measured_rows(results_dirpath: Path) -> Iterator[tuple[int, Kernels, dict, l
 
 
 def compare(results_dirpath: Path, board: Board = ACORN_32016) -> list[Timed]:
-    """Run the model on every row PROBE2 to PROBE4 measured."""
+    """Run the model on every row that the probes measured."""
     return [Timed(number, row, kernels.manifest["cases"][row["case"]], kernels.addresses["cases"][row["case"]],
                   measured, pass_clocks(steps, board), pass_clocks(steps, IDEAL_BOARD))
             for number, kernels, row, steps, measured in measured_rows(results_dirpath)]
