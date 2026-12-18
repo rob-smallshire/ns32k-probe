@@ -12,6 +12,7 @@ trap 'rm -rf "$work_dirpath"' EXIT
 git init -q "$work_dirpath"
 git -C "$work_dirpath" fetch -q --depth 1 https://github.com/stardot/beebasm.git "$commit"
 git -C "$work_dirpath" checkout -q FETCH_HEAD
-make -C "$work_dirpath/src" code
 mkdir -p "$bin_dirpath"
-cp "$work_dirpath/beebasm" "$bin_dirpath/"
+# Not with its makefile, which makes every warning an error, so that a newer compiler than
+# its authors used can't build it.
+"${CXX:-c++}" -std=c++11 -O2 -w -o "$bin_dirpath/beebasm" "$work_dirpath"/src/*.cpp
