@@ -345,6 +345,11 @@ That is on the rows it was fitted to. To see how well it predicts, we set aside 
 loops, disturbed every value, and fitted the rest. The loops set aside then had mean errors of 0.67% and 0.93%, in
 two trials. In the second, the worst was 59%. Those trials came before the exact rule for division, below.
 
+**On someone else's hardware.** National's application note 464 (1986) publishes a loop of 30 instructions between
+registers, and its time on an NS32016 at 10 MHz with and without an NS32082 MMU. The model was never fitted to those
+figures. It is 1.2 to 2.4% above all six (`test_predicts_times_that_national_published`). This also checks that an MMU
+costs one clock in each bus cycle.
+
 The largest known gaps:
 - **A tight loop** of `ADDD -4(R1)[R2:D], R0` and `ACBD` takes 46.3 clocks an element at an even address, and the
   model says 50.6.

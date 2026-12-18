@@ -64,6 +64,26 @@ def test_an_srt_divider_predicts_every_division_between_registers(timed):
         assert abs(t.error) < 0.01, (t.probe, t.row["case"])
 
 
+NATIONALS_LOOP = """ABS{i} R1, R2; ADD{i} R1, R2; ADDC{i} R1, R2; ADDP{i} R3, R4; SUBP{i} R3, R4; ADDQ{i} 4, R1
+ASH{i} 4, R1; LSH{i} 5, R1; ROT{i} 6, R1; AND{i} R2, R5; COM{i} R2, R1; OR{i} R2, R1; XOR{i} R2, R1; NOP; MUL{i} R5, R6"""
+
+
+@pytest.mark.parametrize(("length", "without_mmu", "with_mmu"),
+                         [("B", 12668, 12750), ("W", 13350, 13432), ("D", 14992, 15075)])
+def test_predicts_times_that_national_published(length, without_mmu, with_mmu, tmp_path):
+    """Application note 464 (1986) times 256 passes of this loop at 10 MHz without wait states, in
+    microseconds. Nothing here was fitted to it. The model is 1.2 to 2.4% high."""
+    body = NATIONALS_LOOP.format(i=length).replace("; ", "\n").replace("\n", "\n        ")
+    setup = "\n".join(f"        MOV{length} {source}, {register}" for source, register in
+                      ((0, "R0"), (9, "R3"), (9, "R4"), ("R3", "R1"), ("R3", "R2"), ("R3", "R5"), ("R3", "R6")))
+    _, steps = run(f"{setup}\nloop:\n        {body}\n        {body}\n        ACBB 1, R0, loop", tmp_path)
+    assert sum(step.name == "ACBi" for step in steps) == 256
+    for bus_extra, published in ((0, without_mmu), (1, with_mmu)):
+        chip = Chip(Board(bus_extra=bus_extra), start_address=steps[0].address)
+        chip.run_all(steps)
+        assert 1.01 < chip.time / 10 / published < 1.025
+
+
 def test_the_bare_loop_shows_the_refresh_period(timed):
     """Seven passes of the 20-clock loop take two refreshes, 142 clocks apart in all."""
     (loop,) = [t for t in timed if t.probe == 3 and t.row["case"] == "empty-u1"]
