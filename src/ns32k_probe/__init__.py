@@ -1,6 +1,6 @@
 """ns32k-probe: tests that record how an NS32016 behaves under Acorn's Pandora."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 
 def main() -> None:
