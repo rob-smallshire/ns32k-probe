@@ -15,12 +15,17 @@ may differ. The files are described in the [README](README.md), and the question
 
 ## Why tests 304 and 305 crashed
 
-**A constant as the destination writes to the stack pointer.** Test 303 is `MOVD R0, <constant>` with
+**Corrected 2026-12-18: the cause is suspected, not confirmed.** This section first said that a constant as the
+destination writes to the stack pointer, and that the harness kept working with its stack there. But the harness saves SP before
+each test and restores it after, and test 303 ran in an earlier run than test 313. So we can't say how SP got the value
+below. The crashes themselves, and the value, are as recorded.
+
+**A constant as the destination may write to the stack pointer.** Test 303 is `MOVD R0, <constant>` with
 R0 = H'12345678. Ten tests later, test 313 recorded SP = H'00345678, which is that value cut to 24 bits. When last
-seen before that, in test 264, SP was near H'FF9B4. In between, the harness kept working with its stack there, so some memory answers
+seen before that, in test 264, SP was near H'FF9B4. Test 313's `JSR` used the stack there, and read its return address back, so some memory answers
 at that address: presumably the board's 1 MB repeats.
 
-That accounts for the crashes, though this part is inferred:
+If so, it would account for the crashes:
 - 305, `MOVQD 3, <constant>`, would set SP to 3, and the next push would run off the bottom of memory.
 - 304, `ADDD R0, <constant>`, would set SP to a sum that we don't know.
 
@@ -78,7 +83,7 @@ zero does on this revision (PROBE4). Nothing trapped.
 
 | Case | What happened |
 |---|---|
-| A constant as the destination | Writes SP (above) |
+| A constant as the destination | May write SP (above): not confirmed |
 | `ADDR <constant>, R1` | R1 = the address of the byte after the instruction |
 | `ADDR R2, R1` | R1 = the contents of R2 |
 | `JUMP R3`, `JSR R3` | Jump to the address in R3 |
