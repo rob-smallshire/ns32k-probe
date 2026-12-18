@@ -62,6 +62,9 @@ def generate(groups: tuple[Group, ...] = GROUPS) -> tuple[str, dict]:
                          "wait": row.wait, "pages": row.pages, "reps": row.reps, "aux": row.aux,
                          "kernel": row.kernel, "receives": row.receives, "count": row.count})
     results_size = HEADER_SIZE + RECORD_SIZE * len(rows)
+    # tube.s is part of the suite's hash, comments and all: changing it would part this build from RESULT5.
+    # So this corrects its first comment here. That NMIs nest when the BBC outruns Pandora's handlers was seen
+    # only in MAME. Nothing shows whether the real chip does it.
     fixed = _data("tube.s").read_text()
     body = "\n".join(table + titles) + "\n" + "\n".join(_bytes(host))
     suite_hash = zlib.crc32((fixed + body).encode())

@@ -102,9 +102,13 @@ returned, and was right at about 31 µs. Acorn's rule is 26 µs, which lies betw
 show whether Pandora meets it. The other types were right at 20 µs, the shortest tried. For
 types 1, 3 and 7 Acorn allows no wait at all, which this didn't test.
 
-**When the BBC goes too fast, NMIs nest.** A new one arrives before the last handler has
-returned, and they stack up. The probe survived because it moved to the interrupt stack. In an
-emulator, a version on the normal program stack crashed.
+**When the BBC goes too fast, NMIs may nest: not confirmed on hardware.** A new one arrives before the last
+handler has returned. In MAME they then stacked up, and a version of the probe on the normal program stack crashed, so
+the probe moved to the interrupt stack. Nothing in this run shows whether the real chip does the same. By the datasheet
+it should take the new NMI at the next instruction boundary, but for pairs, a rough simulation
+fits the limits above better if it waits for the handler's `RETT`. For bytes, the limits fall between the two.
+
+*Corrected 2026-12-18: this first said that NMIs do nest.*
 
 ## Streams
 
