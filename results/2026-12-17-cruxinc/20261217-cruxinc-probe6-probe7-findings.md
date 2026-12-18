@@ -187,7 +187,7 @@ The overlap is what a divider that chooses its digits from an estimate would giv
 its remainder kept as a sum and a carry, for 26 steps (`DIVF`) or 55 (`DIVL`). The extra 6 clocks come exactly when
 the final remainder is negative. That is right for all 229 distinct divisions between registers in PROBES 2, 3 and 7.
 Non-restoring division gets 177. Chosen on PROBES 2 and 3 alone, the divider predicts all 46 of PROBE7's new
-divisions. So the NS32081 Rev. D very probably divides this way, though that is inferred from timings. The README has the details.
+divisions. So the NS32081 Rev. D very probably divides this way, though that is inferred from timings. [The timing model](../../docs/timing-model.md) has the details.
 
 ### The guide's loop over an array (P12)
 
@@ -239,7 +239,7 @@ error over PROBE7 is now about 1%, and over all 2,837 rows 0.67%, or 0.55% with 
   `MULD` costs about 5 clocks more than `MULD` alone, and each further `MOVD` about 3.
 - **`MEI` and `DEI` move each half of their double-length operand separately,** so a byte costs as much as a word.
 
-The array loop, at 46.3 clocks when it starts at an even address, is still not explained: the model now says 50.6. The repository's README says
+The array loop, at 46.3 clocks when it starts at an even address, is still not explained: the model now says 50.6. [The timing model](../../docs/timing-model.md) says
 what else was tried.
 
 ## What follows from this

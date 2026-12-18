@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+  # The release workflow runs these same checks before publishing.
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.12", "3.14"]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache-dependency-glob: uv.lock
+
+      - name: Install BeebAsm
+        run: |
+          bash scripts/install-beebasm.sh "$HOME/beebasm-bin"
+          echo "$HOME/beebasm-bin" >> "$GITHUB_PATH"
+
+      - name: Install the dependencies
+        run: uv sync --locked
+
+      - name: Run the tests
+        run: uv run --locked pytest -v
+
+      - name: Build the probes
+        run: uv run --locked ns32k-probe build
+
+      - name: Keep the discs and ZIPs
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+        uses: actions/upload-artifact@v7
+        with:
+          name: probes
+          path: |
+            build/*.adl
+            build/*.ssd
+            build/*.zip
+            build/manifest*.json

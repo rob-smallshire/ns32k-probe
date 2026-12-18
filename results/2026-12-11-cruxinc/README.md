@@ -58,7 +58,7 @@ times in 256, at the start and the end.
   ran, rebuilt on 2026-12-16 from the commits that made them. Their hashes and manifests match.
 - `kernels2-84428AC6.json` and so on give the addresses of each program's kernels.
 - `../timing-model-report.txt` compares the model with every row, including PROBE7's, and `../timing-oracle.tsv`
-  lists both. The repository's README explains the columns.
+  lists both. [The timing model](../../docs/timing-model.md) explains the columns.
 
 `uv run ns32k-probe model results`
 

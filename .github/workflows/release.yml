@@ -1,0 +1,49 @@
+name: Release
+
+# Pushing a version tag (v0.1.0, ...) runs the whole CI workflow. Only if it passes are
+# the probes attached to a GitHub release: discs, ZIPs, and the manifests that reports need.
+# Create the tag with `uv run bump-my-version bump patch|minor|major`.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish the probes
+    needs: [test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Refuse a tag that does not match the version
+        run: bash scripts/check-tag-version.sh "${GITHUB_REF_NAME}"
+
+      - name: Fetch the probes that CI built
+        uses: actions/download-artifact@v8
+        with:
+          name: probes
+          path: probes
+
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd probes && sha256sum * > SHA256SUMS)
+          gh release create "${GITHUB_REF_NAME}" probes/* --verify-tag \
+            --title "Probes ${GITHUB_REF_NAME}" --generate-notes \
+            --notes "Disc images and ZIPs to run on an Acorn 32016 second processor. [How to run them](https://github.com/${GITHUB_REPOSITORY}#running-a-probe)."
