@@ -43,7 +43,9 @@ jobs:
         run: uv run --locked pytest -v
 
       - name: Build the probes
-        run: uv run --locked ns32k-probe build
+        run: |
+          uv run --locked ns32k-probe build
+          uv run --locked ns32k-probe conform
 
       - name: Keep the discs and ZIPs
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
@@ -55,3 +57,4 @@ jobs:
             build/*.ssd
             build/*.zip
             build/manifest*.json
+            build/conf?.txt
