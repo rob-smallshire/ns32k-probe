@@ -15,24 +15,32 @@ may differ. The files are described in the [README](README.md), and the question
 
 ## Why tests 304 and 305 crashed
 
-**Corrected 2026-12-18: the cause is suspected, not confirmed.** This section first said that a constant as the
-destination writes to the stack pointer, and that the harness kept working with its stack there. But the harness saves SP before
-each test and restores it after, and test 303 ran in an earlier run than test 313. So we can't say how SP got the value
-below. The crashes themselves, and the value, are as recorded.
+**Corrected 2026-12-19.** This section has twice been wrong. It first said that a constant as the destination writes to
+the stack pointer. It then said that test 303 ran in an earlier run than test 313, so that the two couldn't be
+connected. But results are saved only at the end of each group of tests, so after each crash the probe ran 303 again,
+and 303 and 313 ran in the same start. The crashes and the recorded values have not changed.
 
-**A constant as the destination may write to the stack pointer.** Test 303 is `MOVD R0, <constant>` with
-R0 = H'12345678. Ten tests later, test 313 recorded SP = H'00345678, which is that value cut to 24 bits. When last
-seen before that, in test 264, SP was near H'FF9B4. Test 313's `JSR` used the stack there, and read its return address back, so some memory answers
-at that address: presumably the board's 1 MB repeats.
+**A constant as the destination seems to write to the last memory address that the CPU used for an operand.** This is
+inferred, not measured directly. Just before each test, the harness stores SP in a variable, `saved_sp`, with
+`SPRD SP, saved_sp`. Only registers are loaded after that, so `saved_sp` is the last address. After the test, the harness loads SP
+from the variable again. So a test that writes to a constant changes the SP that the harness goes back to:
 
-If so, it would account for the crashes:
-- 305, `MOVQD 3, <constant>`, would set SP to 3, and the next push would run off the bottom of memory.
-- 304, `ADDD R0, <constant>`, would set SP to a sum that we don't know.
+| Test | Instruction | Written to `saved_sp` | Result |
+|---|---|---|---|
+| 303 | `MOVD R0, <constant>`, R0 = H'12345678 | H'12345678 | SP = H'345678, after the cut to 24 bits. Some memory answers there, presumably the board's 1 MB repeating, so the tests go on. Test 313 records this SP |
+| 304 | `ADDD R0, <constant>`, R0 = 1 | H'A2A2A3 in the low 24 bits: 1 more than the constant, which is H'A2A2A2A2 | No RAM for the stack: a crash |
+| 305 | `MOVQD 3, <constant>` | 3 | The next push runs off the bottom of memory: a crash |
+
+Tests 301 and 302, `MOVB` and `MOVW`, would change only the low part of SP, which does no harm.
+
+An emulator of the Acorn board was given this rule, and nothing else was changed. It then gave the same results as the board
+in all 377 tests, with 304 and 305 hanging and 4 starts recorded. Before, it differed in test 313 and recorded 3 starts. That shows that the rule is enough to
+explain what we saw, but not that the chip has no other rule that would do the same here. A direct test is planned.
 
 A stray stack would also explain the corrupted screen. The damaged file could come from either crash, or from a
 BREAK during a save. Its length alone was enough for the probe to say it was "not from this build".
 
-`MOVB` and `MOVW` to a constant ran without visible harm. The instruction stream was unchanged in all three.
+The constant itself, in the instruction stream, was unchanged after `MOVB`, `MOVW` and `MOVD`.
 
 ## Behaviour: the answers
 
@@ -83,7 +91,7 @@ zero does on this revision (PROBE4). Nothing trapped.
 
 | Case | What happened |
 |---|---|
-| A constant as the destination | May write SP (above): not confirmed |
+| A constant as the destination | Seems to write to the last memory address used for an operand (above): inferred |
 | `ADDR <constant>, R1` | R1 = the address of the byte after the instruction |
 | `ADDR R2, R1` | R1 = the contents of R2 |
 | `JUMP R3`, `JSR R3` | Jump to the address in R3 |

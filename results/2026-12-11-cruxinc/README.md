@@ -12,6 +12,8 @@ FPU, and free memory from &100 to &FF9BC (a 1 MB board). Received 2026-12-11 as 
 - Clock: the crystal is marked 12 MHz (from the tester, via the user, 2026-12-14). The TCU
   halves it, so the CPU and FPU clock (CTTL) is the nominal 6 MHz.
 - MMU: none (from the tester, via the user, 2026-12-14; the configuration switches, H'1, agree).
+- Files: saved to an Econet file server, an Acorn A5000 running RISC OS (from the user, 2026-12-19, as what the tester
+  will have used; not recorded run by run).
 
 `uv run ns32k-probe report results/2026-12-11-cruxinc/RESULTS`
 
