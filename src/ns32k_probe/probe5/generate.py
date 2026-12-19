@@ -23,18 +23,18 @@ def _data(filename: str):
     return resources.files("ns32k_probe").joinpath("data", filename)
 
 
-def host_code() -> bytes:
-    """tubehost.6502, assembled by beebasm, which must be on the PATH."""
+def host_code(source_filename: str = "tubehost.6502") -> bytes:
+    """A probe's BBC half, assembled by beebasm, which must be on the PATH."""
     with tempfile.TemporaryDirectory() as work_dirpath, \
-            resources.as_file(_data("tubehost.6502")) as source_filepath:
+            resources.as_file(_data(source_filename)) as source_filepath:
         output_filepath = Path(work_dirpath) / "tubehost"
         try:
             run = subprocess.run(["beebasm", "-i", str(source_filepath), "-o", str(output_filepath)],
                                  cwd=work_dirpath, capture_output=True, text=True)
         except FileNotFoundError:
-            raise HostBuildError("PROBE5 needs beebasm, to assemble its BBC half") from None
+            raise HostBuildError("PROBE5 and PROBEA need beebasm, to assemble their BBC halves") from None
         if run.returncode or not output_filepath.exists():
-            raise HostBuildError(f"beebasm failed on tubehost.6502:\n{run.stdout}{run.stderr}")
+            raise HostBuildError(f"beebasm failed on {source_filename}:\n{run.stdout}{run.stderr}")
         return output_filepath.read_bytes()
 
 

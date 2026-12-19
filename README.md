@@ -33,8 +33,11 @@ The programs are assembled with **[panasm](https://github.com/rob-smallshire/pan
 | `PROBE5` | How fast the Tube is. This is about Acorn's board and not the chip | 5 minutes | 5 minutes | `RESULT5` |
 | `PROBE6` | Behaviour again: 377 more cases, some of them dangerous to the program but not to the machine | 5 minutes | 25 minutes | `RESULT6` |
 | `PROBE7` | Times of everything that was left | 30 minutes | 90 minutes or more | `RESULT7` |
+| `PROBE8` | Behaviour that was still open: 355 more cases, the last few of them dangerous to the program | 5 minutes | 30 minutes | `RESULT8` |
+| `PROBE9` | Times that were still open | 10 minutes | 30 minutes | `RESULT9` |
+| `PROBEA` | How long interrupts take | 1 minute | 2 minutes | `RESULTA` |
 
-PROBE7's times, and those from floppy disc, are estimates. If you only have a few minutes, run `PROBE` and `PROBE4`.
+PROBE7's to PROBEA's times, and those from floppy disc, are estimates. PROBE8, PROBE9 and PROBEA haven't run on a real board yet. If you only have a few minutes, run `PROBE` and `PROBE4`.
 
 ## What you need
 
@@ -59,7 +62,8 @@ so give `--cpu-hz 8000000` when you make the report.
 | `probe.ssd` | A disc for Acorn DFS (80 tracks, single-sided, 200 KB) |
 | `probe.zip` | An Econet file server |
 
-The others are `probe2.adl`, `probe2.ssd`, `probe2.zip` and so on.
+The others are `probe2.adl`, `probe2.ssd`, `probe2.zip` and so on. `proball.adl` and `proball.zip` hold PROBE8, PROBE9 and PROBEA together,
+and `*EXEC PROBALL` runs all three.
 
 **2. Copy it to the machine.**
 
@@ -132,7 +136,7 @@ uv run ns32k-probe conform                     # and CONFORM
 ```
 
 uv installs panasm, and the [oaknut](https://pypi.org/project/oaknut-adfs/) packages that write the discs.
-PROBE5 has a half that runs on the BBC's own 6502, so it also needs [BeebAsm](https://github.com/stardot/beebasm) on the PATH.
+PROBE5 and PROBEA have a half that runs on the BBC's own 6502, so they also need [BeebAsm](https://github.com/stardot/beebasm) on the PATH.
 
 **What ran is what is here.** PROBE4, PROBE6 and PROBE7 built from this source are identical, byte for byte, to the programs that ran on the real machine,
 and [a test](tests/test_reproducible.py) makes sure of it. PROBE2 and PROBE3 have been improved since. The programs that ran are kept beside their results, as

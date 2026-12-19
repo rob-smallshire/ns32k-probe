@@ -62,7 +62,8 @@ def test_every_question_is_asked():
     from pathlib import Path
     questions = (Path(__file__).parent.parent / "QUESTIONS.md").read_text()
     groups = {g.name for g in GROUPS}
-    asked = [line.split("|") for line in questions.splitlines() if line.startswith("| B")]
+    asked = [line.split("|") for line in questions.splitlines() if line.startswith("| B")
+             and "PROBE8" not in line.split("|")[-2]]
     assert len(asked) >= 12
     for cells in asked:
         names = {n.strip() for n in cells[-2].replace(";", ",").split(",")}

@@ -28,12 +28,25 @@ class Generated:
     suite_hash: int
 
 
+# harness.s itself must not change, or PROBE and PROBE6 could no longer be rebuilt as they ran.
+_USER_MODE_CHANGES = (
+    ("h_fpu:  MOVB    3, cap_trap\n", "h_fpu:  MOVB    3, cap_trap\n        SFSR    cap_fsr\n"),
+    ("        MOVD    resume_pc, 0(SP)\n",
+     "        MOVD    resume_pc, 0(SP)\n        BICB    1, 7(SP)                ; back to supervisor mode\n"),
+)
+
+
 def harness_text(program: Program = PROBE) -> str:
     """harness.s with the program's names in place of its {{...}} placeholders."""
     text = resources.files("ns32k_probe").joinpath("data", "harness.s").read_text()
     for key, value in (("RESULTS", program.results_name), ("RUN", program.progress_name),
                        ("MAGIC", program.magic.decode())):
         text = text.replace("{{" + key + "}}", value)
+    if program.user_mode:
+        for old, new in _USER_MODE_CHANGES:
+            if text.count(old) != 1:
+                raise ValueError(f"harness.s doesn't have one line {old.strip()!r}")
+            text = text.replace(old, new)
     return text
 
 

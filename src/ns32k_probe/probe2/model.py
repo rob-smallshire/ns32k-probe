@@ -1,5 +1,5 @@
 """The timing catalogue: cases (kernels), and the measurements, sweeps and checks made with
-them. PROBE2 to PROBE4 and PROBE7 share it, and the harness; each has its own catalogue and file
+them. PROBE2 to PROBE4, PROBE7 and PROBE9 share it, and the harness; each has its own catalogue and file
 names."""
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ UNROLL = 8                      # bodies a loop, unless a case says otherwise
 
 @dataclass(frozen=True)
 class Probe:
-    """A timing probe's identity: PROBE2, PROBE3, PROBE4 or PROBE7."""
+    """A timing probe's identity: PROBE2, PROBE3, PROBE4, PROBE7 or PROBE9."""
 
     number: int
     offset_size: str = "W"
@@ -55,7 +55,8 @@ PROBE2 = Probe(2)
 PROBE3 = Probe(3)
 PROBE4 = Probe(4)
 PROBE7 = Probe(7, offset_size="D")
-PROBES = {p.magic: p for p in (PROBE2, PROBE3, PROBE4, PROBE7)}
+PROBE9 = Probe(9, offset_size="D")
+PROBES = {p.magic: p for p in (PROBE2, PROBE3, PROBE4, PROBE7, PROBE9)}
 FPU_NONE, FPU_SINGLE, FPU_LONG = 0, 1, 2
 
 

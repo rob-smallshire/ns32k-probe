@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from ns32k_probe.generate import generate
-from ns32k_probe.model import FLAGS, PROBE, TRAPS, Program
+from ns32k_probe.model import FLAGS, PROBE, PROBE8, TRAPS, Program
 from ns32k_probe.results import Record, Results, ResultsError, judge
 
 MARKS = {"as expected": ".", "different": "x", "observed": "?", "hung": "H", "not run": "-"}
@@ -13,9 +13,11 @@ FLAG_ORDER = ("N", "Z", "F", "L", "T", "C")
 
 
 def catalogue(program: Program):
-    """The present test groups of PROBE or PROBE6."""
+    """The present test groups of a behaviour probe."""
     if program is PROBE:
         from ns32k_probe.suite import GROUPS
+    elif program is PROBE8:
+        from ns32k_probe.suite8 import GROUPS
     else:
         from ns32k_probe.suite6 import GROUPS
     return GROUPS
@@ -66,6 +68,8 @@ def _describe(test: dict, record: Record) -> list[str]:
     if test["fpu"] and record.status == 2:
         lines.append("F0-F7 " + " ".join(f"{f:08X}" for f in record.f_registers)
                      + f"  FSR {record.fsr:08X}")
+    elif test["fpu"] and record.trap == "FPU" and record.fsr:
+        lines.append(f"FSR {record.fsr:08X} after the trap")
     return lines
 
 

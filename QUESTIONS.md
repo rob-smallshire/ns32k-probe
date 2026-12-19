@@ -1,4 +1,4 @@
-# Questions for PROBE6 and PROBE7
+# Questions for the probes
 
 These were collected while writing the ns32000-guide site, and from earlier runs. PROBE6 asks the B
 questions, and PROBE7 the T and P ones. The last column names the group of tests that asks each. Some
@@ -6,6 +6,8 @@ of PROBE6's tests came up later and have no number here: the `edges` and `errata
 
 Both ran on real hardware on 2026-12-17. The answers are in
 [the findings](results/2026-12-17-cruxinc/20261217-cruxinc-probe6-probe7-findings.md).
+
+PROBE8 asks B13 to B22, PROBE9 T11 to T18, and PROBEA T19 to T21. They haven't run on real hardware yet.
 
 Add new questions at the end of a table, with `-` in the last column until a probe asks them.
 
@@ -27,6 +29,16 @@ The timings marked "assumed" are ones the timing model or the guide already reli
 | B10 | Undefined operations inside valid formats, and format 12 | One encoding of each, expecting Trap (UND) | OI-4 | undefined, undef-fpu |
 | B11 | Immediate mode for an operand that is written | `MOVB R0, <immediate>`: trap, or discarded? | OI-11, guide, immediate | operands |
 | B12 | What do shifts and rotations give when the count is as long as the operand, or longer? `ASHD` by -32 was as quick as by 0, so perhaps it does nothing | `ASHi`, `LSHi` and `ROTi` at each length, by ±length, ±(length + 1), ±32, ±64, 127 and -128 | Guide, ASHi; ISR 3-16 | shifts; PROBE7 shifts |
+| B13 | What does `CHECKi` leave when a number or a bound is negative, and when the number is out of bounds? | `CHECKB` and `CHECKW` with bounds of mixed signs, and both negative; `CHECKD` to compare | CONFORM, guide | PROBE8 check |
+| B14 | Does `DEIi` still give the bits of a shift-and-subtract divider when the quotient is more than one bit too long? | Divisors in the upper half of their range, and high halves at least twice the divisor | PROBE6 | PROBE8 division |
+| B15 | `FFSi` with a start beyond the operand | Starts up to 255, with bit 0 set and with every bit set | Guide, FFSi | PROBE8 ffs |
+| B16 | Which conversions by `TRUNCfi` set the inexact flag? `TRUNC` of -0.75 in mode 0 didn't | 32 numbers in all four modes, single and double; IEN set; `ROUNDfi` and `FLOORfi` to compare | CONFORM | PROBE8 trunc, round |
+| B17 | `MOVLF` of every kind of reserved operand, and at the ends of the single range | NaNs, infinities, denormalized numbers with UEN clear and set, 2^128, 2^-126 and just beside them | CONFORM | PROBE8 movlf |
+| B18 | Do SP, FP, SB and INTBASE keep their top byte? | `LPRD`, `SPRD` and `ADDR` with a top byte of H'5A | OI-19 | PROBE8 widths |
+| B19 | `MOVSUi` and `MOVUSi` in user mode, and with registers. `MOVSUB` copied and didn't trap; `MOVUSD` did | All six, in user and supervisor mode, with flags clear and set | CONFORM | PROBE8 user, spaces |
+| B20 | `BICPSRD` and `BISPSRD` in user mode | A few flags, and the U flag | Guide, BICPSRi | PROBE8 user |
+| B21 | The MMU's instructions in user mode without an MMU: ILL or UND? | One of each | ISR notes | PROBE8 user |
+| B22 | Does a write to a constant go to the last address used for data, and which accesses set that address? | Set it with a read, a write, a push, a pop, `BSR`, `ADDR` and others, then write to a constant | PROBE6 | PROBE8 constant, const-tos, const-index |
 
 ## Timing: never measured
 
@@ -42,6 +54,13 @@ The timings marked "assumed" are ones the timing model or the guide already reli
 | T8 | `CXPD`, and a call through a second module | | ISR B-7 | calls |
 | T9 | Traps: `SVC`, `FLAG`, `BPT`, DVZ, UND, with `RETT` | Pandora's vectors must be borrowed | ISR B-5 to B-10 | traps |
 | T10 | `MOVSUi`, `MOVUSi` | They should work without an MMU, from supervisor mode, with both spaces the same | Guide, MOVSUi | system; PROBE6 edges |
+| T11 | The trace trap; entry to a trap without its `RETT`; `RETT` and `RETI` alone | Handlers that leave by a branch, and frames made by hand | Cost model | PROBE9 traps |
+| T12 | `SETCFG`, and format 7 with the undefined length | | Cost model | PROBE9 others |
+| T13 | Why does each read of the Tube cost about 2 clocks more than one of memory, and do writes? | The same instructions on RAM, the ROM, the links and the Tube | PROBE5 | PROBE9 tube |
+| T16 | `ROUNDfi`, `TRUNCfi` and `FLOORfi` of 0.0 | | Timing model | PROBE9 float |
+| T19 | Entry to an NMI and an INT | The BBC interrupts at fixed times, and the 32016 counts what it gets done | PROBE5 | PROBEA |
+| T20 | Is a second NMI taken before the first handler's `RETT`? | Three NMIs during one long handler | PROBE5 | PROBEA |
+| T21 | `WAIT` | Only that it ends at each interrupt: `WAIT` itself has no time to measure | Cost model | PROBEA |
 
 ## Timing: measured only in part
 
@@ -72,8 +91,13 @@ The timings marked "assumed" are ones the timing model or the guide already reli
 | P23 | `ADDPi`, `SUBPi`, `INDEXi` and `CHECKi` with operands in memory, and `INDEXB` and `INDEXW` | Guide, INDEX | bits |
 | P24 | `MOVFL`, `MOVLF`, `NEGf`, `ABSf`, `ROUNDfi`, `FLOORfi`, `LFSR` and `SFSR` with operands in memory; `MOVif` to double precision | Guide, floating-point speed | float |
 | P25 | Why `ADDF` to a memory destination takes 5 to 7 clocks more than the model (43 and 49 measured, over registers) | Guide, floating-point speed | float |
+| T14 | Does `CHECKi` read the lower bound when the number is above the upper one? The timing fits either | Bounds at every alignment, which makes a read dearer | Timing model | PROBE9 check |
+| T15 | `IBITi`, `SBITi` and `CBITi` in memory. The model's times for the last two fit anywhere from -6 to 1 clocks | Each alone, and before an instruction that leaves the bus idle | CONFORM | PROBE9 bits |
+| T17 | P25 again: `ADDF` to memory, with and without time to spare after it | | PROBE7 | PROBE9 float |
+| T18 | P12 again: the guide's loop at each alignment, and in pieces; and P11's rule on a fresh sample | | PROBE7 | PROBE9 loops, divide |
 
 ## Not for this board
 
 - The overflow trap and the V flag need an NS32532, NS32GX32 or NS32GX320.
+- `DIA` stops the processor until it is reset, so it can't be timed.
 - The MMU instructions need an NS32082 fitted, which Elliot has decided against.

@@ -11,7 +11,7 @@ from panasm.diagnostics import DiagnosticSink, Severity
 from panasm.output import format_listing, write_binary, write_disc, write_inf, write_zip
 
 from ns32k_probe.generate import data_dirpath, generate
-from ns32k_probe.model import PROBE, PROBE6, Group, Program
+from ns32k_probe.model import PROBE, PROBE6, PROBE8, Group, Program
 from ns32k_probe.suite import GROUPS
 
 
@@ -69,6 +69,12 @@ def build6(output_dirpath: Path, *, only: set[str] | None = None) -> Built:
     """PROBE6, the second behaviour probe. `only` keeps just the named groups, for trial runs."""
     from ns32k_probe.suite6 import GROUPS as GROUPS6
     return build(output_dirpath, program=PROBE6, groups=tuple(g for g in GROUPS6 if only is None or g.name in only))
+
+
+def build8(output_dirpath: Path, *, only: set[str] | None = None) -> Built:
+    """PROBE8, the third behaviour probe. `only` keeps just the named groups, for trial runs."""
+    from ns32k_probe.suite8 import GROUPS as GROUPS8
+    return build(output_dirpath, program=PROBE8, groups=tuple(g for g in GROUPS8 if only is None or g.name in only))
 
 
 def write_ssd(ssd_filepath: Path, image: bytes, load: int, exec_address: int, *,
@@ -142,6 +148,42 @@ def build7(output_dirpath: Path, *, only: set[str] | None = None) -> Built2:
     from ns32k_probe.probe2.model import PROBE7
     from ns32k_probe.probe2.suite7 import CASES, GROUPS as GROUPS7
     return build_timing(output_dirpath, PROBE7, CASES, GROUPS7, only=only)
+
+
+def build9(output_dirpath: Path, *, only: set[str] | None = None) -> Built2:
+    """PROBE9: the timings that go with PROBE8. `only` keeps just the named groups, for trial runs."""
+    from ns32k_probe.probe2.model import PROBE9
+    from ns32k_probe.probe2.suite9 import CASES, GROUPS as GROUPS9
+    return build_timing(output_dirpath, PROBE9, CASES, GROUPS9, only=only)
+
+
+def build_a(output_dirpath: Path) -> Built2:
+    """PROBEA: the time that interrupts take."""
+    from ns32k_probe.probe5.generate import HostBuildError
+    from ns32k_probe.probea.generate import generate as generate_a
+
+    output_dirpath.mkdir(parents=True, exist_ok=True)
+    try:
+        source, manifest = generate_a()
+    except HostBuildError as exc:
+        raise BuildError(str(exc)) from None
+    source_filepath = output_dirpath / "probea.s"
+    source_filepath.write_text(source)
+    return _package(output_dirpath, "PROBEA", "A", _assemble(source_filepath), manifest, 60.0)
+
+
+#: PROBE8's questions need three programs. This runs them in turn.
+TOGETHER = ("PROBE8", "PROBE9", "PROBEA")
+
+
+def package_together(output_dirpath: Path, builds: list[Built | Built2]) -> tuple[Path, Path]:
+    """A ZIP and an ADFS disc that hold several built probes, and PROBALL, a command file that runs them all."""
+    files = [(b.binary_filepath.name, b.binary_filepath.read_bytes(), 0x1000, 0x1000) for b in builds]
+    files.append(("PROBALL", "".join(f"*{name}\r" for name, *_ in files).encode("ascii"), 0, 0))
+    zip_filepath, disc_filepath = output_dirpath / "proball.zip", output_dirpath / "proball.adl"
+    write_zip(zip_filepath, files, new=True)
+    write_disc(disc_filepath, files, title="PROBES 8 9 A", new=True)
+    return zip_filepath, disc_filepath
 
 
 @dataclass(frozen=True)
@@ -223,7 +265,7 @@ def build_timing(output_dirpath: Path, probe, cases, groups, *, only: set[str] |
                     estimated_seconds(generated.manifest, cases))
 
 
-def _package(output_dirpath: Path, name: str, number: int, assembly, manifest: dict,
+def _package(output_dirpath: Path, name: str, number: int | str, assembly, manifest: dict,
              seconds: float) -> Built2:
     """A probe's program, discs, ZIP and manifest."""
     stem = name.lower()

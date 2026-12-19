@@ -3,7 +3,7 @@
 ```sh
 uv sync
 uv run ns32k-probe build              # writes build/probe.adl, probe.ssd, probe.zip, PROBE, manifest,
-                                      # and the same for PROBE2 to PROBE7 (probe2.adl, ...,
+                                      # and the same for PROBE2 to PROBE9 and PROBEA (probe2.adl, ...,
                                       # manifest2-HASH.json; and so on)
 uv run ns32k-probe conform            # writes CONFORM: conf1.ssd to conf5.ssd, conform.adl, conform.zip
 uv run ns32k-probe report run.adl      # an ADFS or DFS disc image, a ZIP, or a RESULTS or
@@ -22,7 +22,7 @@ build that has been sent out.
 
 `tools/bem-run.sh DISC [SECONDS [PROGRAM]]` runs a disc in a private copy of B-Em (BBC Master
 128 with the 32016, sound off), so that a build can be checked before it is sent; give
-`PROBE2` to `PROBE7` as the program, and enough seconds, for the others.
+`PROBE2` to `PROBE9`, or `PROBEA`, as the program, and enough seconds, for the others.
 `build2(..., only={"method"})` to `build7(..., only={"traps"})` in `build.py` make a probe of just the
 named groups, for quick trials.
 
@@ -33,7 +33,7 @@ when the program ends, and copies files off the disc.
 
 ## How it works
 
-`ns32k_probe/suite.py` defines PROBE's tests, and `suite6.py` PROBE6's. Each has panasm code, the registers, flags and
+`ns32k_probe/suite.py` defines PROBE's tests, `suite6.py` PROBE6's, and `suite8.py` PROBE8's. Each has panasm code, the registers, flags and
 32-byte sandbox it starts with, and, where a source defines the answer, what should happen.
 `generate.py` turns them into panasm source around the fixed harness, `data/harness.s`, and
 `build.py` assembles it with panasm and writes the discs and ZIP with oaknut.
@@ -44,7 +44,7 @@ the code, and records the registers, the PSR, any trap (with its PC and PSR), th
 for FPU tests, the F registers and FSR. Before each test it saves the test's number in
 `RUNNING`; after each group it saves `RESULTS`. A later run that finds an unfinished
 `RESULTS` of the same build loads it, skips the tests already done, and marks the one named in
-`RUNNING` as hung. (PROBE6 uses `RESULT6` and `RUN6`.) The names have at most seven characters, so that DFS can hold them.
+`RUNNING` as hung. (PROBE6 uses `RESULT6` and `RUN6`, and PROBE8 `RESULT8` and `RUN8`.) The names have at most seven characters, so that DFS can hold them.
 
 The layout of `RESULTS` is described at the top of `data/harness.s` and read by `results.py`.
 

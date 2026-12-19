@@ -1,0 +1,115 @@
+\ interrupthost.6502: the BBC's half of PROBEA, which interrupts the 32016 at fixed times.
+\
+\ The 32016 half (interrupts.s) loads this at &2000 and starts it with "*LINE T", as PROBE5 does: see
+\ tubehost.6502 for how. A session is one repetition of a row. The 32016 sends four parameters; this sends
+\ ACK. The 32016 sends READY; this sends GO, waits for it to be taken, and runs a window: a first
+\ interrupt, then 256 * blocks slots of 100 us, with an interrupt in every `every`th slot (0 means 256), then
+\ a last. The window is equally long whatever `every` is. Then this sends 'S', the
+\ 32016 replies, and this puts the Tube back as it was.
+\
+\ The byte that comes with an interrupt says which it is: 1 the first, 0 one of the slots, 2 the last.
+
+USERV = &0200
+S1 = &FEE0 : D1 = &FEE1 : S2 = &FEE2 : D2 = &FEE3 : D3 = &FEE5
+
+ORG &70
+.ptr        SKIP 2
+.params
+.flag       SKIP 1              \ the Tube flag to set: &88 M, for NMIs, or &82 I, for INTs
+.data       SKIP 1              \ low byte of the register to write: &E5 or &E1
+.every      SKIP 1
+.blocks     SKIP 1
+.flags      SKIP 1              \ the Tube's flags as found
+.count      SKIP 1
+.blocks_left SKIP 1
+
+ORG &2000
+.begin
+.old_userv  EQUW 0              \ filled in by interrupts.s
+\ &2002
+.userv
+        CMP #1 : BEQ line
+        JMP (old_userv)
+.line
+        STX ptr : STY ptr+1
+        LDY #0 : LDA (ptr),Y
+        CMP #'T' : BEQ session
+        RTS
+
+.session
+        PHP : SEI : CLD
+        LDA #&7F : JSR send     \ the answer to *LINE: Pandora returns to interrupts.s
+        LDX #0
+.get_params
+        JSR receive : STA params,X
+        INX : CPX #4 : BNE get_params
+        LDA data : STA first+1 : STA fire+1 : STA last+1 : STA three+1
+        LDA S1 : AND #&1F : STA flags
+        LDA #&1E : STA S1       \ no interrupts in the 32016, one-byte register 3
+        BIT D3 : BIT D3         \ empty register 3 towards the BBC
+        LDA #'A' : JSR send
+        JSR receive             \ READY: the 32016 has put a byte there, so that M causes no NMI
+        LDA flag : STA S1
+        LDA blocks : STA blocks_left
+        LDA #'G' : JSR send
+.taken  BIT S2 : BVC taken
+        LDX #100 : JSR wait     \ until the 32016 is in its loop
+        LDA blocks : BNE window
+        JMP nested
+.window
+
+        LDA every : STA count
+        LDY #0
+        LDA #1
+.first  STA D1
+        JMP slot
+
+ALIGN &100                      \ no branch below may cross a page
+.slot                           \ 200 cycles, or 100 us, either way
+        NOP : NOP               \ 4
+        LDX #34                 \ 2
+.delay  DEX : BNE delay         \ 34 * 5 - 1 = 169
+        DEC count               \ 5
+        BEQ due                 \ 2, or 3 if taken
+        STA dummy               \ 4
+        LDA every               \ 3
+        LDA every               \ 3
+        JMP next                \ 3: 15 with the BEQ
+.due    LDA #0                  \ 2
+.fire   STA D1                  \ 4
+        LDA every               \ 3
+        STA count               \ 3: 15 with the BEQ
+.next   DEY : BNE slot          \ 2 + 3
+        DEC blocks_left
+        BNE slot
+        LDX #34                 \ the last interrupt stands clear of the last slot's
+.gap    DEX : BNE gap
+        LDA #2
+.last   STA D1
+
+.finish
+        LDA #'S' : JSR send
+        JSR receive             \ the 32016 has finished, and left a byte in register 3
+        LDA #&0E : STA S1
+        LDA flags : ORA #&80 : STA S1
+        PLP
+        RTS
+
+\ blocks = 0: three interrupts, about 40 us apart.
+.nested
+        LDY #3
+.another
+        LDA #0
+.three  STA D1
+        LDX #14 : JSR wait
+        DEY : BNE another
+        JMP finish
+
+\ About 5 X + 12 cycles.
+.wait   DEX : BNE wait : RTS
+
+.send   BIT S2 : BVC send : STA D2 : RTS
+.receive BIT S2 : BPL receive : LDA D2 : RTS
+.dummy  EQUB 0
+.end
+SAVE begin, end

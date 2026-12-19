@@ -268,3 +268,68 @@ The `traps` group points the processor's own dispatch table at short handlers wh
 interrupts off, and then gives Pandora its table back. So the times are the processor's, without Pandora's.
 
 The catalogue is in `ns32k_probe/probe2/suite7.py`, and each build writes `manifest7-HASH.json`.
+
+## PROBE8: behaviour, third round
+
+PROBE8 is PROBE6 again, with 355 tests of what CONFORM and PROBE6 left open ([QUESTIONS.md](../QUESTIONS.md), B13 to
+B22):
+
+| Group | Asks |
+|---|---|
+| `basics` | Controls with known results |
+| `check` | What `CHECK` leaves, with negative numbers and bounds |
+| `division` | What `DEI` leaves if the quotient is more than one bit too long |
+| `ffs` | `FFS` from a bit beyond the operand |
+| `trunc`, `round` | Which conversions set the inexact flag, in each rounding mode. Each test converts eight numbers |
+| `movlf` | `MOVLF` of NaNs, infinities and denormalized numbers, and at the ends of the single range |
+| `widths` | How many bits SP, FP, SB and INTBASE keep |
+| `user` | `MOVSU`, `MOVUS` and others in user mode. `BPT` brings a test back, so a trap of `BPT` means that the instruction didn't trap |
+| `spaces` | `MOVSU` and `MOVUS` with registers as operands |
+| `constant`, `const-tos`, `const-index` | Where a write to a constant goes |
+
+**Running it** is like running PROBE, with `PROBE8` as the program:
+- the discs are `probe8.adl` and `probe8.ssd`, and the ZIP is `probe8.zip`;
+- the files it writes are `RESULT8` and `RUN8`.
+
+It should take about five minutes, saving to an Econet file server. From a floppy disc, allow half an hour. Nearly every mark
+is `?` or `t`. An `x` is a surprise.
+
+**It may stop,** most likely in the last three groups. As with PROBE6, press BREAK and run it again. In PROBE6 such writes
+went to the program's own copy of SP, and crashed it. These tests aim them elsewhere, and put SP back afterwards.
+
+The catalogue is in `ns32k_probe/suite8.py`, and each build writes `manifest8-HASH.json`.
+
+## PROBE9: timings, third round
+
+PROBE9 uses PROBE7's program for 274 more rows (T11 to T18): traps and `RETT` each on its own, the trace trap, the same
+instructions on RAM, the ROM, the links and the Tube, `CHECK` with its bounds at every alignment, bits in memory,
+conversions of zero, and the guide's loop over an array in pieces.
+
+**Running it** is the same as PROBE7. The discs are `probe9.adl` and `probe9.ssd`, the ZIP is `probe9.zip`, and it writes
+`RESULT9` and `RUN9`. It should take under ten minutes on a 6 MHz board saving to an Econet file server.
+
+The catalogue is in `ns32k_probe/probe2/suite9.py`, and each build writes `manifest9-HASH.json`.
+
+## PROBEA: interrupts
+
+PROBEA times NMIs and INTs. Like PROBE5 it has a program at each end: `data/interrupts.s` on the 32016, and
+`data/interrupthost.6502`, which it loads at &2000 in the BBC. (The A stands for 10: DFS names have at most seven characters,
+which `RESULT10` would exceed.)
+
+The BBC interrupts at times fixed by its own instructions: a first time, then in some of 1,024 slots of 100 µs, then a last
+time. Meanwhile the 32016 counts passes of a short loop. The window is the same length however many interrupts come, so the
+passes lost are their cost. The report solves for the clocks in a pass and in an interrupt together.
+
+**Running it** is like PROBE5. The discs are `probea.adl` and `probea.ssd`, the ZIP is `probea.zip`, and the only file it
+writes is `RESULTA`. It takes about a minute. The BBC's interrupts are off during each test, so **its clock loses time**.
+
+**If nothing new appears for a minute**, press BREAK and run it again. It marks the test that stopped it as hung, and goes on.
+`WAIT` comes last, because a lost interrupt would leave it waiting. An `x` means that an interrupt never came.
+
+Building it needs `beebasm` on the PATH. The catalogue is in `ns32k_probe/probea/suite.py`, and each build writes
+`manifestA-HASH.json`.
+
+## The three together
+
+`proball.zip` and `proball.adl` hold PROBE8, PROBE9 and PROBEA, and a command file, `PROBALL`, that runs them in turn:
+`*EXEC PROBALL`. If one of them stops and needs BREAK, run that program again by name, and then those after it.

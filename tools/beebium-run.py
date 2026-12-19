@@ -37,6 +37,7 @@ def main() -> None:
     parser.add_argument("--seconds", type=float, default=1200, help="emulated seconds to allow")
     parser.add_argument("--quiet-seconds", type=float, default=60,
                         help="emulated seconds without a change on the screen that mean it has hung")
+    parser.add_argument("--raw", action="store_true", help="copy each FILE as it is: otherwise CR becomes LF")
     parser.add_argument("--png", dest="png_filepath", type=Path)
     arguments = parser.parse_args()
     with tempfile.TemporaryDirectory() as work_dirpath:
@@ -71,7 +72,8 @@ def main() -> None:
                 bbc.video.capture_frame().save_png(arguments.png_filepath)
         disc = disc_filepath.read_bytes()
     for name in arguments.names:
-        (arguments.output_dirpath / name).write_bytes(read_dfs_file(disc, name).replace(b"\r", b"\n"))
+        (arguments.output_dirpath / name).write_bytes(
+            read_dfs_file(disc, name) if arguments.raw else read_dfs_file(disc, name).replace(b"\r", b"\n"))
 
 
 if __name__ == "__main__":

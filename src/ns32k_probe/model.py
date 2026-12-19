@@ -32,6 +32,8 @@ class Program:
     progress_name: str
     magic: bytes
     title: str
+    user_mode: bool = False
+    """The harness copes with tests that trap in user mode, and keeps the FSR after Trap (FPU)."""
 
     def manifest_filename(self, suite_hash: int) -> str:
         """manifest-HASH.json for PROBE, and manifest6-HASH.json for PROBE6."""
@@ -40,7 +42,8 @@ class Program:
 
 PROBE = Program("PROBE", "RESULTS", "RUNNING", MAGIC, "NS32000 probe")
 PROBE6 = Program("PROBE6", "RESULT6", "RUN6", b"NSP6", "NS32000 behaviour probe (PROBE6)")
-PROGRAMS = {p.magic: p for p in (PROBE, PROBE6)}
+PROBE8 = Program("PROBE8", "RESULT8", "RUN8", b"NSP8", "NS32000 behaviour probe (PROBE8)", user_mode=True)
+PROGRAMS = {p.magic: p for p in (PROBE, PROBE6, PROBE8)}
 
 STATUS_NOT_RUN, STATUS_DONE, STATUS_TRAPPED, STATUS_HUNG = 0, 2, 3, 4
 
