@@ -5,6 +5,7 @@ uv sync
 uv run ns32k-probe build              # writes build/probe.adl, probe.ssd, probe.zip, PROBE, manifest,
                                       # and the same for PROBE2 to PROBE7 (probe2.adl, ...,
                                       # manifest2-HASH.json; and so on)
+uv run ns32k-probe conform            # writes CONFORM: conf1.ssd to conf5.ssd, conform.adl, conform.zip
 uv run ns32k-probe report run.adl      # an ADFS or DFS disc image, a ZIP, or a RESULTS or
                                       # RESULT2 to RESULT7 file
 uv run ns32k-probe compare hardware.adl emulator.adl
@@ -24,6 +25,11 @@ build that has been sent out.
 `PROBE2` to `PROBE7` as the program, and enough seconds, for the others.
 `build2(..., only={"method"})` to `build7(..., only={"traps"})` in `build.py` make a probe of just the
 named groups, for quick trials.
+
+`tools/beebium-run.py DISC COMMAND [FILE ...]` does the same in Beebium: it types the command at Pandora's prompt, prints the screen
+when the program ends, and copies files off the disc.
+
+[CONFORM](conform.md#how-it-is-made) is separate from the probes, and has a page of its own.
 
 ## How it works
 
@@ -49,7 +55,7 @@ uv run bump-my-version bump patch      # or minor, or major: edits the version, 
 git push --follow-tags
 ```
 
-Pushing the tag runs `.github/workflows/release.yml`. It runs the tests, builds every probe, and attaches the discs, ZIPs and
+Pushing the tag runs `.github/workflows/release.yml`. It runs the tests, builds every probe and CONFORM, and attaches the discs, ZIPs, catalogues and
 manifests to a GitHub release. Nothing goes to PyPI.
 
 **Keep every build reproducible.** People may send results from any release, and the report needs the manifest of the build that made them.

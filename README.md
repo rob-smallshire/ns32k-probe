@@ -15,6 +15,7 @@ so that anyone can see how they were made, check them, and repeat them.
 | Here | What it is |
 |---|---|
 | [The probes](docs/probes.md) | Seven programs that run on the 32016, and what each one asks |
+| [CONFORM](docs/conform.md) | Five programs that check an emulator, or a board, against what we know: over 1,000 tests that say pass or fail |
 | [The results](results) | What came back from real hardware, byte for byte, with our findings |
 | [The timing model](docs/timing-model.md) | Predicts how long code takes, to within 0.55% on average. It can check an emulator |
 | [Questions](QUESTIONS.md) | What we wanted to know, and what is still open |
@@ -111,10 +112,23 @@ uv run ns32k-probe compare results/2026-12-11-cruxinc/RESULTS yours.adl
 be valuable. [Open an issue](https://github.com/rob-smallshire/ns32k-probe/issues) with the results file attached. Please say what is printed on the
 processor and FPU, including date codes, and what crystal the board has.
 
+## Checking an emulator
+
+**[CONFORM](docs/conform.md)** runs on an emulated 32016 second processor, and says where it differs from the real one:
+
+```
+ 124 D SUBPB R0, R1                                                      [pass]
+ 125 D SUBPB: memory, immediate and stack operands                       [fail]
+```
+
+It covers nearly every instruction, the addressing modes, flags, traps and floating point, and the quirks and timings that we measured. It can log the details of each failure to a file. It should
+also pass on a real board, though it hasn't run on one yet.
+
 ## Building the probes
 
 ```sh
-uv run ns32k-probe build                       # writes everything to build/
+uv run ns32k-probe build                       # writes the probes to build/
+uv run ns32k-probe conform                     # and CONFORM
 ```
 
 uv installs panasm, and the [oaknut](https://pypi.org/project/oaknut-adfs/) packages that write the discs.

@@ -72,7 +72,7 @@ def build6(output_dirpath: Path, *, only: set[str] | None = None) -> Built:
 
 
 def write_ssd(ssd_filepath: Path, image: bytes, load: int, exec_address: int, *,
-              name: str) -> None:
+              name: str, title: str = "NS32K PROBE", boot: str | None = None) -> None:
     """An 80-track single-sided Acorn DFS image holding the program `name` and a !BOOT that runs it.
     DFS keeps 18-bit addresses: &1000 fits. Its names have at most seven characters, which
     is why the harness's files are RESULTS and RUNNING."""
@@ -81,9 +81,9 @@ def write_ssd(ssd_filepath: Path, image: bytes, load: int, exec_address: int, *,
 
     if ssd_filepath.exists():
         ssd_filepath.unlink()
-    with DFS.create_file(ssd_filepath, ACORN_DFS_80T_SINGLE_SIDED, title="NS32K PROBE") as dfs:
+    with DFS.create_file(ssd_filepath, ACORN_DFS_80T_SINGLE_SIDED, title=title) as dfs:
         (dfs.root / name).write_bytes(image, load_address=load, exec_address=exec_address)
-        (dfs.root / "!BOOT").write_bytes(f"*RUN {name}\r".encode("ascii"))
+        (dfs.root / "!BOOT").write_bytes((boot or f"*RUN {name}\r").encode("ascii"))
         dfs.boot_option = BootOption.EXEC
 
 
@@ -142,6 +142,69 @@ def build7(output_dirpath: Path, *, only: set[str] | None = None) -> Built2:
     from ns32k_probe.probe2.model import PROBE7
     from ns32k_probe.probe2.suite7 import CASES, GROUPS as GROUPS7
     return build_timing(output_dirpath, PROBE7, CASES, GROUPS7, only=only)
+
+
+@dataclass(frozen=True)
+class BuiltConform:
+    """One of CONFORM's programs."""
+
+    name: str
+    title: str
+    binary_filepath: Path
+    ssd_filepath: Path
+    catalogue_filepath: Path
+    size: int
+    build_hash: int
+    test_count: int
+    case_count: int
+
+
+def build_conform(output_dirpath: Path) -> tuple[list[BuiltConform], Path, Path]:
+    """CONFORM: a DFS disc for each program, then one ADFS disc and one ZIP that hold them all."""
+    from ns32k_probe.conform.generate import generate as generate_conform
+    from ns32k_probe.conform.suite import PROGRAMS as CONFORM_PROGRAMS
+
+    output_dirpath.mkdir(parents=True, exist_ok=True)
+    built, files = [], []
+    for name, title, groups in CONFORM_PROGRAMS:
+        generated = generate_conform(groups, name)
+        stem = name.lower()
+        source_filepath = output_dirpath / f"{stem}.s"
+        source_filepath.write_text(generated.source)
+        assembly = _assemble(source_filepath)
+        _check_conform_addresses(assembly)
+        binary_filepath = output_dirpath / name
+        write_binary(assembly, binary_filepath)
+        write_inf(binary_filepath, name, assembly.origin, assembly.entry, len(assembly.image))
+        catalogue_filepath = output_dirpath / f"{stem}.txt"
+        catalogue_filepath.write_text(generated.catalogue)
+        ssd_filepath = output_dirpath / f"{stem}.ssd"
+        write_ssd(ssd_filepath, assembly.image, assembly.origin, assembly.entry, name=name, title="CONFORM",
+                  boot=_conform_command(name))
+        files.append((name, assembly.image, assembly.origin, assembly.entry))
+        built.append(BuiltConform(name, title, binary_filepath, ssd_filepath, catalogue_filepath, len(assembly.image),
+                                  generated.build_hash, generated.test_count, generated.case_count))
+    # A command file that runs them all, each with its log.
+    everything = "".join(_conform_command(name) for name, *_ in CONFORM_PROGRAMS).encode("ascii")
+    files.append(("CONFALL", everything, 0, 0))
+    disc_filepath = output_dirpath / "conform.adl"
+    write_disc(disc_filepath, files, title="CONFORM", new=True)
+    zip_filepath = output_dirpath / "conform.zip"
+    write_zip(zip_filepath, files, new=True)
+    return built, disc_filepath, zip_filepath
+
+
+def _conform_command(name: str) -> str:
+    return f"*{name}\r"
+
+
+def _check_conform_addresses(assembly) -> None:
+    """The tests use numbers for these addresses, and the program's source uses labels."""
+    from ns32k_probe.conform import model
+    for label, address in (("sandbox", model.SANDBOX), ("module1", model.MODULE), ("module2", model.MODULE2),
+                           ("links", model.LINKS), ("translation", model.TRANSLATION)):
+        if assembly.symbols[label].value.num != address:
+            raise BuildError(f"conform.s: {label} isn't at H'{address:X}, where the tests expect it")
 
 
 def build_timing(output_dirpath: Path, probe, cases, groups, *, only: set[str] | None = None) -> Built2:

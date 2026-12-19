@@ -48,6 +48,27 @@ def build_command(output_dirpath):
             click.echo(f"  {filepath}")
 
 
+@main.command("conform")
+@click.option("-o", "--output", "output_dirpath", type=click.Path(file_okay=False, path_type=Path),
+              default=Path("build"), show_default=True, help="Directory for the programs and their discs.")
+def conform_command(output_dirpath):
+    """Build CONFORM, the programs CONF1 and so on that check an emulator, or a board, against the real chips. There is
+    a DFS disc (.ssd) for each program, an ADFS disc (conform.adl) and a ZIP (conform.zip) that hold them all, and a text
+    file for each that says what every test does."""
+    from ns32k_probe.build import BuildError, build_conform
+    try:
+        built, disc_filepath, zip_filepath = build_conform(output_dirpath)
+    except BuildError as exc:
+        click.echo(str(exc), err=True)
+        sys.exit(1)
+    for program in built:
+        click.echo(f"{program.name} build {program.build_hash:08X}: {program.title}. {program.test_count} tests, "
+                   f"{program.case_count} cases, {program.size} bytes")
+        for filepath in (program.ssd_filepath, program.binary_filepath, program.catalogue_filepath):
+            click.echo(f"  {filepath}")
+    click.echo(f"All of them:\n  {disc_filepath}\n  {zip_filepath}")
+
+
 @main.command("report")
 @click.argument("results_filepath", metavar="RESULTS", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @click.option("--manifest", "manifest_filepath", type=click.Path(exists=True, dir_okay=False, path_type=Path),
