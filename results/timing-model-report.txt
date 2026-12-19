@@ -1,6 +1,6 @@
 The timing model against the measurements: CPU clocks for one pass of each loop.
 
-all                2837 rows  mean  0.55%  median  0.16%  within 2%:  92.5%  worst 12.27%
+all                2837 rows  mean  0.55%  median  0.16%  within 2%:  92.6%  worst 12.27%
 
 PROBE2 method        10 rows  mean  0.80%  median  0.11%  within 2%:  80.0%  worst  3.30%
 PROBE2 multiply     125 rows  mean  0.14%  median  0.10%  within 2%: 100.0%  worst  0.41%
@@ -39,7 +39,7 @@ PROBE7 loops         25 rows  mean  2.12%  median  0.79%  within 2%:  60.0%  wor
 PROBE7 frames        19 rows  mean  1.67%  median  1.45%  within 2%:  68.4%  worst  5.92%
 PROBE7 multiply      49 rows  mean  1.11%  median  0.53%  within 2%:  85.7%  worst  7.19%
 PROBE7 shifts        72 rows  mean  1.46%  median  1.08%  within 2%:  66.7%  worst  3.20%
-PROBE7 bits         120 rows  mean  0.96%  median  0.20%  within 2%:  84.2%  worst 10.28%
+PROBE7 bits         120 rows  mean  0.90%  median  0.20%  within 2%:  85.8%  worst 10.28%
 PROBE7 strings      162 rows  mean  0.43%  median  0.20%  within 2%:  97.5%  worst  5.54%
 PROBE7 float         96 rows  mean  1.01%  median  0.37%  within 2%:  77.1%  worst  5.89%
 PROBE7 divide       132 rows  mean  0.10%  median  0.05%  within 2%: 100.0%  worst  0.32%

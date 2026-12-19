@@ -61,12 +61,13 @@ TIMINGS = {
     "QUOi.-+": 58, "QUOi.--": 55, "REMi.++": 62, "REMi.+-": 62, "REMi.-+": 62, "REMi.--": 60, "divide.memory": -9,
     "long.after_short": 1, "long.memory_source": 1, "multiply.byte": 16,
 
-    # Shifts, bits, bit fields, CHECK and decimal.
+    # Shifts, bits, bit fields, CHECK and decimal. The loops fit `bit.memory.set` equally well anywhere from -6 to 1. It is 1,
+    # and `.invert` 3, so that testing, setting and inverting are as far apart as in a register.
     "CHECKi.high": 18, "CHECKi.inside": 12, "CHECKi.low": 11, "EXTSi.base": 32, "EXTSi.memory": 2,
     "EXTi.base": 21, "EXTi.memory": 4, "FFSi.bit": 3, "FFSi.found": 34, "FFSi.none": 27, "FFSi.start": 2,
     "INSSi.base": 46, "INSSi.memory": -5, "INSi.base": 32, "INSi.memory": 4, "bit.invert": 9, "bit.memory": 20,
-    "bit.memory.set": -2, "bit.memory.test": -2, "bit.set": 7, "bit.test": 4, "decimal": 26, "decimal.carry": 28,
-    "decimal.memory": -13, "extract.bit": 1, "extract.some": 2, "field.memory": -2, "insert.bit": 2,
+    "bit.memory.invert": 3, "bit.memory.set": 1, "bit.memory.test": -2, "bit.set": 7, "bit.test": 4, "decimal": 26,
+    "decimal.carry": 28, "decimal.memory": -13, "extract.bit": 1, "extract.some": 2, "field.memory": -2, "insert.bit": 2,
     "insert.some": 6, "shift.base": 11, "shift.bit": 1, "shift.memory": 1, "shift.right": 1, "shift.some": 5,
 
     # Blocks and strings: `.element` and `.next` (or `.middle` and `.element`) are within each element, besides its

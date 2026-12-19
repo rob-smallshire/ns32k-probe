@@ -347,7 +347,7 @@ class Chip:
                 return
             self._wait("bit.memory")
             self._read(facts["address"], 1)
-            self._wait(f"bit.memory.{'test' if kind == 'test' else 'set'}")
+            self._wait(f"bit.memory.{kind}")
             if kind != "test":
                 self._write(facts["address"], 1)
             return
