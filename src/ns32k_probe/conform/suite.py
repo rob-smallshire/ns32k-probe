@@ -14,8 +14,8 @@ ARITHMETIC = ("moves", "add", "multiply", "decimal", "logic", "shift")
 PROGRAMS: tuple[tuple[str, str, tuple[Group, ...]], ...] = (
     ("CONF1", "Moves, arithmetic, logic and shifts", _named(integers.GROUPS, *ARITHMETIC)),
     ("CONF2", "Comparisons, bits, fields, arrays and sequences",
-     (*(group for group in integers.GROUPS if group.name not in ARITHMETIC), integers.SEQUENCES)),
+     (*(group for group in integers.GROUPS if group.name not in ARITHMETIC), integers.SEQUENCES, measured.CHECKS)),
     ("CONF3", "Addressing, strings, control, traps and user mode", (*memory.GROUPS, *control.GROUPS)),
-    ("CONF4", "Floating point", floating.GROUPS),
+    ("CONF4", "Floating point", (*floating.GROUPS, measured.CONVERSIONS)),
     ("CONF5", "What was measured: quirks, Pandora and the board, and timing", measured.GROUPS),
 )

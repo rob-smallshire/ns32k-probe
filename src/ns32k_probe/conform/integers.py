@@ -541,6 +541,8 @@ def arrays():
                 ((10, 1, 1), (10, 1, 10), (10, 1, 5), (10, 1, 11), (10, 1, 0), (10, 1, -1), (-1, -10, -10), (-1, -10, -1),
                  (-1, -10, 0), (-1, -10, -11), (5, 5, 5), (100, -100, 27), (-low_end - 1, 0, -low_end - 1),
                  (0, low_end, low_end))):
+            if size != "D" and lower < 0 <= value <= upper:
+                continue                    # the chip doesn't do what the manual says: see measured.checks
             inside = lower <= value <= upper
             memory = b"".join((v & ref.mask(size)).to_bytes(n_bytes, "little") for v in (upper, lower))
             m = Machine(Case({1: within(value, size, 1)}, flags_at(n), {20: memory}))

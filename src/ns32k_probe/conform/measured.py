@@ -1,7 +1,7 @@
 """What a real board did: an NS32016 Rev. K and an NS32081 Rev. D in an Acorn 32016 second processor.
 
-Most of these tests are PROBE's and PROBE6's, with the outcomes that those programs recorded (data/measured.tsv). A
-test whose outcome a manual gives is of kind M. One that no manual gives, or that a manual contradicts, is of kind B.
+Most of these tests are PROBE's and PROBE6's, with the outcomes that those programs recorded (data/measured.tsv).
+`checks` and `conversions` are what CONFORM's own first run found. A test whose outcome a manual gives is of kind M. One that no manual gives, or that a manual contradicts, is of kind B.
 An emulator of some other revision might well differ on those.
 """
 from __future__ import annotations
@@ -11,12 +11,14 @@ from importlib import resources
 from itertools import groupby
 
 from ns32k_probe.conform import softfloat as sf
-from ns32k_probe.conform.floating import in_registers, number
+from ns32k_probe.conform.floating import in_registers, number, specials
 from ns32k_probe.conform.model import SANDBOX, SP0, Case, Group, Test, Timed
+from ns32k_probe.model import DEFAULT_REGISTER
 from ns32k_probe.suite import GROUPS as PROBE_GROUPS
 from ns32k_probe.suite6 import GROUPS as PROBE6_GROUPS
 
 M32 = 0xFFFFFFFF
+CONFORM_RUN = "measured: CONFORM, 2026-12-19"
 OLD_SANDBOX = 0x1738                        # in PROBE6; no test that we take from PROBE gives an address
 OLD_SP = 0xFF9B4                            # SP at the start of a test
 
@@ -159,9 +161,39 @@ def fpu_quirks():
         Case(f={1: number(2, "F")}, fsr=sf.IEN, r_out={0: 2})), kind="B", fpu=True, source=source)
 
 
+def checks():
+    """The manual says that the result is zero-extended (ISR 5-38). The chip seems to subtract the unsigned numbers in 32 bits."""
+    for size, n_bytes in (("B", 1), ("W", 2)):
+        mask = (1 << 8 * n_bytes) - 1
+        memory = b"".join((v & mask).to_bytes(n_bytes, "little") for v in (100, -100))
+        yield Test(f"CHECK{size}: a negative lower bound, and a number of 0 or more", f"CHECK{size} R0, 4(SB), R1", (
+            Case({1: 0xC0DE0000 & ~mask | 27}, "LZ", {20: memory}, r_out={0: 27 - (-100 & mask) & M32}),),
+            kind="B", source=CONFORM_RUN)
+
+
+def conversions():
+    """What the NS32081 Rev. D does that no list of its faults mentions."""
+    values = {name: specials("L")[name] for name in ("NaN", "infinity", "denormal")}
+    yield Test("MOVLF of infinity and NaN reports an overflow (Rev. D)", "MOVLF F0, F3", tuple(
+        Case(f=in_registers(values[name], "L", 0), fsr_out=sf.TT_OVERFLOW, trap="FPU") for name in ("NaN", "infinity")),
+        kind="B", fpu=True, source=CONFORM_RUN)
+    yield Test("MOVLF of a denormalized number underflows (Rev. D)", "MOVLF F0, F3", (
+        Case(f=in_registers(values["denormal"], "L", 0), f_out={3: 0}, fsr_out=sf.UF | sf.TT_UNDERFLOW),),
+        kind="B", fpu=True, source=CONFORM_RUN)
+    for f in "FL":
+        for size, n_bytes in (("B", 1), ("W", 2), ("D", 4)):
+            op, v = f"TRUNC{f}{size}", number(-0.75, f)
+            mask = (1 << 8 * n_bytes) - 1
+            yield Test(f"{op} of -0.75 doesn't report an inexact result (Rev. D)",
+                       f"{op} 4(SB), R1\n{op} F0, 9(FP)\n{op} F0, R0", (
+                           Case(flags="F", f=in_registers(v, f, 0), mem={20: v.to_bytes(4 if f == "F" else 8, "little")},
+                                r_out={n: DEFAULT_REGISTER[n] & ~mask & M32 for n in (0, 1)}, mem_out={41: bytes(n_bytes)}),),
+                       kind="B", fpu=True, source=CONFORM_RUN)
+
+
 def board():
     """Pandora, and the 1 MB board's address decoding."""
-    traced = "traced from the circuit diagram: never tried on a board"
+    traced = "measured: CONFORM, 2026-12-19. Traced from the circuit diagram first"
     yield Test("OS_VERSION gives H'200", "SVC\n.byte OS_VERSION", (Case(r_out={1: 0x200}, any_r=(2, 3, 4, 5, 6, 7)),),
                kind="P", source="Pandora V2.00")
     yield Test("A call that Pandora doesn't know goes to the program's table", "SVC\n.byte 100", (Case(trap="SVC"),), kind="P",
@@ -238,3 +270,7 @@ QUIRKS = (
 BOARD = Group("board", "Pandora and the board", tuple(board()))
 TIMINGS = Group("timing", "Timing, with the 6 MHz clock and memory refresh (measured)", tuple(timings()))
 GROUPS = (*QUIRKS, BOARD, TIMINGS)
+
+#: For CONF2 and CONF4, after the tests of the same instructions that behave as documented.
+CHECKS = Group("checks", "Arrays, where the board differs from the manual (measured)", tuple(checks()))
+CONVERSIONS = Group("fpu-quirks", "Conversions, where the board differs from the manual (measured)", tuple(conversions()))

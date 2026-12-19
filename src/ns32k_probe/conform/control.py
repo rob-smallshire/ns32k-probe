@@ -218,6 +218,11 @@ def traps():
     # RETI, which might tell an interrupt controller something.
     for text in ("SETCFG [F]", "RETT 0", "LPRW PSR, R0", "LPRD INTBASE, R0", "SPRW PSR, R0", "SPRD INTBASE, R0",
                  "BICPSRW 0", "BISPSRW 0", "MOVSUB 0(SB), 4(SB)", "MOVUSD 0(SB), 4(SB)"):
+        if text.startswith("MOVSUB"):       # ISR 5-107 says that it traps, but it does not
+            yield Test("User mode: MOVSUB 0(SB), 4(SB) is a move, not a trap", "BISPSRW H'100\n" + text + "\n{t}x: BPT", (
+                Case({0: 0}, ALL, mem_out={20: b"\x90"}, trap="BPT", trap_at="{t}x", psr_high=USER),), kind="B",
+                source="measured: CONFORM, 2026-12-19")
+            continue
         yield one(f"User mode: {text} traps ILL", "BISPSRW H'100\nBR {t}x\n.align 2\n{t}x: " + text, r={0: 0}, trap="ILL", trap_at="{t}x",
                   psr_high=USER)
     for size, n in (("B", 1), ("W", 2), ("D", 4)):

@@ -172,11 +172,11 @@ def conversions():
     limits = []
     for v, fsr in ((number(2.0 ** 128, "L"), 0), (number(-2.0 ** 200, "L"), 0), (s["largest"], 0),
                    (number(2.0 ** -140, "L"), 0), (number(2.0 ** -140, "L"), sf.UEN), (number(0.1, "L"), sf.IEN),
-                   (s["NaN"], 0), (s["infinity"], 0), (s["denormal"], 0)):
+                   ):                       # for reserved operands, see measured.conversions
         result = sf.convert(v, "L", "F", fsr)
         limits.append(Case(f=in_registers(v, "L", 0), fsr=fsr, f_out={} if result.trap else {3: result.bits},
                            fsr_out=result.fsr, trap="FPU" if result.trap else None))
-    yield Test("MOVLF: overflow, underflow, inexact and reserved operands", "MOVLF F0, F3", tuple(limits), fpu=True)
+    yield Test("MOVLF: overflow, underflow and inexact", "MOVLF F0, F3", tuple(limits), fpu=True)
     cases = []
     single = specials("F")
     for n, v in enumerate([number(v, "F") for v in (0.0, 1.0, -1.5, 0.1)] + [single["largest"], single["least"]]
@@ -217,6 +217,8 @@ def to_integers():
                 for n, v in enumerate(number(v, f) for v in values):
                     # It rounds in its own way, whatever the FSR says.
                     fsr = (n & 3) << 7
+                    if op == "TRUNC" and fsr == 0 and v == number(-0.75, f):
+                        continue            # the chip doesn't report it as inexact: see measured.conversions
                     result = sf.integer(op, v, f, size, fsr)
                     cases.append(Case(flags=flags_at(n), f=in_registers(v, f, 0), mem={20: data(v, f)}, fsr=fsr,
                                       r_out={0: within(result.bits, size, 0), 1: within(result.bits, size, 1)},
