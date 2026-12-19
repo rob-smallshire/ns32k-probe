@@ -5,7 +5,8 @@ FPU, and free memory from &100 to &FF9BC (a 1 MB board). Received 2026-12-11 as 
 `RESULTS` file, 6016 bytes, SHA-256
 `a4415877779f4be83e3f807cd3479982463938c3cd73b831d3949a8e5f41faaf`.
 
-- Build: `614A46EE`, whose manifest is beside the results.
+- Build: `614A46EE`, whose manifest is beside the results. `program-614A46EE.zip` holds the program, rebuilt on 2026-12-19
+  from commit `206ce43`. Its manifest matches. The current source makes a later build.
 - CPU: NS32016, revision K (from the tester, via the user, 2026-12-11).
 - FPU: NS32081, revision D (from the tester, via the user, 2026-12-14). National's errata for
   that revision (UI85 [pdf 8], in ns32k-research) apply.
@@ -70,7 +71,8 @@ Received 2026-12-15 as a bare `RESULT5` file, 36672 bytes, SHA-256
 `e131a98242c4eb5b4b45c2d7a7a923ae3e8b54b32e2164e233e8064d5c422a53`. One run, finished. The host
 was a BBC Master 128 (from the tester, via the user, 2026-12-15); `OS_BYTE` 0 agrees (type 3).
 
-- Build: `0C062F77`, whose manifest (`manifest5-0C062F77.json`) is beside the results.
+- Build: `0C062F77`, whose manifest (`manifest5-0C062F77.json`) is beside the results. `program5-0C062F77.zip` holds the
+  program, rebuilt in the same way. The BBC's half of the test is inside it.
 - `RESULT5-report.txt` is the report generated from them.
 - `20261215-cruxinc-probe5-findings.md` describes what they show.
 
