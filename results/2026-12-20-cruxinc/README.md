@@ -12,5 +12,6 @@ NS32081 Rev D at 6 MHz, with no MMU. They ran from an Econet file server.
 PROBE8 twice said "Could not save: Bad command", near the end, and then stalled. Elliot tried several times, and got it to finish with
 the errors still appearing. The findings say which tests were involved, and why the results can still be used.
 
+- [`conform/`](conform/README.md) holds the revised CONFORM's run, later the same day. Everything passed.
 - The manifests and programs are beside the results, as sent, with a report of each. `proball-sent.zip` is what Elliot received.
 - `20261220-cruxinc-probe8-probe9-probea-findings.md` describes what they show.

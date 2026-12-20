@@ -3,9 +3,9 @@
 CONFORM checks an emulator of Acorn's 32016 second processor against what the real one does. It runs under Pandora, and needs nothing
 but the emulated machine: it knows what every test should give, and says `[pass]` or `[fail]`.
 
-**Its first version ran on a real board in December 2026,** where 1,077 of its 1,087 tests passed. The other ten showed where the chips differ from National's manual, and now expect what the board did.
-[The findings](../results/2026-12-19-cruxinc/20261219-cruxinc-conform-findings.md) describe them. CONF5 has since gained 71 tests, from what PROBE8 and PROBE9 measured on the same board.
-The new builds haven't run on it yet. See also [what the evidence is](#what-the-evidence-is).
+**A real board passes all 1,168 tests.** It [ran these builds](../results/2026-12-20-cruxinc/conform/README.md) on 2026-12-20. An earlier version, the day before, had ten failures in 1,087 tests. They showed where the chips differ from National's manual,
+and those tests now expect what the board did. [The findings](../results/2026-12-19-cruxinc/20261219-cruxinc-conform-findings.md) describe them. CONF5 then gained 71 tests, from what PROBE8 and PROBE9 measured on the same board.
+See also [what the evidence is](#what-the-evidence-is).
 
 ## The programs
 
@@ -124,7 +124,7 @@ a single failure doesn't repeat, that may be why.
 
 ## Trying it on emulators
 
-On 2026-12-20 a development build of Beebium passed every test but four of CONF5's timings: `RETT`, `RETI`, `SETCFG` and a conversion of 0.0. B-Em, with CONFORM's first version, failed 53 tests in CONF1, 10 in CONF2, and most of CONF4: it
+On 2026-12-20 a development build of Beebium (`ff8692c1`) passed all 1,168 tests. Its logs are the same as [the real board's](../results/2026-12-20-cruxinc/conform/README.md), byte for byte. B-Em, with CONFORM's first version, failed 53 tests in CONF1, 10 in CONF2, and most of CONF4: it
 doesn't set the FSR, and it misses some overflow flags. It wasn't tried with CONF3 and CONF5, as it lacks most traps.
 
 `tools/beebium-run.py` runs one program in Beebium, prints the screen, and fetches the log.

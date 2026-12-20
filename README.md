@@ -125,8 +125,8 @@ processor and FPU, including date codes, and what crystal the board has.
  125 D SUBPB: memory, immediate and stack operands                       [fail]
 ```
 
-It covers nearly every instruction, the addressing modes, flags, traps and floating point, and the quirks and timings that we measured. It can log the details of each failure to a file. Its
-expectations have been checked on [a real board](results/2026-12-19-cruxinc/README.md).
+It covers nearly every instruction, the addressing modes, flags, traps and floating point, and the quirks and timings that we measured. It can log the details of each failure to a file. A
+[real board](results/2026-12-20-cruxinc/conform/README.md) passes all 1,168 tests.
 
 ## Building the probes
 
