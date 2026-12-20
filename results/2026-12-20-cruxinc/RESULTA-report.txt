@@ -1,0 +1,38 @@
+PROBEA results: build DF62C971, 25 rows
+  Runs started 1; finished; BBC OS type 3
+
+  . NMI, RETT; ACBD alone; 4 in the window: 30272, 30271, 30271 passes; 6, 6, 6 taken
+  . NMI, RETT; ACBD alone; 128 in the window: 29116, 29116, 29116 passes; 130, 130, 130 taken
+  . NMI, RETT; ACBD alone; 512 in the window: 25499, 25499, 25498 passes; 514, 514, 514 taken
+  . NMI, RETT; ACBD alone; 1024 in the window: 20726, 20832, 20712 passes; 1026, 1026, 1026 taken
+  . INT, RETT; ACBD alone; 4 in the window: 30269, 30269, 30270 passes; 6, 6, 6 taken
+  . INT, RETT; ACBD alone; 128 in the window: 29075, 29074, 29074 passes; 130, 130, 130 taken
+  . INT, RETT; ACBD alone; 512 in the window: 25463, 25464, 25467 passes; 514, 514, 514 taken
+  . INT, RETT; ACBD alone; 1024 in the window: 20499, 20497, 20497 passes; 1026, 1026, 1026 taken
+  . INT, RETI; ACBD alone; 4 in the window: 30267, 30267, 30267 passes; 6, 6, 6 taken
+  . INT, RETI; ACBD alone; 1024 in the window: 19844, 19851, 19786 passes; 1026, 1026, 1026 taken
+  . NMI, MULD and RETT; ACBD alone; 4 in the window: 30249, 30249, 30249 passes; 6, 6, 6 taken
+  . NMI, MULD and RETT; ACBD alone; 1024 in the window: 16297, 16296, 16296 passes; 1026, 1026, 1026 taken
+  . NMI, RETT; MULD and ACBD; 4 in the window: 5633, 5633, 5633 passes; 6, 6, 6 taken
+  . NMI, RETT; MULD and ACBD; 1024 in the window: 3758, 3758, 3758 passes; 1026, 1026, 1026 taken
+  . INT, RETT; MULD and ACBD; 4 in the window: 5633, 5633, 5633 passes; 6, 6, 6 taken
+  . INT, RETT; MULD and ACBD; 1024 in the window: 3727, 3727, 3727 passes; 1026, 1026, 1026 taken
+  . NMI, RETT; MOVD from RAM and ACBD; 4 in the window: 17296, 17297, 17297 passes; 6, 6, 6 taken
+  . NMI, RETT; MOVD from RAM and ACBD; 1024 in the window: 11383, 11380, 11397 passes; 1026, 1026, 1026 taken
+  . INT, RETT; MOVD from RAM and ACBD; 4 in the window: 17296, 17296, 17297 passes; 6, 6, 6 taken
+  . INT, RETT; MOVD from RAM and ACBD; 1024 in the window: 11279, 11279, 11281 passes; 1026, 1026, 1026 taken
+  . NMI, a handler of about 150 us: three, 40 us apart: 0, 0, 0 passes; 3, 3, 3 taken, nested 3 deep
+  . INT, RETT; WAIT and ACBD; 128 in the window: 129, 129, 129 passes; 130, 130, 130 taken
+  . INT, RETT; WAIT and ACBD; 1024 in the window: 1025, 1025, 1025 passes; 1026, 1026, 1026 taken
+  . NMI, RETT; WAIT and ACBD; 128 in the window: 129, 129, 129 passes; 130, 130, 130 taken
+  . NMI, RETT; WAIT and ACBD; 1024 in the window: 1025, 1025, 1025 passes; 1026, 1026, 1026 taken
+
+Clocks at 6 MHz. An interrupt's include its handler.
+  NMI, RETT; ACBD alone: 189.9 an interrupt, 20.287 a pass
+  INT, RETT; ACBD alone: 194.0 an interrupt, 20.281 a pass
+  INT, RETI; ACBD alone: 207.3 an interrupt, 20.286 a pass
+  NMI, MULD and RETT; ACBD alone: 277.5 an interrupt, 20.286 a pass
+  NMI, RETT; MULD and ACBD: 200.4 an interrupt, 109.004 a pass
+  INT, RETT; MULD and ACBD: 203.7 an interrupt, 109.001 a pass
+  NMI, RETT; MOVD from RAM and ACBD: 205.8 an interrupt, 35.497 a pass
+  INT, RETT; MOVD from RAM and ACBD: 209.4 an interrupt, 35.498 a pass

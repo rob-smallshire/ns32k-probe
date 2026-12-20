@@ -1,0 +1,207 @@
+{
+ "probe": "PROBEA",
+ "format": 1,
+ "hash": 3747793265,
+ "rows": [
+  {
+   "title": "NMI, RETT; ACBD alone; 4 in the window",
+   "kernel": 0,
+   "handler": 0,
+   "every": 0,
+   "blocks": 4,
+   "interrupts": 4
+  },
+  {
+   "title": "NMI, RETT; ACBD alone; 128 in the window",
+   "kernel": 0,
+   "handler": 0,
+   "every": 8,
+   "blocks": 4,
+   "interrupts": 128
+  },
+  {
+   "title": "NMI, RETT; ACBD alone; 512 in the window",
+   "kernel": 0,
+   "handler": 0,
+   "every": 2,
+   "blocks": 4,
+   "interrupts": 512
+  },
+  {
+   "title": "NMI, RETT; ACBD alone; 1024 in the window",
+   "kernel": 0,
+   "handler": 0,
+   "every": 1,
+   "blocks": 4,
+   "interrupts": 1024
+  },
+  {
+   "title": "INT, RETT; ACBD alone; 4 in the window",
+   "kernel": 0,
+   "handler": 3,
+   "every": 0,
+   "blocks": 4,
+   "interrupts": 4
+  },
+  {
+   "title": "INT, RETT; ACBD alone; 128 in the window",
+   "kernel": 0,
+   "handler": 3,
+   "every": 8,
+   "blocks": 4,
+   "interrupts": 128
+  },
+  {
+   "title": "INT, RETT; ACBD alone; 512 in the window",
+   "kernel": 0,
+   "handler": 3,
+   "every": 2,
+   "blocks": 4,
+   "interrupts": 512
+  },
+  {
+   "title": "INT, RETT; ACBD alone; 1024 in the window",
+   "kernel": 0,
+   "handler": 3,
+   "every": 1,
+   "blocks": 4,
+   "interrupts": 1024
+  },
+  {
+   "title": "INT, RETI; ACBD alone; 4 in the window",
+   "kernel": 0,
+   "handler": 4,
+   "every": 0,
+   "blocks": 4,
+   "interrupts": 4
+  },
+  {
+   "title": "INT, RETI; ACBD alone; 1024 in the window",
+   "kernel": 0,
+   "handler": 4,
+   "every": 1,
+   "blocks": 4,
+   "interrupts": 1024
+  },
+  {
+   "title": "NMI, MULD and RETT; ACBD alone; 4 in the window",
+   "kernel": 0,
+   "handler": 1,
+   "every": 0,
+   "blocks": 4,
+   "interrupts": 4
+  },
+  {
+   "title": "NMI, MULD and RETT; ACBD alone; 1024 in the window",
+   "kernel": 0,
+   "handler": 1,
+   "every": 1,
+   "blocks": 4,
+   "interrupts": 1024
+  },
+  {
+   "title": "NMI, RETT; MULD and ACBD; 4 in the window",
+   "kernel": 1,
+   "handler": 0,
+   "every": 0,
+   "blocks": 4,
+   "interrupts": 4
+  },
+  {
+   "title": "NMI, RETT; MULD and ACBD; 1024 in the window",
+   "kernel": 1,
+   "handler": 0,
+   "every": 1,
+   "blocks": 4,
+   "interrupts": 1024
+  },
+  {
+   "title": "INT, RETT; MULD and ACBD; 4 in the window",
+   "kernel": 1,
+   "handler": 3,
+   "every": 0,
+   "blocks": 4,
+   "interrupts": 4
+  },
+  {
+   "title": "INT, RETT; MULD and ACBD; 1024 in the window",
+   "kernel": 1,
+   "handler": 3,
+   "every": 1,
+   "blocks": 4,
+   "interrupts": 1024
+  },
+  {
+   "title": "NMI, RETT; MOVD from RAM and ACBD; 4 in the window",
+   "kernel": 2,
+   "handler": 0,
+   "every": 0,
+   "blocks": 4,
+   "interrupts": 4
+  },
+  {
+   "title": "NMI, RETT; MOVD from RAM and ACBD; 1024 in the window",
+   "kernel": 2,
+   "handler": 0,
+   "every": 1,
+   "blocks": 4,
+   "interrupts": 1024
+  },
+  {
+   "title": "INT, RETT; MOVD from RAM and ACBD; 4 in the window",
+   "kernel": 2,
+   "handler": 3,
+   "every": 0,
+   "blocks": 4,
+   "interrupts": 4
+  },
+  {
+   "title": "INT, RETT; MOVD from RAM and ACBD; 1024 in the window",
+   "kernel": 2,
+   "handler": 3,
+   "every": 1,
+   "blocks": 4,
+   "interrupts": 1024
+  },
+  {
+   "title": "NMI, a handler of about 150 us: three, 40 us apart",
+   "kernel": 0,
+   "handler": 2,
+   "every": 1,
+   "blocks": 0,
+   "interrupts": 0
+  },
+  {
+   "title": "INT, RETT; WAIT and ACBD; 128 in the window",
+   "kernel": 3,
+   "handler": 3,
+   "every": 8,
+   "blocks": 4,
+   "interrupts": 128
+  },
+  {
+   "title": "INT, RETT; WAIT and ACBD; 1024 in the window",
+   "kernel": 3,
+   "handler": 3,
+   "every": 1,
+   "blocks": 4,
+   "interrupts": 1024
+  },
+  {
+   "title": "NMI, RETT; WAIT and ACBD; 128 in the window",
+   "kernel": 3,
+   "handler": 0,
+   "every": 8,
+   "blocks": 4,
+   "interrupts": 128
+  },
+  {
+   "title": "NMI, RETT; WAIT and ACBD; 1024 in the window",
+   "kernel": 3,
+   "handler": 0,
+   "every": 1,
+   "blocks": 4,
+   "interrupts": 1024
+  }
+ ]
+}

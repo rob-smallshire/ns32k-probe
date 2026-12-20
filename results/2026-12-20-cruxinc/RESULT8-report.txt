@@ -1,0 +1,1480 @@
+NS32000 behaviour probe (PROBE8) results: build 70399CBA, 355 tests
+
+Environment
+  Pandora version 2.00 (H'200); configuration switches H'1: FPU
+  Free memory H'100 to H'FF9BC (OS_BYTE &83, &84); BBC OS version byte 3 (OSBYTE 0)
+  Runs started 2; finished
+  Entry (first run): R0=50 R1=1 R2=0 R3=0 R4=1 R5=1920 R6=420 R7=70
+    SP=H'FF9B8 FP=H'FF7FFF SB=H'0 MOD=H'100 UPSR=84; after OS_SVR PSR=0A84; INTBASE=H'FFE64
+
+Summary: 67 as expected, 287 observed, 1 hung
+
+basics: Basics: checks of the harness with known results
+  . basics.movq: MOVQD sets a register
+  . basics.add-carry: ADDQD carries out of bit 31
+  . basics.add-overflow: ADDD overflows into the sign
+  . basics.cmp-isr: CMPB as in the ISR's example: -1 against 127
+  . basics.cmp-equal: CMPD of equal values
+  . basics.sandbox: Memory writes reach the sandbox
+  . basics.meiw-isr: MEIW R2, R0 as in the ISR's example 2
+  . basics.deiw-even: DEIW R2, R0: remainder to R0, quotient to R1
+
+check: B13: what CHECKi leaves, with negative numbers and bounds
+  . checkb.27.-100.100: CHECKB of 27 against -100 to 100
+  . checkb.0.-100.100: CHECKB of 0 against -100 to 100
+  . checkb.100.-100.100: CHECKB of 100 against -100 to 100
+  . checkb.-1.-100.100: CHECKB of -1 against -100 to 100
+  . checkb.-5.-100.100: CHECKB of -5 against -100 to 100
+  . checkb.-100.-100.100: CHECKB of -100 against -100 to 100
+  . checkb.101.-100.100: CHECKB of 101 against -100 to 100
+  . checkb.127.-100.100: CHECKB of 127 against -100 to 100
+  . checkb.-101.-100.100: CHECKB of -101 against -100 to 100
+  . checkb.-128.-100.100: CHECKB of -128 against -100 to 100
+  . checkb.50.0.100: CHECKB of 50 against 0 to 100
+  . checkb.-5.0.100: CHECKB of -5 against 0 to 100
+  . checkb.-128.0.100: CHECKB of -128 against 0 to 100
+  . checkb.101.0.100: CHECKB of 101 against 0 to 100
+  . checkb.-50.-100.-10: CHECKB of -50 against -100 to -10
+  . checkb.-10.-100.-10: CHECKB of -10 against -100 to -10
+  . checkb.-100.-100.-10: CHECKB of -100 against -100 to -10
+  . checkb.-5.-100.-10: CHECKB of -5 against -100 to -10
+  . checkb.-101.-100.-10: CHECKB of -101 against -100 to -10
+  . checkb.0.-100.-10: CHECKB of 0 against -100 to -10
+  . checkb.27.-100.-10: CHECKB of 27 against -100 to -10
+  . checkb.27.-128.127: CHECKB of 27 against -128 to 127
+  . checkb.-27.-128.127: CHECKB of -27 against -128 to 127
+  . checkb.127.-128.127: CHECKB of 127 against -128 to 127
+  . checkb.-128.-128.127: CHECKB of -128 against -128 to 127
+  . checkw.27.-1000.1000: CHECKW of 27 against -1000 to 1000
+  . checkw.0.-1000.1000: CHECKW of 0 against -1000 to 1000
+  . checkw.1000.-1000.1000: CHECKW of 1000 against -1000 to 1000
+  . checkw.-1.-1000.1000: CHECKW of -1 against -1000 to 1000
+  . checkw.-5.-1000.1000: CHECKW of -5 against -1000 to 1000
+  . checkw.-1000.-1000.1000: CHECKW of -1000 against -1000 to 1000
+  . checkw.1001.-1000.1000: CHECKW of 1001 against -1000 to 1000
+  . checkw.32767.-1000.1000: CHECKW of 32767 against -1000 to 1000
+  . checkw.-1001.-1000.1000: CHECKW of -1001 against -1000 to 1000
+  . checkw.-32768.-1000.1000: CHECKW of -32768 against -1000 to 1000
+  . checkw.500.0.1000: CHECKW of 500 against 0 to 1000
+  . checkw.-5.0.1000: CHECKW of -5 against 0 to 1000
+  . checkw.-32768.0.1000: CHECKW of -32768 against 0 to 1000
+  . checkw.1001.0.1000: CHECKW of 1001 against 0 to 1000
+  . checkw.-500.-1000.-100: CHECKW of -500 against -1000 to -100
+  . checkw.-100.-1000.-100: CHECKW of -100 against -1000 to -100
+  . checkw.-1000.-1000.-100: CHECKW of -1000 against -1000 to -100
+  . checkw.-50.-1000.-100: CHECKW of -50 against -1000 to -100
+  . checkw.-1001.-1000.-100: CHECKW of -1001 against -1000 to -100
+  . checkw.0.-1000.-100: CHECKW of 0 against -1000 to -100
+  . checkw.27.-1000.-100: CHECKW of 27 against -1000 to -100
+  . checkw.27.-32768.32767: CHECKW of 27 against -32768 to 32767
+  . checkw.-27.-32768.32767: CHECKW of -27 against -32768 to 32767
+  . checkw.32767.-32768.32767: CHECKW of 32767 against -32768 to 32767
+  . checkw.-32768.-32768.32767: CHECKW of -32768 against -32768 to 32767
+  . checkd.27.-100000.100000: CHECKD of 27 against -100000 to 100000
+  . checkd.-5.-100000.100000: CHECKD of -5 against -100000 to 100000
+  . checkd.100001.-100000.100000: CHECKD of 100001 against -100000 to 100000
+  . checkd.-100001.-100000.100000: CHECKD of -100001 against -100000 to 100000
+  . checkd.-5.0.100000: CHECKD of -5 against 0 to 100000
+  . checkd.-500.-1000.-100: CHECKD of -500 against -1000 to -100
+  . checkd.27.-1000.-100: CHECKD of 27 against -1000 to -100
+
+division: B14: quotients more than one bit too long
+  ? deib.0: DEIB: H'FF:F by H'80
+      R3 A5A5A5FF -> A5A5A5FE
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deib.1: DEIB: H'FF:EB by H'81
+      R2 A5A5A5EB -> A5A5A570; R3 A5A5A5FF -> A5A5A5FB
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deib.2: DEIB: H'FF:F9 by H'FF
+      R3 A5A5A5FF -> A5A5A500
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deib.3: DEIB: H'FE:E8 by H'FF
+      R2 A5A5A5E8 -> A5A5A5E7; R3 A5A5A5FE -> A5A5A5FF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deib.4: DEIB: H'83:C7 by H'41
+      R2 A5A5A5C7 -> A5A5A508; R3 A5A5A583 -> A5A5A5FF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deib.5: DEIB: H'7:FD by H'3
+      R2 A5A5A5FD -> A5A5A500; R3 A5A5A507 -> A5A5A5FF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deib.6: DEIB: H'2:62 by H'1
+      R2 A5A5A562 -> A5A5A563; R3 A5A5A502 -> A5A5A5FF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deib.7: DEIB: H'FF:CE by H'1
+      R2 A5A5A5CE -> A5A5A5CF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deib.8: DEIB: H'E9:2D by H'5D
+      R2 A5A5A52D -> A5A5A540; R3 A5A5A5E9 -> A5A5A5D1
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deib.9: DEIB: H'E8:F8 by H'70
+      R2 A5A5A5F8 -> A5A5A568; R3 A5A5A5E8 -> A5A5A5FF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deib.10: DEIB: H'B5:77 by H'58
+      R2 A5A5A577 -> A5A5A537; R3 A5A5A5B5 -> A5A5A5F8
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deib.11: DEIB: H'A5:A by H'4A
+      R2 A5A5A50A -> A5A5A554; R3 A5A5A5A5 -> A5A5A5FF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deib.12: DEIB: H'FE:88 by H'5F
+      R2 A5A5A588 -> A5A5A5E7; R3 A5A5A5FE -> A5A5A5FF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deib.13: DEIB: H'E7:D0 by H'5A
+      R2 A5A5A5D0 -> A5A5A51E; R3 A5A5A5E7 -> A5A5A5DD
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deiw.0: DEIW: H'FFFF:7805 by H'8000
+      R3 A5A5FFFF -> A5A5FFFE
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deiw.1: DEIW: H'FFFF:2C0F by H'8001
+      R2 A5A52C0F -> A5A52C15; R3 A5A5FFFF -> A5A5FFFA
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deiw.2: DEIW: H'FFFF:FEC2 by H'FFFF
+      R3 A5A5FFFF -> A5A50000
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deiw.3: DEIW: H'FFFE:6A74 by H'FFFF
+      R2 A5A56A74 -> A5A56A73; R3 A5A5FFFE -> A5A5FFFF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deiw.4: DEIW: H'8003:48C6 by H'4001
+      R2 A5A548C6 -> A5A588C7; R3 A5A58003 -> A5A5FFFF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deiw.5: DEIW: H'7:20F5 by H'3
+      R2 A5A520F5 -> A5A520F8; R3 A5A50007 -> A5A5FFFF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deiw.6: DEIW: H'2:132E by H'1
+      R2 A5A5132E -> A5A5132F; R3 A5A50002 -> A5A5FFFF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deiw.7: DEIW: H'FFFF:FA32 by H'1
+      R2 A5A5FA32 -> A5A5FA33
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deiw.8: DEIW: H'FC74:6340 by H'7CB6
+      R2 A5A56340 -> A5A5591E; R3 A5A5FC74 -> A5A5FE03
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deiw.9: DEIW: H'F1F7:4BE1 by H'4E8E
+      R2 A5A54BE1 -> A5A51E71; R3 A5A5F1F7 -> A5A5FF88
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deiw.10: DEIW: H'C859:E99B by H'6111
+      R2 A5A5E99B -> A5A50C7E; R3 A5A5C859 -> A5A5FB4D
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deiw.11: DEIW: H'C19A:E3E8 by H'4813
+      R2 A5A5E3E8 -> A5A54173; R3 A5A5C19A -> A5A5CC57
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deiw.12: DEIW: H'E402:9241 by H'7048
+      R2 A5A59241 -> A5A53D19; R3 A5A5E402 -> A5A5FEBD
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deiw.13: DEIW: H'BA2D:B6A0 by H'476E
+      R2 A5A5B6A0 -> A5A51A2E; R3 A5A5BA2D -> A5A5FD8F
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deid.0: DEID: H'FFFFFFFF:2670E098 by H'80000000
+      R3 FFFFFFFF -> FFFFFFFE
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deid.1: DEID: H'FFFFFFFF:875A34F2 by H'80000001
+      R2 875A34F2 -> 075A34F7; R3 FFFFFFFF -> FFFFFFFB
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deid.2: DEID: H'FFFFFFFF:384EF90A by H'FFFFFFFF
+      R3 FFFFFFFF -> 00000000
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deid.3: DEID: H'FFFFFFFE:30CF05D by H'FFFFFFFF
+      R2 030CF05D -> 030CF05C; R3 FFFFFFFE -> FFFFFFFF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deid.4: DEID: H'80000003:57DE014C by H'40000001
+      R2 57DE014C -> 97DE014D; R3 80000003 -> FFFFFFFF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deid.5: DEID: H'7:444FC6F9 by H'3
+      R2 444FC6F9 -> 444FC6FC; R3 00000007 -> FFFFFFFF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deid.6: DEID: H'2:6C64107F by H'1
+      R2 6C64107F -> 6C641080; R3 00000002 -> FFFFFFFF
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deid.7: DEID: H'FFFFFFFF:607E39D1 by H'1
+      R2 607E39D1 -> 607E39D2
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deid.8: DEID: H'F167EB31:E4373A7D by H'768B1947
+      R2 E4373A7D -> 593D3E91; R3 F167EB31 -> F80D1AB4
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deid.9: DEID: H'F57E1EDD:65718DDC by H'54432A94
+      R2 65718DDC -> 0DB770F0; R3 F57E1EDD -> F6C9C45F
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deid.10: DEID: H'DD0FADBA:F98F7A0D by H'4C7EB27B
+      R2 F98F7A0D -> 238D852F; R3 DD0FADBA -> FFFFFF3A
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deid.11: DEID: H'FD44456B:C437B057 by H'682A290A
+      R2 C437B057 -> 49037FB7; R3 FD44456B -> D1269010
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deid.12: DEID: H'FB0E6682:4CCFBBBF by H'6DB32CF5
+      R2 4CCFBBBF -> 65ABA68D; R3 FB0E6682 -> FF32C12A
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+  ? deid.13: DEID: H'DA1F8B0D:C3A90B68 by H'594C88ED
+      R2 C3A90B68 -> 0D1CF329; R3 DA1F8B0D -> FEA39C5B
+      flags ------ -> ------  (PSR 0A00)
+      R2 gets the remainder, and R3 the quotient. Neither fits.
+
+ffs: B15: FFSi with a start beyond the operand
+  ? ffsb.7.ffffffff: FFSB of H'FFFFFFFF, from bit 7
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsb.7.1: FFSB of H'1, from bit 7
+      R0 A5A5A507 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsb.8.ffffffff: FFSB of H'FFFFFFFF, from bit 8
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsb.8.1: FFSB of H'1, from bit 8
+      R0 A5A5A508 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsb.9.ffffffff: FFSB of H'FFFFFFFF, from bit 9
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsb.9.1: FFSB of H'1, from bit 9
+      R0 A5A5A509 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsb.31.ffffffff: FFSB of H'FFFFFFFF, from bit 31
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsb.31.1: FFSB of H'1, from bit 31
+      R0 A5A5A51F -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsb.32.ffffffff: FFSB of H'FFFFFFFF, from bit 32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsb.32.1: FFSB of H'1, from bit 32
+      R0 A5A5A520 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsb.33.ffffffff: FFSB of H'FFFFFFFF, from bit 33
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsb.33.1: FFSB of H'1, from bit 33
+      R0 A5A5A521 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsb.64.ffffffff: FFSB of H'FFFFFFFF, from bit 64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsb.64.1: FFSB of H'1, from bit 64
+      R0 A5A5A540 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsb.128.ffffffff: FFSB of H'FFFFFFFF, from bit 128
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsb.128.1: FFSB of H'1, from bit 128
+      R0 A5A5A580 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsb.255.ffffffff: FFSB of H'FFFFFFFF, from bit 255
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsb.255.1: FFSB of H'1, from bit 255
+      R0 A5A5A5FF -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsw.15.ffffffff: FFSW of H'FFFFFFFF, from bit 15
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsw.15.1: FFSW of H'1, from bit 15
+      R0 A5A5A50F -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsw.16.ffffffff: FFSW of H'FFFFFFFF, from bit 16
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsw.16.1: FFSW of H'1, from bit 16
+      R0 A5A5A510 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsw.17.ffffffff: FFSW of H'FFFFFFFF, from bit 17
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsw.17.1: FFSW of H'1, from bit 17
+      R0 A5A5A511 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsw.31.ffffffff: FFSW of H'FFFFFFFF, from bit 31
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsw.31.1: FFSW of H'1, from bit 31
+      R0 A5A5A51F -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsw.32.ffffffff: FFSW of H'FFFFFFFF, from bit 32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsw.32.1: FFSW of H'1, from bit 32
+      R0 A5A5A520 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsw.33.ffffffff: FFSW of H'FFFFFFFF, from bit 33
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsw.33.1: FFSW of H'1, from bit 33
+      R0 A5A5A521 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsw.64.ffffffff: FFSW of H'FFFFFFFF, from bit 64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsw.64.1: FFSW of H'1, from bit 64
+      R0 A5A5A540 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsw.128.ffffffff: FFSW of H'FFFFFFFF, from bit 128
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsw.128.1: FFSW of H'1, from bit 128
+      R0 A5A5A580 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsw.255.ffffffff: FFSW of H'FFFFFFFF, from bit 255
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsw.255.1: FFSW of H'1, from bit 255
+      R0 A5A5A5FF -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsd.31.ffffffff: FFSD of H'FFFFFFFF, from bit 31
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsd.31.1: FFSD of H'1, from bit 31
+      R0 A5A5A51F -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsd.32.ffffffff: FFSD of H'FFFFFFFF, from bit 32
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsd.32.1: FFSD of H'1, from bit 32
+      R0 A5A5A520 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsd.33.ffffffff: FFSD of H'FFFFFFFF, from bit 33
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsd.33.1: FFSD of H'1, from bit 33
+      R0 A5A5A521 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsd.64.ffffffff: FFSD of H'FFFFFFFF, from bit 64
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsd.64.1: FFSD of H'1, from bit 64
+      R0 A5A5A540 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsd.128.ffffffff: FFSD of H'FFFFFFFF, from bit 128
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsd.128.1: FFSD of H'1, from bit 128
+      R0 A5A5A580 -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+  ? ffsd.255.ffffffff: FFSD of H'FFFFFFFF, from bit 255
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+  ? ffsd.255.1: FFSD of H'1, from bit 255
+      R0 A5A5A5FF -> A5A5A500
+      flags ------ -> --F---  (PSR 0A20)
+
+trunc: B16: when TRUNCfi reports an inexact result
+  ? truncfd.nearest.0: TRUNCFD, rounding mode nearest, of 0.25, 0.5, 0.75, 0.875, 0.999, 1.25, 1.5, 1.75
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 00006F98; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 00 00 46 00 00 00 46 00 00 00 46 00 00 00 46 00 00 00 46 00 01 00 46 00 01 00 46 00 01 00
+      F0-F7 3FE00000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.nearest.8: TRUNCFD, rounding mode nearest, of 1.875, 1.999, 2.25, 2.5, 2.75, 2.875, 2.999, -0.25
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 00007188; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 01 00 46 00 01 00 46 00 02 00 46 00 02 00 46 00 02 00 46 00 02 00 46 00 02 00 46 00 00 00
+      F0-F7 BE800000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.nearest.16: TRUNCFD, rounding mode nearest, of -0.5, -0.75, -0.875, -0.999, -1.25, -1.5, -1.75, -1.875
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 00007378; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 00 00 00 00 00 00 46 00 00 00 46 00 00 00 46 00 ff ff 46 00 ff ff 46 00 ff ff 46 00 ff ff
+      F0-F7 BFF00000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.nearest.24: TRUNCFD, rounding mode nearest, of -1.999, -2.25, -2.5, -2.75, -2.875, -2.999, 0, 1
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 00007568; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 ff ff 46 00 fe ff 46 00 fe ff 00 00 fe ff 46 00 fe ff 46 00 fe ff 00 00 00 00 46 00 01 00
+      F0-F7 3F800000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.zero.0: TRUNCFD, rounding mode zero, of 0.25, 0.5, 0.75, 0.875, 0.999, 1.25, 1.5, 1.75
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 00007758; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 00 00 c6 00 00 00 c6 00 00 00 c6 00 00 00 c6 00 00 00 c6 00 01 00 c6 00 01 00 c6 00 01 00
+      F0-F7 3FE00000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.zero.8: TRUNCFD, rounding mode zero, of 1.875, 1.999, 2.25, 2.5, 2.75, 2.875, 2.999, -0.25
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 00007948; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 01 00 c6 00 01 00 c6 00 02 00 c6 00 02 00 c6 00 02 00 c6 00 02 00 c6 00 02 00 c6 00 00 00
+      F0-F7 BE800000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.zero.16: TRUNCFD, rounding mode zero, of -0.5, -0.75, -0.875, -0.999, -1.25, -1.5, -1.75, -1.875
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 00007B38; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 00 00 80 00 00 00 c6 00 00 00 c6 00 00 00 c6 00 ff ff c6 00 ff ff c6 00 ff ff c6 00 ff ff
+      F0-F7 BFF00000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.zero.24: TRUNCFD, rounding mode zero, of -1.999, -2.25, -2.5, -2.75, -2.875, -2.999, 0, 1
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 00007D28; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 ff ff c6 00 fe ff c6 00 fe ff 80 00 fe ff c6 00 fe ff c6 00 fe ff 80 00 00 00 c6 00 01 00
+      F0-F7 3F800000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.up.0: TRUNCFD, rounding mode up, of 0.25, 0.5, 0.75, 0.875, 0.999, 1.25, 1.5, 1.75
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 00007F18; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 00 00 46 01 00 00 46 01 00 00 46 01 00 00 46 01 00 00 46 01 01 00 46 01 01 00 46 01 01 00
+      F0-F7 3FE00000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.up.8: TRUNCFD, rounding mode up, of 1.875, 1.999, 2.25, 2.5, 2.75, 2.875, 2.999, -0.25
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 00008108; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 01 00 46 01 01 00 46 01 02 00 46 01 02 00 46 01 02 00 46 01 02 00 46 01 02 00 46 01 00 00
+      F0-F7 BE800000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.up.16: TRUNCFD, rounding mode up, of -0.5, -0.75, -0.875, -0.999, -1.25, -1.5, -1.75, -1.875
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 000082F8; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 00 00 00 01 00 00 46 01 00 00 46 01 00 00 46 01 ff ff 46 01 ff ff 46 01 ff ff 46 01 ff ff
+      F0-F7 BFF00000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.up.24: TRUNCFD, rounding mode up, of -1.999, -2.25, -2.5, -2.75, -2.875, -2.999, 0, 1
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 000084E8; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 ff ff 46 01 fe ff 46 01 fe ff 00 01 fe ff 46 01 fe ff 46 01 fe ff 00 01 00 00 46 01 01 00
+      F0-F7 3F800000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.down.0: TRUNCFD, rounding mode down, of 0.25, 0.5, 0.75, 0.875, 0.999, 1.25, 1.5, 1.75
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 000086D8; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 00 00 c6 01 00 00 c6 01 00 00 c6 01 00 00 c6 01 00 00 c6 01 01 00 c6 01 01 00 c6 01 01 00
+      F0-F7 3FE00000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.down.8: TRUNCFD, rounding mode down, of 1.875, 1.999, 2.25, 2.5, 2.75, 2.875, 2.999, -0.25
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 000088C8; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 01 00 c6 01 01 00 c6 01 02 00 c6 01 02 00 c6 01 02 00 c6 01 02 00 c6 01 02 00 c6 01 00 00
+      F0-F7 BE800000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.down.16: TRUNCFD, rounding mode down, of -0.5, -0.75, -0.875, -0.999, -1.25, -1.5, -1.75, -1.875
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 00008AB8; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 00 00 80 01 00 00 c6 01 00 00 c6 01 00 00 c6 01 ff ff c6 01 ff ff c6 01 ff ff c6 01 ff ff
+      F0-F7 BFF00000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfd.down.24: TRUNCFD, rounding mode down, of -1.999, -2.25, -2.5, -2.75, -2.875, -2.999, 0, 1
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 00008CA8; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 ff ff c6 01 fe ff c6 01 fe ff 80 01 fe ff c6 01 fe ff c6 01 fe ff 80 01 00 00 c6 01 01 00
+      F0-F7 3F800000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.nearest.0: TRUNCLD, rounding mode nearest, of 0.25, 0.5, 0.75, 0.875, 0.999, 1.25, 1.5, 1.75
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 00008E98; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 00 00 46 00 00 00 46 00 00 00 46 00 00 00 46 00 00 00 46 00 01 00 46 00 01 00 46 00 01 00
+      F0-F7 00000000 3FFC0000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.nearest.8: TRUNCLD, rounding mode nearest, of 1.875, 1.999, 2.25, 2.5, 2.75, 2.875, 2.999, -0.25
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 000090A8; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 01 00 46 00 01 00 46 00 02 00 46 00 02 00 46 00 02 00 46 00 02 00 46 00 02 00 46 00 00 00
+      F0-F7 00000000 BFD00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.nearest.16: TRUNCLD, rounding mode nearest, of -0.5, -0.75, -0.875, -0.999, -1.25, -1.5, -1.75, -1.875
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 000092B8; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 00 00 00 00 00 00 46 00 00 00 46 00 00 00 46 00 ff ff 46 00 ff ff 46 00 ff ff 46 00 ff ff
+      F0-F7 00000000 BFFE0000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.nearest.24: TRUNCLD, rounding mode nearest, of -1.999, -2.25, -2.5, -2.75, -2.875, -2.999, 0, 1
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 000094C8; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 ff ff 46 00 fe ff 46 00 fe ff 00 00 fe ff 46 00 fe ff 46 00 fe ff 00 00 00 00 46 00 01 00
+      F0-F7 00000000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.zero.0: TRUNCLD, rounding mode zero, of 0.25, 0.5, 0.75, 0.875, 0.999, 1.25, 1.5, 1.75
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 000096D8; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 00 00 c6 00 00 00 c6 00 00 00 c6 00 00 00 c6 00 00 00 c6 00 01 00 c6 00 01 00 c6 00 01 00
+      F0-F7 00000000 3FFC0000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.zero.8: TRUNCLD, rounding mode zero, of 1.875, 1.999, 2.25, 2.5, 2.75, 2.875, 2.999, -0.25
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 000098E8; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 01 00 c6 00 01 00 c6 00 02 00 c6 00 02 00 c6 00 02 00 c6 00 02 00 c6 00 02 00 c6 00 00 00
+      F0-F7 00000000 BFD00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.zero.16: TRUNCLD, rounding mode zero, of -0.5, -0.75, -0.875, -0.999, -1.25, -1.5, -1.75, -1.875
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 00009AF8; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 00 00 80 00 00 00 c6 00 00 00 c6 00 00 00 c6 00 ff ff c6 00 ff ff c6 00 ff ff c6 00 ff ff
+      F0-F7 00000000 BFFE0000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.zero.24: TRUNCLD, rounding mode zero, of -1.999, -2.25, -2.5, -2.75, -2.875, -2.999, 0, 1
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 00009D08; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 ff ff c6 00 fe ff c6 00 fe ff 80 00 fe ff c6 00 fe ff c6 00 fe ff 80 00 00 00 c6 00 01 00
+      F0-F7 00000000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.up.0: TRUNCLD, rounding mode up, of 0.25, 0.5, 0.75, 0.875, 0.999, 1.25, 1.5, 1.75
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 00009F18; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 00 00 46 01 00 00 46 01 00 00 46 01 00 00 46 01 00 00 46 01 01 00 46 01 01 00 46 01 01 00
+      F0-F7 00000000 3FFC0000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.up.8: TRUNCLD, rounding mode up, of 1.875, 1.999, 2.25, 2.5, 2.75, 2.875, 2.999, -0.25
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 0000A128; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 01 00 46 01 01 00 46 01 02 00 46 01 02 00 46 01 02 00 46 01 02 00 46 01 02 00 46 01 00 00
+      F0-F7 00000000 BFD00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.up.16: TRUNCLD, rounding mode up, of -0.5, -0.75, -0.875, -0.999, -1.25, -1.5, -1.75, -1.875
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 0000A338; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 00 00 00 01 00 00 46 01 00 00 46 01 00 00 46 01 ff ff 46 01 ff ff 46 01 ff ff 46 01 ff ff
+      F0-F7 00000000 BFFE0000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.up.24: TRUNCLD, rounding mode up, of -1.999, -2.25, -2.5, -2.75, -2.875, -2.999, 0, 1
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 0000A548; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 ff ff 46 01 fe ff 46 01 fe ff 00 01 fe ff 46 01 fe ff 46 01 fe ff 00 01 00 00 46 01 01 00
+      F0-F7 00000000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.down.0: TRUNCLD, rounding mode down, of 0.25, 0.5, 0.75, 0.875, 0.999, 1.25, 1.5, 1.75
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 0000A758; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 00 00 c6 01 00 00 c6 01 00 00 c6 01 00 00 c6 01 00 00 c6 01 01 00 c6 01 01 00 c6 01 01 00
+      F0-F7 00000000 3FFC0000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.down.8: TRUNCLD, rounding mode down, of 1.875, 1.999, 2.25, 2.5, 2.75, 2.875, 2.999, -0.25
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 0000A968; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 01 00 c6 01 01 00 c6 01 02 00 c6 01 02 00 c6 01 02 00 c6 01 02 00 c6 01 02 00 c6 01 00 00
+      F0-F7 00000000 BFD00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.down.16: TRUNCLD, rounding mode down, of -0.5, -0.75, -0.875, -0.999, -1.25, -1.5, -1.75, -1.875
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 0000AB78; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 00 00 80 01 00 00 c6 01 00 00 c6 01 00 00 c6 01 ff ff c6 01 ff ff c6 01 ff ff c6 01 ff ff
+      F0-F7 00000000 BFFE0000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncld.down.24: TRUNCLD, rounding mode down, of -1.999, -2.25, -2.5, -2.75, -2.875, -2.999, 0, 1
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 0000AD88; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 ff ff c6 01 fe ff c6 01 fe ff 80 01 fe ff c6 01 fe ff c6 01 fe ff 80 01 00 00 c6 01 01 00
+      F0-F7 00000000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfw.nearest.0: TRUNCFW, rounding mode nearest, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 0000AF98; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 00 00 46 00 00 00 46 00 00 00 46 00 01 00 46 00 01 00 46 00 01 00 46 00 02 00 46 00 00 00
+      F0-F7 3F7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfw.nearest.8: TRUNCFW, rounding mode nearest, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 0000B188; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 00 00 46 00 00 00 00 00 00 00 46 00 ff ff 46 00 ff ff 46 00 ff ff 46 00 fe ff 46 00 00 00
+      F0-F7 BF7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfw.zero.0: TRUNCFW, rounding mode zero, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 0000B378; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 00 00 c6 00 00 00 c6 00 00 00 c6 00 01 00 c6 00 01 00 c6 00 01 00 c6 00 02 00 c6 00 00 00
+      F0-F7 3F7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfw.zero.8: TRUNCFW, rounding mode zero, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 0000B568; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 00 00 c6 00 00 00 80 00 00 00 c6 00 ff ff c6 00 ff ff c6 00 ff ff c6 00 fe ff c6 00 00 00
+      F0-F7 BF7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfw.up.0: TRUNCFW, rounding mode up, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 0000B758; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 00 00 46 01 00 00 46 01 00 00 46 01 01 00 46 01 01 00 46 01 01 00 46 01 02 00 46 01 00 00
+      F0-F7 3F7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfw.up.8: TRUNCFW, rounding mode up, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 0000B948; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 00 00 46 01 00 00 00 01 00 00 46 01 ff ff 46 01 ff ff 46 01 ff ff 46 01 fe ff 46 01 00 00
+      F0-F7 BF7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfw.down.0: TRUNCFW, rounding mode down, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 0000BB38; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 00 00 c6 01 00 00 c6 01 00 00 c6 01 01 00 c6 01 01 00 c6 01 01 00 c6 01 02 00 c6 01 00 00
+      F0-F7 3F7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? truncfw.down.8: TRUNCFW, rounding mode down, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 0000BD28; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 00 00 c6 01 00 00 80 01 00 00 c6 01 ff ff c6 01 ff ff c6 01 ff ff c6 01 fe ff c6 01 00 00
+      F0-F7 BF7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? trunclb.nearest.0: TRUNCLB, rounding mode nearest, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 0000BF18; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 00 00 46 00 00 00 46 00 00 00 46 00 01 00 46 00 01 00 46 00 01 00 46 00 02 00 46 00 00 00
+      F0-F7 D916872B 3FEFF7CE 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? trunclb.nearest.8: TRUNCLB, rounding mode nearest, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 0000C128; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 00 00 46 00 00 00 00 00 00 00 46 00 ff 00 46 00 ff 00 46 00 ff 00 46 00 fe 00 46 00 00 00
+      F0-F7 D916872B BFEFF7CE 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? trunclb.zero.0: TRUNCLB, rounding mode zero, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 0000C338; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 00 00 c6 00 00 00 c6 00 00 00 c6 00 01 00 c6 00 01 00 c6 00 01 00 c6 00 02 00 c6 00 00 00
+      F0-F7 D916872B 3FEFF7CE 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? trunclb.zero.8: TRUNCLB, rounding mode zero, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 0000C548; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 00 00 c6 00 00 00 80 00 00 00 c6 00 ff 00 c6 00 ff 00 c6 00 ff 00 c6 00 fe 00 c6 00 00 00
+      F0-F7 D916872B BFEFF7CE 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? trunclb.up.0: TRUNCLB, rounding mode up, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 0000C758; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 00 00 46 01 00 00 46 01 00 00 46 01 01 00 46 01 01 00 46 01 01 00 46 01 02 00 46 01 00 00
+      F0-F7 D916872B 3FEFF7CE 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? trunclb.up.8: TRUNCLB, rounding mode up, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 0000C968; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 00 00 46 01 00 00 00 01 00 00 46 01 ff 00 46 01 ff 00 46 01 ff 00 46 01 fe 00 46 01 00 00
+      F0-F7 D916872B BFEFF7CE 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? trunclb.down.0: TRUNCLB, rounding mode down, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 0000CB78; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 00 00 c6 01 00 00 c6 01 00 00 c6 01 01 00 c6 01 01 00 c6 01 01 00 c6 01 02 00 c6 01 00 00
+      F0-F7 D916872B 3FEFF7CE 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? trunclb.down.8: TRUNCLB, rounding mode down, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 0000CD88; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 00 00 c6 01 00 00 80 01 00 00 c6 01 ff 00 c6 01 ff 00 c6 01 ff 00 c6 01 fe 00 c6 01 00 00
+      F0-F7 D916872B BFEFF7CE 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? trunc.ien.nearest.0.25: TRUNCFD of 0.25, rounding mode nearest, with IEN set
+      trapped FPU at H'CFA7 (PSR 0A00)
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000066 after the trap
+      Trap (FPU) if the conversion sets the inexact condition.
+  ? trunc.ien.nearest.-0.75: TRUNCFD of -0.75, rounding mode nearest, with IEN set
+      R0 C0DE0000 -> 00000000
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 BF400000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000020
+      Trap (FPU) if the conversion sets the inexact condition.
+  ? trunc.ien.nearest.1.5: TRUNCFD of 1.5, rounding mode nearest, with IEN set
+      trapped FPU at H'D1B7 (PSR 0A00)
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000066 after the trap
+      Trap (FPU) if the conversion sets the inexact condition.
+  ? trunc.ien.zero.0.25: TRUNCFD of 0.25, rounding mode zero, with IEN set
+      trapped FPU at H'D2BF (PSR 0A00)
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+      FSR 000000E6 after the trap
+      Trap (FPU) if the conversion sets the inexact condition.
+  ? trunc.ien.zero.-0.75: TRUNCFD of -0.75, rounding mode zero, with IEN set
+      R0 C0DE0000 -> 00000000
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 BF400000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 000000A0
+      Trap (FPU) if the conversion sets the inexact condition.
+  ? trunc.ien.zero.1.5: TRUNCFD of 1.5, rounding mode zero, with IEN set
+      trapped FPU at H'D4CF (PSR 0A00)
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+      FSR 000000E6 after the trap
+      Trap (FPU) if the conversion sets the inexact condition.
+  ? trunc.ien.up.0.25: TRUNCFD of 0.25, rounding mode up, with IEN set
+      trapped FPU at H'D5D7 (PSR 0A00)
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000166 after the trap
+      Trap (FPU) if the conversion sets the inexact condition.
+  ? trunc.ien.up.-0.75: TRUNCFD of -0.75, rounding mode up, with IEN set
+      R0 C0DE0000 -> 00000000
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 BF400000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000120
+      Trap (FPU) if the conversion sets the inexact condition.
+  ? trunc.ien.up.1.5: TRUNCFD of 1.5, rounding mode up, with IEN set
+      trapped FPU at H'D7E7 (PSR 0A00)
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000166 after the trap
+      Trap (FPU) if the conversion sets the inexact condition.
+  ? trunc.ien.down.0.25: TRUNCFD of 0.25, rounding mode down, with IEN set
+      trapped FPU at H'D8EF (PSR 0A00)
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+      FSR 000001E6 after the trap
+      Trap (FPU) if the conversion sets the inexact condition.
+  ? trunc.ien.down.-0.75: TRUNCFD of -0.75, rounding mode down, with IEN set
+      R0 C0DE0000 -> 00000000
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 BF400000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 000001A0
+      Trap (FPU) if the conversion sets the inexact condition.
+  ? trunc.ien.down.1.5: TRUNCFD of 1.5, rounding mode down, with IEN set
+      trapped FPU at H'DAFF (PSR 0A00)
+      no register changed
+      flags ------ -> ------  (PSR 0A00)
+      FSR 000001E6 after the trap
+      Trap (FPU) if the conversion sets the inexact condition.
+
+round: B16: the same for ROUNDfi and FLOORfi
+  ? roundfd.nearest.0: ROUNDFD, rounding mode nearest, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 0000DC10; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 00 00 46 00 00 00 46 00 01 00 46 00 01 00 46 00 02 00 46 00 02 00 46 00 02 00 46 00 01 00
+      F0-F7 3F7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? roundfd.nearest.8: ROUNDFD, rounding mode nearest, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 0000DE00; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 00 00 46 00 00 00 46 00 ff ff 46 00 ff ff 46 00 fe ff 00 00 fe ff 46 00 fe ff 46 00 ff ff
+      F0-F7 BF7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? roundfd.zero.0: ROUNDFD, rounding mode zero, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 0000DFF0; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 00 00 c6 00 00 00 c6 00 01 00 c6 00 01 00 c6 00 02 00 c6 00 02 00 c6 00 02 00 c6 00 01 00
+      F0-F7 3F7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? roundfd.zero.8: ROUNDFD, rounding mode zero, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 0000E1E0; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 00 00 c6 00 00 00 c6 00 ff ff c6 00 ff ff c6 00 fe ff 80 00 fe ff c6 00 fe ff c6 00 ff ff
+      F0-F7 BF7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? roundfd.up.0: ROUNDFD, rounding mode up, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 0000E3D0; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 00 00 46 01 00 00 46 01 01 00 46 01 01 00 46 01 02 00 46 01 02 00 46 01 02 00 46 01 01 00
+      F0-F7 3F7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? roundfd.up.8: ROUNDFD, rounding mode up, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 0000E5C0; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 00 00 46 01 00 00 46 01 ff ff 46 01 ff ff 46 01 fe ff 00 01 fe ff 46 01 fe ff 46 01 ff ff
+      F0-F7 BF7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? roundfd.down.0: ROUNDFD, rounding mode down, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000001; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 0000E7B0; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 00 00 c6 01 00 00 c6 01 01 00 c6 01 01 00 c6 01 02 00 c6 01 02 00 c6 01 02 00 c6 01 01 00
+      F0-F7 3F7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? roundfd.down.8: ROUNDFD, rounding mode down, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 0000E9A0; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 00 00 c6 01 00 00 c6 01 ff ff c6 01 ff ff c6 01 fe ff 80 01 fe ff c6 01 fe ff c6 01 ff ff
+      F0-F7 BF7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? floorfd.nearest.0: FLOORFD, rounding mode nearest, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 0000EB90; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 00 00 46 00 00 00 46 00 00 00 46 00 01 00 46 00 01 00 46 00 01 00 46 00 02 00 46 00 00 00
+      F0-F7 3F7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? floorfd.nearest.8: FLOORFD, rounding mode nearest, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 00000046; R2 C0DE2222 -> 0000ED80; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 00 ff ff 46 00 ff ff 46 00 ff ff 46 00 fe ff 46 00 fe ff 00 00 fe ff 46 00 fd ff 46 00 ff ff
+      F0-F7 BF7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? floorfd.zero.0: FLOORFD, rounding mode zero, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 0000EF70; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 00 00 c6 00 00 00 c6 00 00 00 c6 00 01 00 c6 00 01 00 c6 00 01 00 c6 00 02 00 c6 00 00 00
+      F0-F7 3F7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? floorfd.zero.8: FLOORFD, rounding mode zero, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 000000C6; R2 C0DE2222 -> 0000F160; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 00 ff ff c6 00 ff ff c6 00 ff ff c6 00 fe ff c6 00 fe ff 80 00 fe ff c6 00 fd ff c6 00 ff ff
+      F0-F7 BF7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? floorfd.up.0: FLOORFD, rounding mode up, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 0000F350; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 00 00 46 01 00 00 46 01 00 00 46 01 01 00 46 01 01 00 46 01 01 00 46 01 02 00 46 01 00 00
+      F0-F7 3F7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? floorfd.up.8: FLOORFD, rounding mode up, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 00000146; R2 C0DE2222 -> 0000F540; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 46 01 ff ff 46 01 ff ff 46 01 ff ff 46 01 fe ff 46 01 fe ff 00 01 fe ff 46 01 fd ff 46 01 ff ff
+      F0-F7 BF7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? floorfd.down.0: FLOORFD, rounding mode down, of 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5, 0.999
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 0000F730; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 00 00 c6 01 00 00 c6 01 00 00 c6 01 01 00 c6 01 01 00 c6 01 01 00 c6 01 02 00 c6 01 00 00
+      F0-F7 3F7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+  ? floorfd.down.8: FLOORFD, rounding mode down, of -0.25, -0.5, -0.75, -1.25, -1.5, -1.75, -2.5, -0.999
+      R0 C0DE0000 -> FFFFFFFF; R1 C0DE1111 -> 000001C6; R2 C0DE2222 -> 0000F920; R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      sandbox c6 01 ff ff c6 01 ff ff c6 01 ff ff c6 01 fe ff c6 01 fe ff 80 01 fe ff c6 01 fd ff c6 01 ff ff
+      F0-F7 BF7FBE77 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      Sandbox: for each number, the FSR's low word, then the result's. IF is H'40, and TT = 6 is an inexact result.
+
+movlf: B17: MOVLF of reserved operands, and at the ends of its range
+  ? movlf.quiet-nan: MOVLF of a quiet NaN
+      trapped FPU at H'FB2F (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000002 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.negative-nan: MOVLF of a negative quiet NaN
+      trapped FPU at H'FC33 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000002 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.signalling-nan: MOVLF of a NaN with the top bit of its fraction clear
+      trapped FPU at H'FD37 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000002 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.low-nan: MOVLF of a NaN with only the lowest bit of its fraction set
+      trapped FPU at H'FE3B (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000002 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.full-nan: MOVLF of a NaN with a fraction of ones
+      trapped FPU at H'FF3F (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000002 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.infinity: MOVLF of infinity
+      trapped FPU at H'10043 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000002 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.negative-infinity: MOVLF of minus infinity
+      trapped FPU at H'10147 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000002 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.small-denormal: MOVLF of the smallest denormalized number
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 00000000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000011
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.large-denormal: MOVLF of the largest denormalized number
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 00000000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000011
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.half-denormal: MOVLF of a denormalized number with only its top bit set
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 00000000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000011
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.negative-denormal: MOVLF of the largest negative denormalized number
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 80000000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000011
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.negative-zero: MOVLF of minus zero
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 80000000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000011
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.largest-single: MOVLF of the largest single number
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 7F7FFFFF 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.rounds-down: MOVLF of just above the largest single, which rounds down to it
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 7F7FFFFF 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000046
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.rounds-up: MOVLF of just above the largest single, which rounds up to 2^128
+      trapped FPU at H'10967 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000002 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.2p128: MOVLF of 2^128
+      trapped FPU at H'10A6B (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000002 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.largest-double: MOVLF of the largest double number
+      trapped FPU at H'10B6F (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000002 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.smallest-single: MOVLF of the smallest normal single, 2^-126
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 00800000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000000
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.rounds-to-normal: MOVLF of just below 2^-126, which rounds up to it
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 00800000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000046
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.2p-127: MOVLF of 2^-127, a single only as a denormalized number
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 00000000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000011
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.2p-149: MOVLF of 2^-149, the smallest denormalized single
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 00000000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000011
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.smallest-double: MOVLF of the smallest normal double
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 00000000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000011
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.small-denormal.uen: MOVLF of the smallest denormalized number, with UEN set
+      trapped FPU at H'11187 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000019 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.large-denormal.uen: MOVLF of the largest denormalized number, with UEN set
+      trapped FPU at H'1128B (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000019 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.half-denormal.uen: MOVLF of a denormalized number with only its top bit set, with UEN set
+      trapped FPU at H'1138F (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000019 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.negative-denormal.uen: MOVLF of the largest negative denormalized number, with UEN set
+      trapped FPU at H'11493 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000019 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.negative-zero.uen: MOVLF of minus zero, with UEN set
+      trapped FPU at H'11597 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000019 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.largest-single.uen: MOVLF of the largest single number, with UEN set
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 7F7FFFFF 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000008
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.rounds-down.uen: MOVLF of just above the largest single, which rounds down to it, with UEN set
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 7F7FFFFF 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 0000004E
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.rounds-up.uen: MOVLF of just above the largest single, which rounds up to 2^128, with UEN set
+      trapped FPU at H'118A3 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 0000000A after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.2p128.uen: MOVLF of 2^128, with UEN set
+      trapped FPU at H'119A7 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 0000000A after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.largest-double.uen: MOVLF of the largest double number, with UEN set
+      trapped FPU at H'11AAB (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 0000000A after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.smallest-single.uen: MOVLF of the smallest normal single, 2^-126, with UEN set
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 00800000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 00000008
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.rounds-to-normal.uen: MOVLF of just below 2^-126, which rounds up to it, with UEN set
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      F0-F7 00800000 3FF00000 00000000 40000000 00000000 40080000 00000000 40100000  FSR 0000004E
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.2p-127.uen: MOVLF of 2^-127, a single only as a denormalized number, with UEN set
+      trapped FPU at H'11DB7 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000019 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.2p-149.uen: MOVLF of 2^-149, the smallest denormalized single, with UEN set
+      trapped FPU at H'11EBB (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000019 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movlf.smallest-double.uen: MOVLF of the smallest normal double, with UEN set
+      trapped FPU at H'11FBF (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000019 after the trap
+      The FSR is in the record, after a trap too. TT: 1 underflow, 2 overflow, 5 reserved operand, 6 inexact.
+  ? movfl.quiet-nan: MOVFL of H'7FC00000
+      trapped FPU at H'120BC (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000005 after the trap
+      The FSR is in the record, after a trap too. To compare with MOVLF.
+  ? movfl.negative-nan: MOVFL of H'FFC00000
+      trapped FPU at H'121B9 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000005 after the trap
+      The FSR is in the record, after a trap too. To compare with MOVLF.
+  ? movfl.signalling-nan: MOVFL of H'7FA00000
+      trapped FPU at H'122B6 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000005 after the trap
+      The FSR is in the record, after a trap too. To compare with MOVLF.
+  ? movfl.infinity: MOVFL of H'7F800000
+      trapped FPU at H'123B3 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000005 after the trap
+      The FSR is in the record, after a trap too. To compare with MOVLF.
+  ? movfl.negative-infinity: MOVFL of H'FF800000
+      trapped FPU at H'124B0 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000005 after the trap
+      The FSR is in the record, after a trap too. To compare with MOVLF.
+  ? movfl.small-denormal: MOVFL of H'00000001
+      trapped FPU at H'125AD (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000005 after the trap
+      The FSR is in the record, after a trap too. To compare with MOVLF.
+  ? movfl.large-denormal: MOVFL of H'007FFFFF
+      trapped FPU at H'126AA (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000005 after the trap
+      The FSR is in the record, after a trap too. To compare with MOVLF.
+  ? movfl.negative-denormal: MOVFL of H'807FFFFF
+      trapped FPU at H'127A7 (PSR 0A00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0A00)
+      FSR 00000005 after the trap
+      The FSR is in the record, after a trap too. To compare with MOVLF.
+
+widths: B18: how many bits the dedicated registers keep
+  ? width.sp: LPRD SP, then SPRD, with H'5A in the top byte
+      R0 C0DE0000 -> 000FF9B4; R1 C0DE1111 -> 000FF9B4; R5 C0DE5555 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      R0 is what SPRD read back, and R1 what ADDR gives. Both keep the 5A if the register has 32 bits. R5 is the proper value.
+  ? width.sp.ones: LPRD SP, then SPRD, with H'FF in the top byte
+      R0 C0DE0000 -> 000FF9B4; R4 C0DE4444 -> FF0FF9B4; R5 C0DE5555 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      R0 is what SPRD read back.
+  ? width.fp: LPRD FP, then SPRD, with H'5A in the top byte
+      R0 C0DE0000 -> 00FF7FFF; R1 C0DE1111 -> 00FF7FFF; R5 C0DE5555 -> 00FF7FFF
+      flags ------ -> ------  (PSR 0A00)
+      R0 is what SPRD read back, and R1 what ADDR gives. Both keep the 5A if the register has 32 bits. R5 is the proper value.
+  ? width.fp.ones: LPRD FP, then SPRD, with H'FF in the top byte
+      R0 C0DE0000 -> 00FF7FFF; R4 C0DE4444 -> FFFF7FFF; R5 C0DE5555 -> 00FF7FFF
+      flags ------ -> ------  (PSR 0A00)
+      R0 is what SPRD read back.
+  ? width.sb: LPRD SB, then SPRD, with H'5A in the top byte
+      R0 C0DE0000 -> 00000000; R1 C0DE1111 -> 00000000; R5 C0DE5555 -> 00000000
+      flags ------ -> ------  (PSR 0A00)
+      R0 is what SPRD read back, and R1 what ADDR gives. Both keep the 5A if the register has 32 bits. R5 is the proper value.
+  ? width.sb.ones: LPRD SB, then SPRD, with H'FF in the top byte
+      R0 C0DE0000 -> 00000000; R4 C0DE4444 -> FF000000; R5 C0DE5555 -> 00000000
+      flags ------ -> ------  (PSR 0A00)
+      R0 is what SPRD read back.
+  ? width.intbase: LPRD INTBASE, then SPRD, with H'5A in the top byte
+      R0 C0DE0000 -> 000FFE64; R5 C0DE5555 -> 000FFE64
+      flags ------ -> ------  (PSR 0A00)
+      R0 is what SPRD read back, and R1 what ADDR gives. Both keep the 5A if the register has 32 bits. R5 is the proper value.
+  ? width.intbase.ones: LPRD INTBASE, then SPRD, with H'FF in the top byte
+      R0 C0DE0000 -> 000FFE64; R4 C0DE4444 -> FF0FFE64; R5 C0DE5555 -> 000FFE64
+      flags ------ -> ------  (PSR 0A00)
+      R0 is what SPRD read back.
+  ? width.adjsp: ADJSPD that carries SP past 24 bits
+      R0 C0DE0000 -> 000FF9B4; R5 C0DE5555 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      R0 - R5 = 1000000 if SP keeps more than 24 bits.
+
+user: B19 to B21: privileged and undefined instructions in user mode
+  . user.nop: NOP, in user mode
+  . user.ill: SPRD INTBASE, R0, in user mode
+  ? user.movsub: MOVSUB 0(R3), 8(R3), in user mode
+      trapped BPT at H'12FA5 (PSR 0B00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0B00)
+      sandbox 11 11 11 11 22 22 22 22 11 33 33 33 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      BPT means that it didn't trap. Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? user.movsuw: MOVSUW 0(R3), 8(R3), in user mode
+      trapped ILL at H'13041 (PSR 0B00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0B00)
+      BPT means that it didn't trap. Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? user.movsud: MOVSUD 0(R3), 8(R3), in user mode
+      trapped ILL at H'130E2 (PSR 0B00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0B00)
+      BPT means that it didn't trap. Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? user.movusb: MOVUSB 0(R3), 8(R3), in user mode
+      trapped BPT at H'13188 (PSR 0B00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0B00)
+      sandbox 11 11 11 11 22 22 22 22 11 33 33 33 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      BPT means that it didn't trap. Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? user.movusw: MOVUSW 0(R3), 8(R3), in user mode
+      trapped ILL at H'13224 (PSR 0B00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0B00)
+      BPT means that it didn't trap. Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? user.movusd: MOVUSD 0(R3), 8(R3), in user mode
+      trapped ILL at H'132C5 (PSR 0B00)
+      R3 C0DE3333 -> 00001740
+      flags ------ -> ------  (PSR 0B00)
+      BPT means that it didn't trap. Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? user.movsub.flags: MOVSUB 0(R3), 8(R3) with every flag set, in user mode
+      trapped BPT at H'1336B (PSR 0BE5)
+      R3 C0DE3333 -> 00001740
+      flags NZFL-C -> NZFL-C  (PSR 0BE5)
+      sandbox 11 11 11 11 22 22 22 22 11 33 33 33 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      BPT means that it didn't trap. Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? user.movsuw.flags: MOVSUW 0(R3), 8(R3) with every flag set, in user mode
+      trapped ILL at H'13407 (PSR 0BE5)
+      R3 C0DE3333 -> 00001740
+      flags NZFL-C -> NZFL-C  (PSR 0BE5)
+      BPT means that it didn't trap. Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? user.movsud.flags: MOVSUD 0(R3), 8(R3) with every flag set, in user mode
+      trapped ILL at H'134A8 (PSR 0BE5)
+      R3 C0DE3333 -> 00001740
+      flags NZFL-C -> NZFL-C  (PSR 0BE5)
+      BPT means that it didn't trap. Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? user.movusb.flags: MOVUSB 0(R3), 8(R3) with every flag set, in user mode
+      trapped BPT at H'1354E (PSR 0BE5)
+      R3 C0DE3333 -> 00001740
+      flags NZFL-C -> NZFL-C  (PSR 0BE5)
+      sandbox 11 11 11 11 22 22 22 22 11 33 33 33 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      BPT means that it didn't trap. Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? user.movusw.flags: MOVUSW 0(R3), 8(R3) with every flag set, in user mode
+      trapped ILL at H'135EA (PSR 0BE5)
+      R3 C0DE3333 -> 00001740
+      flags NZFL-C -> NZFL-C  (PSR 0BE5)
+      BPT means that it didn't trap. Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? user.movusd.flags: MOVUSD 0(R3), 8(R3) with every flag set, in user mode
+      trapped ILL at H'1368B (PSR 0BE5)
+      R3 C0DE3333 -> 00001740
+      flags NZFL-C -> NZFL-C  (PSR 0BE5)
+      BPT means that it didn't trap. Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? super.movsub: MOVSUB 0(R3), 8(R3), in supervisor mode
+      R3 C0DE3333 -> 00001740
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      sandbox 11 11 11 11 22 22 22 22 11 33 33 33 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? super.movsuw: MOVSUW 0(R3), 8(R3), in supervisor mode
+      R3 C0DE3333 -> 00001740
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      sandbox 11 11 11 11 22 22 22 22 11 11 33 33 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? super.movsud: MOVSUD 0(R3), 8(R3), in supervisor mode
+      R3 C0DE3333 -> 00001740
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      sandbox 11 11 11 11 22 22 22 22 11 11 11 11 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? super.movusb: MOVUSB 0(R3), 8(R3), in supervisor mode
+      R3 C0DE3333 -> 00001740
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      sandbox 11 11 11 11 22 22 22 22 11 33 33 33 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? super.movusw: MOVUSW 0(R3), 8(R3), in supervisor mode
+      R3 C0DE3333 -> 00001740
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      sandbox 11 11 11 11 22 22 22 22 11 11 33 33 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? super.movusd: MOVUSD 0(R3), 8(R3), in supervisor mode
+      R3 C0DE3333 -> 00001740
+      flags NZFL-C -> NZFL-C  (PSR 0AE5)
+      sandbox 11 11 11 11 22 22 22 22 11 11 11 11 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+8 changes if the operand was copied. The trap's PSR shows the flags.
+  ? user.bicpsrd: BICPSRD, in user mode
+      trapped ILL at H'13ACE (PSR 0BE5)
+      no register changed
+      flags NZFL-C -> NZFL-C  (PSR 0BE5)
+      BPT means that it didn't trap. The D forms aren't documented. Flag C is H'1 and Z H'40.
+  ? user.bispsrd: BISPSRD, in user mode
+      trapped ILL at H'13B6A (PSR 0BE5)
+      no register changed
+      flags NZFL-C -> NZFL-C  (PSR 0BE5)
+      BPT means that it didn't trap. The D forms aren't documented. Flag C is H'1 and Z H'40.
+  ? user.bicpsrd-u: BICPSRD U, in user mode
+      trapped ILL at H'13C06 (PSR 0BE5)
+      no register changed
+      flags NZFL-C -> NZFL-C  (PSR 0BE5)
+      BPT means that it didn't trap. The D forms aren't documented. Flag C is H'1 and Z H'40.
+  ? user.bicpsrw: BICPSRW, in user mode
+      trapped ILL at H'13CA2 (PSR 0BE5)
+      no register changed
+      flags NZFL-C -> NZFL-C  (PSR 0BE5)
+      BPT means that it didn't trap. The D forms aren't documented. Flag C is H'1 and Z H'40.
+  ? user.bispsrw: BISPSRW, in user mode
+      trapped ILL at H'13D3C (PSR 0BE5)
+      no register changed
+      flags NZFL-C -> NZFL-C  (PSR 0BE5)
+      BPT means that it didn't trap. The D forms aren't documented. Flag C is H'1 and Z H'40.
+  ? user.sprw-psr: SPRW PSR, in user mode
+      trapped ILL at H'13DD6 (PSR 0BE5)
+      no register changed
+      flags NZFL-C -> NZFL-C  (PSR 0BE5)
+      BPT means that it didn't trap. The D forms aren't documented. Flag C is H'1 and Z H'40.
+  ? user.lprd-sp: LPRD SP, in user mode
+      trapped BPT at H'13E72 (PSR 0BE5)
+      R0 C0DE0000 -> 000FF9B4
+      flags NZFL-C -> NZFL-C  (PSR 0BE5)
+      BPT means that it didn't trap. The D forms aren't documented. Flag C is H'1 and Z H'40.
+  ? user.rdval: RDVAL, with no MMU, in user mode
+      trapped UND at H'13F08 (PSR 0B00)
+      no register changed
+      flags ------ -> ------  (PSR 0B00)
+      BPT means that it didn't trap. ILL or UND: the ISR gives both.
+  ? user.wrval: WRVAL, with no MMU, in user mode
+      trapped UND at H'13FA1 (PSR 0B00)
+      no register changed
+      flags ------ -> ------  (PSR 0B00)
+      BPT means that it didn't trap. ILL or UND: the ISR gives both.
+  ? user.lmr: LMR, with no MMU, in user mode
+      trapped UND at H'1403A (PSR 0B00)
+      no register changed
+      flags ------ -> ------  (PSR 0B00)
+      BPT means that it didn't trap. ILL or UND: the ISR gives both.
+  ? user.smr: SMR, with no MMU, in user mode
+      trapped UND at H'140D3 (PSR 0B00)
+      no register changed
+      flags ------ -> ------  (PSR 0B00)
+      BPT means that it didn't trap. ILL or UND: the ISR gives both.
+  ? user.custom: A custom slave's instruction (first byte H'16), in user mode
+      trapped UND at H'1416C (PSR 0B00)
+      no register changed
+      flags ------ -> ------  (PSR 0B00)
+      BPT means that it didn't trap. UND in supervisor mode.
+
+spaces: B19: MOVSUi and MOVUSi with registers
+  ? space.movsu.super.both: MOVSUD with registers for both, in supervisor mode
+      R1 C0DE1111 -> 00001750; R2 C0DE2222 -> 00001758; R3 C0DE3333 -> 00001740; R5 C0DE5555 -> 22222222
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 33 33 33 33 44 44 44 44 55 55 55 55 66 66 66 66 55 55 55 55 88 88 88 88
+      R1 and R2 are the addresses of 55555555 and 77777777, and 0(R3) would be sandbox+8. They show whether a register is an address, or holds the operand.
+  ? space.movsu.user.both: MOVSUD with registers for both, in user mode
+      trapped ILL at H'142DA (PSR 0B00)
+      R1 C0DE1111 -> 00001750; R2 C0DE2222 -> 00001758; R3 C0DE3333 -> 00001740; R5 C0DE5555 -> 22222222
+      flags ------ -> ------  (PSR 0B00)
+      R1 and R2 are the addresses of 55555555 and 77777777, and 0(R3) would be sandbox+8. They show whether a register is an address, or holds the operand.
+  ? space.movsu.super.source: MOVSUD with a register source, in supervisor mode
+      R1 C0DE1111 -> 00001750; R2 C0DE2222 -> 00001758; R3 C0DE3333 -> 00001740; R5 C0DE5555 -> 22222222
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 55 55 55 55 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      R1 and R2 are the addresses of 55555555 and 77777777, and 0(R3) would be sandbox+8. They show whether a register is an address, or holds the operand.
+  ? space.movsu.user.source: MOVSUD with a register source, in user mode
+      trapped ILL at H'14432 (PSR 0B00)
+      R1 C0DE1111 -> 00001750; R2 C0DE2222 -> 00001758; R3 C0DE3333 -> 00001740; R5 C0DE5555 -> 22222222
+      flags ------ -> ------  (PSR 0B00)
+      R1 and R2 are the addresses of 55555555 and 77777777, and 0(R3) would be sandbox+8. They show whether a register is an address, or holds the operand.
+  ? space.movsu.super.destination: MOVSUD with a register destination, in supervisor mode
+      R1 C0DE1111 -> 00001750; R2 C0DE2222 -> 00001758; R3 C0DE3333 -> 00001740; R5 C0DE5555 -> 22222222
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 33 33 33 33 44 44 44 44 55 55 55 55 66 66 66 66 33 33 33 33 88 88 88 88
+      R1 and R2 are the addresses of 55555555 and 77777777, and 0(R3) would be sandbox+8. They show whether a register is an address, or holds the operand.
+  ? space.movsu.user.destination: MOVSUD with a register destination, in user mode
+      trapped ILL at H'1458B (PSR 0B00)
+      R1 C0DE1111 -> 00001750; R2 C0DE2222 -> 00001758; R3 C0DE3333 -> 00001740; R5 C0DE5555 -> 22222222
+      flags ------ -> ------  (PSR 0B00)
+      R1 and R2 are the addresses of 55555555 and 77777777, and 0(R3) would be sandbox+8. They show whether a register is an address, or holds the operand.
+  ? space.movus.super.both: MOVUSD with registers for both, in supervisor mode
+      R1 C0DE1111 -> 00001750; R2 C0DE2222 -> 00001758; R3 C0DE3333 -> 00001740; R5 C0DE5555 -> 22222222
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 33 33 33 33 44 44 44 44 55 55 55 55 66 66 66 66 55 55 55 55 88 88 88 88
+      R1 and R2 are the addresses of 55555555 and 77777777, and 0(R3) would be sandbox+8. They show whether a register is an address, or holds the operand.
+  ? space.movus.user.both: MOVUSD with registers for both, in user mode
+      trapped ILL at H'146E3 (PSR 0B00)
+      R1 C0DE1111 -> 00001750; R2 C0DE2222 -> 00001758; R3 C0DE3333 -> 00001740; R5 C0DE5555 -> 22222222
+      flags ------ -> ------  (PSR 0B00)
+      R1 and R2 are the addresses of 55555555 and 77777777, and 0(R3) would be sandbox+8. They show whether a register is an address, or holds the operand.
+  ? space.movus.super.source: MOVUSD with a register source, in supervisor mode
+      R1 C0DE1111 -> 00001750; R2 C0DE2222 -> 00001758; R3 C0DE3333 -> 00001740; R5 C0DE5555 -> 22222222
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 55 55 55 55 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      R1 and R2 are the addresses of 55555555 and 77777777, and 0(R3) would be sandbox+8. They show whether a register is an address, or holds the operand.
+  ? space.movus.user.source: MOVUSD with a register source, in user mode
+      trapped ILL at H'1483B (PSR 0B00)
+      R1 C0DE1111 -> 00001750; R2 C0DE2222 -> 00001758; R3 C0DE3333 -> 00001740; R5 C0DE5555 -> 22222222
+      flags ------ -> ------  (PSR 0B00)
+      R1 and R2 are the addresses of 55555555 and 77777777, and 0(R3) would be sandbox+8. They show whether a register is an address, or holds the operand.
+  ? space.movus.super.destination: MOVUSD with a register destination, in supervisor mode
+      R1 C0DE1111 -> 00001750; R2 C0DE2222 -> 00001758; R3 C0DE3333 -> 00001740; R5 C0DE5555 -> 22222222
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 33 33 33 33 44 44 44 44 55 55 55 55 66 66 66 66 33 33 33 33 88 88 88 88
+      R1 and R2 are the addresses of 55555555 and 77777777, and 0(R3) would be sandbox+8. They show whether a register is an address, or holds the operand.
+  ? space.movus.user.destination: MOVUSD with a register destination, in user mode
+      trapped ILL at H'14994 (PSR 0B00)
+      R1 C0DE1111 -> 00001750; R2 C0DE2222 -> 00001758; R3 C0DE3333 -> 00001740; R5 C0DE5555 -> 22222222
+      flags ------ -> ------  (PSR 0B00)
+      R1 and R2 are the addresses of 55555555 and 77777777, and 0(R3) would be sandbox+8. They show whether a register is an address, or holds the operand.
+
+constant: B22: a write to a constant goes to the last address
+  ? constant.read.d: MOVD R0, <constant>, after reading sandbox+8
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 33333333; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.read.w: MOVW R0, <constant>, after reading sandbox+8
+      R2 C0DE2222 -> 00000003; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 33333333; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address.
+  ? constant.read.b: MOVB R0, <constant>, after reading sandbox+8
+      R2 C0DE2222 -> 00000000; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 33333333; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address.
+  ? constant.read.odd: MOVD R0, <constant>, after reading a double word at sandbox+9
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 44333333; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.read.byte: MOVD R0, <constant>, after reading a byte at sandbox+11
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 55555533; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.write: MOVD R0, <constant>, after writing sandbox+8
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 55555555; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 78 56 34 12 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+16 changes if the step before the write doesn't set the address. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.modify: MOVD R0, <constant>, after ADDQD 1, sandbox+8
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 55555555; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 78 56 34 12 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+16 changes if the step before the write doesn't set the address. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.two: MOVD R0, <constant>, after MOVD sandbox, sandbox+8
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 55555555; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 78 56 34 12 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+16 changes if the step before the write doesn't set the address. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.compare: MOVD R0, <constant>, after CMPD sandbox, sandbox+8
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 55555555; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 78 56 34 12 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+16 changes if the step before the write doesn't set the address. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.absolute: MOVD R0, <constant>, after reading @sandbox+8
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 33333333; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.index: MOVD R0, <constant>, after reading 0(R3)[R2:D], R2 = 2
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 33333333; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.addr: MOVD R0, <constant>, after ADDR sandbox+8, R5
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 00001748; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. Sandbox+8 changes if ADDR counts. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.branch: MOVD R0, <constant>, after a branch
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 55555555; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.register: MOVD R0, <constant>, after ADDD R1, R5
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> F0123445; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.add: ADDD R0, <constant>, after reading sandbox+8
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 33333333; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.movq: MOVQD 3, <constant>, after reading sandbox+8
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 33333333; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.movs: MOVD R0, <constant>, after MOVSB of 4 bytes, sandbox to sandbox+8
+      R1 9ABCDEF0 -> 00001744; R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 55555555; R6 C0DE6666 -> 12345678; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 78 56 34 12 22 11 11 11 11 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+16 changes if the step before the write doesn't set the address. A string's address may be the last byte's, or the one after. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+
+const-tos: B22: the same, with the stack and pointers
+  ? constant.push: MOVD R0, <constant>, after MOVD R1, TOS
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B0; R5 C0DE5555 -> 12345678; R6 C0DE6666 -> 000011A5; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. R5 is what was pushed: 12345678 if the push counts, and 9ABCDEF0 if not. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.pop: MOVD R0, <constant>, after MOVD TOS, R5
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 12345678; R6 C0DE6666 -> 000011A5; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. R5 is what was popped: 12345678 if the pop counts. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.tos-read: MOVD R0, <constant>, after CMPD TOS, R1
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B0; R5 C0DE5555 -> 12345678; R6 C0DE6666 -> 9ABCDEF0; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> -Z----  (PSR 0A40)
+      Sandbox+16 changes if the step before the write doesn't set the address. R5 is what was popped. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.bsr: MOVD R0, <constant>, after BSR
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B0; R5 C0DE5555 -> 12345678; R6 C0DE6666 -> 0001595E; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. R5 = R6 if the return address was left alone. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.ret: MOVD R0, <constant>, after BSR and RET 0
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 12345678; R6 C0DE6666 -> 00015A29; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. R5 = R6 if the popped return address was left alone. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  ? constant.save: MOVD R0, <constant>, after SAVE [R1]
+      R2 C0DE2222 -> 00000002; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B0; R5 C0DE5555 -> 9ABCDEF0; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      Sandbox+16 changes if the step before the write doesn't set the address. R5 = 12345678 if SAVE counts, and 9ABCDEF0 if not. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+  H constant.pointer: MOVD R0, <constant>, after reading 0(0(FP)), which points to sandbox+8
+      Sandbox+16 changes if the step before the write doesn't set the address. Sandbox+8 changes if the data counts, and sandbox+24 if the pointer does. R2 = 2 if a four-byte constant was stepped over, and 4 if not.
+
+const-index: B22: a constant with an index, as the destination
+  ? constant.indexed.0: MOVD R0, <constant>[R6:B], R6 = 0, after reading sandbox+8
+      R2 C0DE2222 -> 00000000; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 33333333; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 78 56 34 12 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+16 changes if the step before the write doesn't set the address. Sandbox+8 changes if the index is added to the last address.
+  ? constant.indexed.4: MOVD R0, <constant>[R6:B], R6 = 4, after reading sandbox+8
+      R2 C0DE2222 -> 00000000; R3 C0DE3333 -> 00001740; R4 C0DE4444 -> 000FF9B4; R5 C0DE5555 -> 33333333; R7 C0DE7777 -> 000FF9B4
+      flags ------ -> ------  (PSR 0A00)
+      sandbox 11 11 11 11 22 22 22 22 33 33 33 33 78 56 34 12 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88
+      Sandbox+16 changes if the step before the write doesn't set the address. Sandbox+12 changes if the index is added to the last address.
