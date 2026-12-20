@@ -17,7 +17,7 @@ so that anyone can see how they were made, check them, and repeat them.
 | [The probes](docs/probes.md) | Seven programs that run on the 32016, and what each one asks |
 | [CONFORM](docs/conform.md) | Five programs that check an emulator, or a board, against what we know: over 1,000 tests that say pass or fail |
 | [The results](results) | What came back from real hardware, byte for byte, with our findings |
-| [The timing model](docs/timing-model.md) | Predicts how long code takes, to within 0.55% on average. It can check an emulator |
+| [The timing model](docs/timing-model.md) | Predicts how long code takes, to within 0.58% on average. It can check an emulator |
 | [Questions](QUESTIONS.md) | What we wanted to know, and what is still open |
 
 The programs are assembled with **[panasm](https://github.com/rob-smallshire/panasm)**, our assembler for the NS32000 family.
@@ -37,7 +37,7 @@ The programs are assembled with **[panasm](https://github.com/rob-smallshire/pan
 | `PROBE9` | Times that were still open | 10 minutes | 30 minutes | `RESULT9` |
 | `PROBEA` | How long interrupts take | 1 minute | 2 minutes | `RESULTA` |
 
-PROBE7's to PROBEA's times, and those from floppy disc, are estimates. PROBE8, PROBE9 and PROBEA haven't run on a real board yet. If you only have a few minutes, run `PROBE` and `PROBE4`.
+PROBE7's to PROBEA's times, and those from floppy disc, are estimates. If you only have a few minutes, run `PROBE` and `PROBE4`.
 
 ## What you need
 

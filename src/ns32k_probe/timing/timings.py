@@ -1,7 +1,7 @@
 """The model's internal clocks, fitted to the probes' measurements.
 
 All are in CPU clocks, and come on top of the bus cycles that the model simulates. They were fitted
-to all the rows of PROBES 2, 3, 4 and 7 together (`fit.py`). Only the totals are measured, so how a total is
+to all the rows of PROBES 2, 3, 4, 7 and 9 together (`fit.py`). Only the totals are measured, so how a total is
 split between two steps may not be what the chip does. A negative entry is a saving against a cost charged
 elsewhere.
 """
@@ -28,7 +28,7 @@ TIMINGS = {
     "MOVQi.memory": 3, "MOVSUi": 52, "MOVXiD": 8, "MOVXiD.memory": 7, "MOVXiD.register": 10, "MOVZiD": 5,
     "MOVZiD.memory": 7, "MOVZiD.register": 8, "MOVi": 2, "MOVi.immediate": 0, "MOVi.memory": 4,
     "MOVi.register": 1, "NEGi": 5, "NEGi.memory": 7, "NEGi.register": 8, "NOP": 0, "Scondi": 9,
-    "Scondi.memory": 11, "Scondi.true": 1,
+    "Scondi.memory": 11, "Scondi.true": 1, "SETCFG": 15,
 
     # The processor registers, with what some of them add, and the PSR by the operand's length in bytes.
     "ADJSPi": 6, "ADJSPi.immediate": 3, "ADJSPi.register": 6, "BICPSRi.1": 0, "BICPSRi.2": 11,
@@ -36,13 +36,13 @@ TIMINGS = {
     "LPRi.UPSR": -17, "LPRi.register": 39, "SPRi": 23, "SPRi.INTBASE": 3, "SPRi.PSR": 3, "SPRi.UPSR": 1,
     "SPRi.memory": 24,
 
-    # Traps, from the instruction to its handler. How the time is split between the trap and RETT isn't known.
-    "BPT.trap": 57, "DEIi.trap": 66, "FLAG.trap": 61, "QUOi.trap": 74, "SVC.trap": 57, "UND.trap": 56,
+    # Traps, from the instruction to its handler.
+    "BPT.trap": 31, "DEIi.trap": 40, "FLAG.trap": 34, "QUOi.trap": 46, "SVC.trap": 31, "UND.trap": 30,
 
     # Control flow.
     "ACBi.decode": 8, "ACBi.not_taken": 3, "ACBi.taken": 5, "BSR.before": 3, "CASEi.before": 8,
     "CASEi.register": 12, "CXP.before": 9, "CXPD.before": 7, "JSR.before": 9, "JUMP.before": 8, "RET.after": 2,
-    "RET.before": 2, "RETT.before": 2, "RXP.before": -1, "branch.decode": 6, "branch.not_taken": 1,
+    "RET.before": 2, "RETI.before": 48, "RETT.before": 28, "RXP.before": -1, "branch.decode": 6, "branch.not_taken": 1,
     "branch.taken": 6, "module.access": 0,
 
     # Register lists. `.some`: added when the list is not empty.
@@ -61,12 +61,11 @@ TIMINGS = {
     "QUOi.-+": 58, "QUOi.--": 55, "REMi.++": 62, "REMi.+-": 62, "REMi.-+": 62, "REMi.--": 60, "divide.memory": -9,
     "long.after_short": 1, "long.memory_source": 1, "multiply.byte": 16,
 
-    # Shifts, bits, bit fields, CHECK and decimal. The loops fit `bit.memory.set` equally well anywhere from -6 to 1. It is 1,
-    # and `.invert` 3, so that testing, setting and inverting are as far apart as in a register.
-    "CHECKi.high": 18, "CHECKi.inside": 12, "CHECKi.low": 11, "EXTSi.base": 32, "EXTSi.memory": 2,
+    # Shifts, bits, bit fields, CHECK and decimal.
+    "CHECKi.high": 9, "CHECKi.inside": 12, "CHECKi.low": 11, "EXTSi.base": 32, "EXTSi.memory": 2,
     "EXTi.base": 21, "EXTi.memory": 4, "FFSi.bit": 3, "FFSi.found": 34, "FFSi.none": 27, "FFSi.start": 2,
     "INSSi.base": 46, "INSSi.memory": -5, "INSi.base": 32, "INSi.memory": 4, "bit.invert": 9, "bit.memory": 20,
-    "bit.memory.invert": 3, "bit.memory.set": 1, "bit.memory.test": -2, "bit.set": 7, "bit.test": 4, "decimal": 26,
+    "bit.memory.invert": 3, "bit.memory.set": 0, "bit.memory.test": -2, "bit.set": 7, "bit.test": 4, "decimal": 26,
     "decimal.carry": 28, "decimal.memory": -13, "extract.bit": 1, "extract.some": 2, "field.memory": -2, "insert.bit": 2,
     "insert.some": 6, "shift.base": 11, "shift.bit": 1, "shift.memory": 1, "shift.right": 1, "shift.some": 5,
 
@@ -88,8 +87,8 @@ TIMINGS = {
     "DIVf.below": 2, "DIVf.correct": 6, "DIVf.long": 29, "DIVf.zero": -47, "FLOORfi.adjust": 6,
     "FLOORfi.base": 59, "FLOORfi.negative": 12, "LFSR": 34, "MOVFL": 30, "MOVLF": 33, "MOVf": 26,
     "MOVif.base": 63, "MOVif.negative": 6, "MOVif.short": -2, "MOVif.store": 8, "MOVif.zero": -14,
-    "MULf.base": 53, "MULf.long": 14, "MULf.zero": -4, "NEGf": 28, "ROUNDfi.base": 59, "ROUNDfi.up": 4,
-    "SFSR": 33, "SFSR.store": 1, "SUBf.base": 20, "TRUNCfi.base": 59, "slave.load": 6, "slave.load.integer": -2,
+    "MULf.base": 53, "MULf.long": 14, "MULf.zero": -4, "NEGf": 28, "ROUNDfi.base": 59, "ROUNDfi.up": 6,
+    "SFSR": 33, "SFSR.store": 1, "SUBf.base": 20, "TRUNCfi.base": 59, "integer.short": -2, "integer.zero": -22, "slave.load": 6, "slave.load.integer": -2,
     "slave.load.more": 6, "slave.store": 14, "slave.store.integer": -3, "slave.store.more": 7,
 }
 

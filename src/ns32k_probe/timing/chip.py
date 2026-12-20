@@ -268,8 +268,7 @@ class Chip:
             self._operands(step)
             bounds, n = step.operands[0], step.size
             self._read(bounds.address, n)
-            if facts["outcome"] != "high":
-                self._read(bounds.address + n, n)
+            self._read(bounds.address + n, n)               # even if the number is above the upper bound
             self._wait(f"CHECKi.{facts['outcome']}")
             return
         if name in ("MOVSUi", "MOVUSi"):
@@ -460,7 +459,8 @@ class Chip:
                 return clocks + t["MOVif.zero"]
             return clocks + shift_clocks(32 - abs(value).bit_length()) + (t["MOVif.negative"] if value < 0 else 0)
         if name in ("ROUNDfi", "TRUNCfi", "FLOORfi"):
-            return self._to_integer_clocks(name, facts["source"])
+            short = t["integer.short"] if step.size < 4 else 0
+            return short + self._to_integer_clocks(name, facts["source"])
         return 0
 
     def _add_clocks(self, a: float, b: float) -> float:
@@ -495,7 +495,7 @@ class Chip:
     def _to_integer_clocks(self, name: str, value: float) -> float:
         t = self.t
         if not value:
-            return t["integer.zero"]        # not measured: raises UnknownInstruction
+            return t["integer.zero"]
         clocks = shift_clocks(max(36 - (math.frexp(value)[1] - 1), 0))
         if name == "ROUNDfi" and abs(round(value)) > abs(value):
             clocks += t["ROUNDfi.up"]

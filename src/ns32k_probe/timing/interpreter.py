@@ -347,14 +347,16 @@ class Machine:
             self.procregs.update(MOD=mod, SB=self.load(mod, 4))
             self._accesses += [access1, access2, (False, mod, 4)]
             self._jump(address)
-        elif name == "RETT":
+        elif name in ("RETT", "RETI"):
             address, access1 = self._pop(4)
             mod, access2 = self._pop(2)
             self.psr, access3 = self._pop(2)
-            self.procregs["SP"] += self._values["constant"]
+            self.procregs["SP"] += self._values.get("constant", 0)
             self.procregs.update(MOD=mod, SB=self.load(mod, 4))
             self._accesses += [access1, access2, access3, (False, mod, 4)]
             self._jump(address)
+        elif name == "SETCFG":
+            pass
         elif name == "CASEi":
             self._jump(self._start + signed(get("src"), n))
         elif name in ("ENTER", "SAVE"):

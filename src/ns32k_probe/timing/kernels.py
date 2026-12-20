@@ -17,6 +17,14 @@ from ns32k_probe.timing.interpreter import Machine
 
 PASSES = 4              # the interpreter runs each loop this often; one pass from the middle is kept
 FPU_SINGLE, FPU_LONG = 1, 2
+HIGHEST_RAM = 0x100000
+
+
+def unmodelled(row: dict) -> bool:
+    """Whether a row is beyond the interpreter: PROBE9's trace trap, its operations with the undefined length, and
+    its reads and writes of the ROM, the links and the Tube."""
+    return (row["case"].startswith(("traps-trace-", "others-mul-length", "others-quo-length"))
+            or row["case"].startswith("tube-") and isinstance(row["registers"][1], int) and row["registers"][1] >= HIGHEST_RAM)
 
 
 def kernel_addresses(assembly, manifest: dict) -> dict:
@@ -60,7 +68,7 @@ class Kernels:
         kernels share two buffers, so a row finds what the rows before it left."""
         machine = Machine(self.image, self.addresses["origin"])
         for row in self.manifest["rows"]:
-            if row["kind"] in (0, 3):
+            if row["kind"] in (0, 3) and not (row["kind"] == 0 and unmodelled(row)):
                 steps = self._run(machine, row)
                 if row["kind"] == 0:
                     yield row, steps

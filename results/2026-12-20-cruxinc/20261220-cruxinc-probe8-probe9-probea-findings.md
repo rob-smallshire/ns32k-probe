@@ -85,7 +85,7 @@ seems to keep an address for each of the two operands (inferred).
 
 ## Timing (PROBE9)
 
-Clocks at 6 MHz, less the loop. The timing model was not refitted.
+Clocks at 6 MHz, less the loop. "The model" is the timing model as it was before this run. It has since been corrected with these results.
 
 | # | Question | Answer |
 |---|---|---|

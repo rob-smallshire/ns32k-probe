@@ -12,7 +12,7 @@ from ns32k_probe.timing.chip import Chip
 from ns32k_probe.timing.events import Step
 from ns32k_probe.timing.kernels import Kernels
 
-PROBE_NUMBERS = (2, 3, 4, 7)
+PROBE_NUMBERS = (2, 3, 4, 7, 9)
 WARM_UP_PASSES = 4
 MINIMUM_CLOCKS = 3000       # run for at least this long, so that refreshes average out
 MINIMUM_PASSES = 8
@@ -52,7 +52,7 @@ def pass_clocks(steps: list[Step], board: Board = ACORN_32016, timings: dict | N
 
 
 def measured_rows(results_dirpath: Path) -> Iterator[tuple[int, Kernels, dict, list[Step], float]]:
-    """Every row that PROBES 2, 3, 4 and 7 measured: the probe, its kernels, the row, the steps of one pass
+    """Every row that PROBES 2, 3, 4, 7 and 9 measured, but for a few (`unmodelled`): the probe, its kernels, the row, the steps of one pass
     of its loop, and the CPU clocks that a pass took."""
     for number in PROBE_NUMBERS:
         kernels = Kernels.load(results_dirpath, number)

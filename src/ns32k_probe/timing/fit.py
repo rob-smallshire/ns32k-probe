@@ -22,7 +22,7 @@ from ns32k_probe.timing.events import Step
 from ns32k_probe.timing.oracle import measured_rows, pass_clocks
 
 FIXED = frozenset({"read.overlap", "write.tail", "index.1", "index.2", "index.4", "index.8", "multiply.byte",
-                   "shift.bit", "FFSi.bit", "ADDf.base", "SUBf.base", "RETT.before", "BICPSRi.1"})
+                   "shift.bit", "FFSi.bit", "ADDf.base", "SUBf.base", "BICPSRi.1"})
 MAXIMUM_ERROR = 0.6         # a worse error counts as this, so that one odd loop can't dominate
 REACH = 4                   # the most that a clock may change in one round
 

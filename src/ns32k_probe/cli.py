@@ -185,7 +185,7 @@ def compare_command(a_filepath, b_filepath, manifest_filepath):
 @click.option("--export", "export_filepath", type=click.Path(dir_okay=False, path_type=Path),
               help="Also write the measured and modelled times as a tab-separated table.")
 def model_command(results_dirpath, worst, export_filepath):
-    """Compare the timing model with the results of PROBES 2, 3, 4 and 7, anywhere in DIRECTORY, each
+    """Compare the timing model with the results of PROBES 2, 3, 4, 7 and 9, anywhere in DIRECTORY, each
     beside its manifest, program and kernel addresses."""
     from ns32k_probe.timing.oracle import compare, export, report
     timed = compare(results_dirpath)

@@ -1,7 +1,7 @@
 # The timing model
 
 `ns32k_probe/timing/` is a model of how long the NS32016 and NS32081 take, fitted to the measurements of
-PROBES 2, 3, 4 and 7. It can serve as a test oracle for an emulator.
+PROBES 2, 3, 4, 7 and 9. It can serve as a test oracle for an emulator.
 
 ```sh
 uv run ns32k-probe model results
@@ -18,8 +18,9 @@ are kept, as `results/timing-model-report.txt` and `results/timing-oracle.tsv`.
 - The board, kept apart from the chips: DRAM refresh, wait states and an MMU (`Board` in `bus.py`).
   Refresh follows Acorn's circuit diagram, with nothing fitted.
 
-**How good it is.** Over the 2,837 rows it was fitted to, the mean error is 0.55%, the median 0.16% and
-the worst 12%.
+**How good it is.** Over the 3,067 rows it was fitted to, the mean error is 0.58%, the median 0.16% and
+the worst 12%. The last fit, after PROBE9, moved only the clocks that PROBE9 gave new evidence on: traps, `RETT`, `CHECKi` above its upper
+bound, conversions to integers, and bits in memory. PROBE9's rows for the trace trap, the undefined length, and the ROM, links and Tube are left out.
 
 That is on the rows it was fitted to. To see how well it predicts, we set aside a random quarter of the distinct
 loops, disturbed every value, and fitted the rest. The loops set aside then had mean errors of 0.67% and 0.93%, in
@@ -33,6 +34,7 @@ costs one clock in each bus cycle.
 The largest known gaps:
 - **A tight loop** of `ADDD -4(R1)[R2:D], R0` and `ACBD` takes 46.3 clocks an element at an even address, and the
   model says 50.6.
+- **`TBITi` in memory with a constant offset** is 7 to 10% slow.
 - **`MOVD R1, TOS` then `MOVD TOS, R0`,** `JUMP` to an absolute address, and `INSSi` in memory are 10 to 12% slow.
 
 **How the FPU divides.** `DIVF` and `DIVL` sometimes take 6 clocks more. The model predicts which by simulating a
@@ -46,6 +48,7 @@ clocks come when the final remainder is negative, so that the quotient is one to
 
 - It also predicts divisions that it wasn't chosen on. Of 8,990 radix-2 variants, only the textbook one fits all 183
   distinct divisions in PROBES 2 and 3, and it then gets all 46 of PROBE7's new ones. Always saying "no" gets 31.
+- PROBE9 then timed 24 more, chosen at random. It is right for all of them.
 - The best of 15,000 radix-4 variants gets 173 of the 229.
 
 So the NS32081 Rev. D behaves exactly as a radix-2 SRT divider would, in every division timed. It very probably has

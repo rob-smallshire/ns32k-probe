@@ -7,7 +7,12 @@ of PROBE6's tests came up later and have no number here: the `edges` and `errata
 Both ran on real hardware on 2026-12-17. The answers are in
 [the findings](results/2026-12-17-cruxinc/20261217-cruxinc-probe6-probe7-findings.md).
 
-PROBE8 asks B13 to B22, PROBE9 T11 to T18, and PROBEA T19 to T21. They haven't run on real hardware yet.
+PROBE8 asks B13 to B22, PROBE9 T11 to T18, and PROBEA T19 to T21. They ran on real hardware on 2026-12-20, and
+[the findings](results/2026-12-20-cruxinc/20261220-cruxinc-probe8-probe9-probea-findings.md) have the answers. Still open:
+
+- why `ADDD` and `MOVQD` to a constant upset the next file operation, and why `constant.pointer` hangs (B22);
+- why a Tube access takes about a clock longer than RAM (T13);
+- why the guide's array loop is quicker than the timing model at an even address (T18).
 
 Add new questions at the end of a table, with `-` in the last column until a probe asks them.
 

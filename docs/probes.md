@@ -294,8 +294,8 @@ B22):
 It should take about five minutes, saving to an Econet file server. From a floppy disc, allow half an hour. Nearly every mark
 is `?` or `t`. An `x` is a surprise.
 
-**It may stop,** most likely in the last three groups. As with PROBE6, press BREAK and run it again. In PROBE6 such writes
-went to the program's own copy of SP, and crashed it. These tests aim them elsewhere, and put SP back afterwards.
+**It stops near the end.** On the one board that has run it, `constant.pointer` hung. Press BREAK and run it again, as with PROBE6. "Could not
+save: Bad command" appeared twice before that, after `constant.add` and `constant.movq`. Only the note of which test was running was lost, and the results were complete.
 
 The catalogue is in `ns32k_probe/suite8.py`, and each build writes `manifest8-HASH.json`.
 

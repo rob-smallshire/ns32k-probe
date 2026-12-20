@@ -1,6 +1,6 @@
 The timing model against the measurements: CPU clocks for one pass of each loop.
 
-all                2837 rows  mean  0.55%  median  0.16%  within 2%:  92.6%  worst 12.27%
+all                3067 rows  mean  0.58%  median  0.16%  within 2%:  92.0%  worst 12.27%
 
 PROBE2 method        10 rows  mean  0.80%  median  0.11%  within 2%:  80.0%  worst  3.30%
 PROBE2 multiply     125 rows  mean  0.14%  median  0.10%  within 2%: 100.0%  worst  0.41%
@@ -22,7 +22,7 @@ PROBE3 divide       103 rows  mean  0.15%  median  0.09%  within 2%: 100.0%  wor
 PROBE3 modes         52 rows  mean  1.53%  median  1.11%  within 2%:  69.2%  worst 12.27%
 PROBE3 memops        83 rows  mean  0.90%  median  0.22%  within 2%:  85.5%  worst  9.11%
 PROBE3 overlap       14 rows  mean  0.32%  median  0.13%  within 2%: 100.0%  worst  1.13%
-PROBE3 bits          86 rows  mean  0.29%  median  0.15%  within 2%: 100.0%  worst  1.73%
+PROBE3 bits          86 rows  mean  0.30%  median  0.15%  within 2%: 100.0%  worst  1.73%
 PROBE3 bcd           10 rows  mean  0.64%  median  1.17%  within 2%: 100.0%  worst  1.17%
 PROBE3 blocks        70 rows  mean  0.62%  median  0.39%  within 2%:  92.9%  worst  3.12%
 PROBE3 fpmisc        36 rows  mean  0.23%  median  0.11%  within 2%: 100.0%  worst  1.97%
@@ -30,7 +30,7 @@ PROBE3 fpexcept      12 rows  mean  0.07%  median  0.07%  within 2%: 100.0%  wor
 PROBE4 modes         17 rows  mean  0.59%  median  0.08%  within 2%:  88.2%  worst  3.29%
 PROBE4 blocks        39 rows  mean  0.91%  median  0.47%  within 2%:  79.5%  worst  3.68%
 PROBE4 strings       30 rows  mean  0.33%  median  0.27%  within 2%: 100.0%  worst  1.01%
-PROBE7 traps          9 rows  mean  0.30%  median  0.14%  within 2%: 100.0%  worst  1.34%
+PROBE7 traps          9 rows  mean  0.38%  median  0.12%  within 2%: 100.0%  worst  1.34%
 PROBE7 calls         18 rows  mean  1.39%  median  0.63%  within 2%:  83.3%  worst 11.42%
 PROBE7 simple       107 rows  mean  1.49%  median  0.55%  within 2%:  78.5%  worst  9.10%
 PROBE7 system        53 rows  mean  1.13%  median  0.76%  within 2%:  83.0%  worst  5.52%
@@ -41,8 +41,16 @@ PROBE7 multiply      49 rows  mean  1.11%  median  0.53%  within 2%:  85.7%  wor
 PROBE7 shifts        72 rows  mean  1.46%  median  1.08%  within 2%:  66.7%  worst  3.20%
 PROBE7 bits         120 rows  mean  0.90%  median  0.20%  within 2%:  85.8%  worst 10.28%
 PROBE7 strings      162 rows  mean  0.43%  median  0.20%  within 2%:  97.5%  worst  5.54%
-PROBE7 float         96 rows  mean  1.01%  median  0.37%  within 2%:  77.1%  worst  5.89%
+PROBE7 float         96 rows  mean  0.86%  median  0.28%  within 2%:  82.3%  worst  5.89%
 PROBE7 divide       132 rows  mean  0.10%  median  0.05%  within 2%: 100.0%  worst  0.32%
+PROBE9 traps         14 rows  mean  0.59%  median  0.43%  within 2%:  85.7%  worst  2.90%
+PROBE9 tube          11 rows  mean  2.67%  median  1.28%  within 2%:  63.6%  worst 10.02%
+PROBE9 check         37 rows  mean  1.02%  median  0.76%  within 2%:  83.8%  worst  3.39%
+PROBE9 bits          45 rows  mean  0.99%  median  0.56%  within 2%:  86.7%  worst  7.04%
+PROBE9 float         70 rows  mean  0.49%  median  0.09%  within 2%:  88.6%  worst  4.02%
+PROBE9 loops         19 rows  mean  2.89%  median  2.34%  within 2%:  42.1%  worst  7.97%
+PROBE9 divide        26 rows  mean  0.11%  median  0.07%  within 2%: 100.0%  worst  0.25%
+PROBE9 others         8 rows  mean  0.95%  median  0.58%  within 2%:  75.0%  worst  2.52%
 
 The 20 worst cases, by their worst row:
   measured     model   error  per body  case
@@ -50,6 +58,7 @@ The 20 worst cases, by their worst row:
      40.58     45.21  11.42%     +4.63  PROBE7 calls-jump-absolute: JUMP @next to the next instruction
     493.28    544.00  10.28%     +6.34  PROBE7 bits-inssd-m-0-8: INSSD R2, 0(R3), 0, 8
     493.28    544.00  10.28%     +6.34  PROBE7 bits-inssd-m-0-16: INSSD R2, 0(R3), 0, 16
+    236.93    260.67  10.02%     +2.97  PROBE9 tube-test: TBITB 6, 0(R1)
     496.33    544.00   9.60%     +5.96  PROBE7 bits-inssd-m-0-32: INSSD R2, 0(R3), 0, 32
     496.61    544.00   9.54%     +5.92  PROBE7 bits-inssd-m-0-1: INSSD R2, 0(R3), 0, 1
     140.05    152.80   9.11%     +1.59  PROBE3 mi-movzbd-a: MOVZBD 4(R3), R0 (aligned)
@@ -60,9 +69,8 @@ The 20 worst cases, by their worst row:
    2247.64   2428.00   8.02%   +180.36  PROBE7 loops-sum-0: The guide's loop over an array, at an even address
     173.58    187.47   8.00%     +1.74  PROBE7 simple-negd-mr: NEGD 4(R3), R0
     173.58    187.47   8.00%     +1.74  PROBE7 simple-notd-mr: NOTD 4(R3), R0
+   2248.76   2428.00   7.97%   +179.24  PROBE9 loops-sum-0: The guide's loop, 48 passes, starting at 0 modulo 4
+   2248.76   2428.00   7.97%   +179.24  PROBE9 loops-sum-2: The guide's loop, 48 passes, starting at 2 modulo 4
      46.69     43.10  -7.70%     -0.45  PROBE3 nop-a3: NOP (1 byte), loop at 3 mod 4
    1051.60   1127.25   7.19%     +9.46  PROBE7 multiply-deid-rm: DEID R1, 8(R3)
-    414.54    441.00   6.38%     +3.31  PROBE7 modes-addr-tos: ADDR TOS, R0
-     46.02     43.10  -6.35%     -0.37  PROBE3 nop-a1: NOP (1 byte), loop at 1 mod 4
-   1101.00   1169.50   6.22%     +8.56  PROBE7 multiply-deid-mm: DEID 0(R3), 8(R3)
-    559.26    524.50  -6.21%     -4.34  PROBE3 ml-movl-ld-o: MOVL 9(R3), F0 (odd)
+    258.79    277.00   7.04%     +2.28  PROBE9 bits-tbitd-fixed: TBITD 5, 0(R3)
