@@ -706,7 +706,9 @@ rp_more:
         SUBD    reported, R2
         CMPQD   0, R2
         BGE     rp_end
-        BSR     indent
+        BSR     indent                  ; which uses R2
+        MOVD    to_report, R2
+        SUBD    reported, R2
         MOVQD   0, R4
         BSR     print_dec
         BSR     say

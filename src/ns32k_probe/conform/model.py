@@ -84,7 +84,8 @@ class Test:
 
 @dataclass(frozen=True)
 class Timed:
-    """A loop whose speed was measured. `clocks` is the time for one pass of the loop."""
+    """A loop whose speed was measured. `clocks` is the time for one pass of the loop. `setup` runs before the loop, and
+    `teardown` after it. `data` is never executed in line: it may hold a trap's handler."""
 
     title: str
     body: str
@@ -96,6 +97,9 @@ class Timed:
     source: str
     kind: str = "T"
     fpu: bool = False
+    setup: str = ""
+    teardown: str = ""
+    data: str = ""
 
 
 @dataclass(frozen=True)

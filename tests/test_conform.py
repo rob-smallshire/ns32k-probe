@@ -102,6 +102,42 @@ def test_the_integer_reference_agrees_with_the_board():
     assert checked >= 36
 
 
+def _case_of(title: str):
+    return [(test, case) for test in CHECKED if test.title.startswith(title) for case in test.cases]
+
+
+def test_checki_expects_an_unsigned_subtraction():
+    """The rule that PROBE8 confirmed: the numbers are subtracted in 32 bits, as if they were unsigned."""
+    checked = 0
+    for size, n_bytes in (("B", 1), ("W", 2), ("D", 4)):
+        mask = (1 << 8 * n_bytes) - 1
+        for _, case in _case_of(f"CHECK{size}: negative numbers") + _case_of(f"CHECK{size}: what is left"):
+            lower = int.from_bytes(case.mem[0][n_bytes:2 * n_bytes], "little")
+            assert case.r_out[0] == (case.r[1] & mask) - lower & 0xFFFFFFFF, case.note
+            checked += 1
+    assert checked == 57
+
+
+def test_deii_expects_what_the_divider_leaves():
+    """The rule that PROBE8 confirmed: one subtraction whose quotient bit is lost, then n steps with n + 1 bits."""
+    checked = 0
+    for size, n in (("B", 8), ("W", 16), ("D", 32)):
+        mask = (1 << n) - 1
+        for _, case in _case_of(f"DEI{size}: quotients far too long"):
+            divisor, low, remainder = (case.r[register] & mask for register in (1, 2, 3))
+            remainder -= divisor if remainder >= divisor else 0
+            quotient = 0
+            for bit in reversed(range(n)):
+                remainder = (remainder << 1 | low >> bit & 1) & (2 << n) - 1
+                quotient <<= 1
+                if remainder >= divisor:
+                    remainder, quotient = remainder - divisor, quotient | 1
+            got = [case.r_out.get(register, case.r[register]) & mask for register in (2, 3)]
+            assert got == [remainder & mask, quotient], case.note
+            checked += 1
+    assert checked == 42
+
+
 def test_the_float_reference_agrees_with_ieee_754():
     """Python's own doubles round to nearest, and a double holds any product or quotient of singles well enough."""
     r = random.Random(1)

@@ -4,7 +4,8 @@ CONFORM checks an emulator of Acorn's 32016 second processor against what the re
 but the emulated machine: it knows what every test should give, and says `[pass]` or `[fail]`.
 
 **Its first version ran on a real board in December 2026,** where 1,077 of its 1,087 tests passed. The other ten showed where the chips differ from National's manual, and now expect what the board did.
-[The findings](../results/2026-12-19-cruxinc/20261219-cruxinc-conform-findings.md) describe them. See also [what the evidence is](#what-the-evidence-is).
+[The findings](../results/2026-12-19-cruxinc/20261219-cruxinc-conform-findings.md) describe them. CONF5 has since gained 71 tests, from what PROBE8 and PROBE9 measured on the same board.
+The new builds haven't run on it yet. See also [what the evidence is](#what-the-evidence-is).
 
 ## The programs
 
@@ -17,9 +18,9 @@ with other operands.
 | `CONF2` | Comparisons, all conditions with all flags, bits, bit fields, arrays, and random sequences of instructions | 183 | 2321 |
 | `CONF3` | Addressing modes, strings, blocks, branches, calls, stack frames, modules, processor registers, traps and user mode | 239 | 901 |
 | `CONF4` | Floating point: arithmetic in each rounding mode, exceptions, conversions and comparisons | 159 | 2062 |
-| `CONF5` | What we measured on a real board: quirks, faults, undefined operations, Pandora, and timing | 333 | 533 |
+| `CONF5` | What we measured on a real board: quirks, faults, undefined operations, user mode, Pandora, and timing | 404 | 1308 |
 
-Each takes about a minute or less at the board's speed, and CONF5 under two.
+Each takes about a minute or less at the board's speed, and CONF5 about two and a half.
 
 ## Getting it
 
@@ -95,11 +96,11 @@ The letter before a test's title is its kind.
 
 | Kind | The expectation comes from | Has it run on a real board? |
 |---|---|---|
-| **M** | A manual, and our measurements agree | Yes, in PROBE or PROBE6 |
-| **B** | Our measurements only: no manual says, or the chip differs from its manual | Yes, in PROBE, PROBE4, PROBE6 or CONFORM itself |
+| **M** | A manual, and our measurements agree | Yes, in PROBE, PROBE6 or PROBE8 |
+| **B** | Our measurements only: no manual says, or the chip differs from its manual | Yes, in PROBE, PROBE4, PROBE6, PROBE8 or CONFORM itself |
 | **D** | National's *Instruction Set Reference Manual* | Yes, in CONFORM. Where the board differed, the test is now of kind B |
 | **P** | Pandora, and how the board decodes addresses | Yes, in PROBE, PROBE6 or CONFORM |
-| **T** | Our timings | Yes, in PROBE2, PROBE3 or PROBE7 |
+| **T** | Our timings | Yes, in PROBE2, PROBE3, PROBE7 or PROBE9 |
 
 - **It has run on one board,** with one revision of each chip. If a D test fails on another, that would be worth knowing,
   so please [tell us](https://github.com/rob-smallshire/ns32k-probe/issues), with the log.
@@ -113,7 +114,7 @@ The letter before a test's title is its kind.
 - **Instructions that can hang the real chips,** because of faults that National lists or that PROBE6 met: `CMPf` of an infinity, NaN or denormalized number; `ROUND`, `TRUNC` and `FLOOR` to a byte or word from an
   immediate; a constant as a destination.
 - **Cases that National says go wrong on these revisions,** beyond those we measured: a scaled index as the first operand of `EXTSi` or `FFSi` on a register or `TOS`, and an underflow with only the inexact trap on.
-- `WAIT`, `DIA` and `RETI`, and interrupts.
+- `WAIT` and `DIA`, and interrupts. `RETI` is only timed.
 - The MMU. Its instructions are only checked to trap when there isn't one.
 - The sign of a zero from a subtraction, a multiplication or a division. National doesn't define it, so the tests ignore it.
 - The Tube, which is [PROBE5](probes.md)'s subject.
@@ -123,8 +124,7 @@ a single failure doesn't repeat, that may be why.
 
 ## Trying it on emulators
 
-In December 2026, a development build of Beebium passed all the D, M and P tests. It failed the 11 B tests that came from CONFORM's own first run, as it followed the manual there, and
-test 331 of CONF5, whose timing was 5% off. The board passes that one. B-Em, with CONFORM's first version, failed 53 tests in CONF1, 10 in CONF2, and most of CONF4: it
+On 2026-12-20 a development build of Beebium passed every test but four of CONF5's timings: `RETT`, `RETI`, `SETCFG` and a conversion of 0.0. B-Em, with CONFORM's first version, failed 53 tests in CONF1, 10 in CONF2, and most of CONF4: it
 doesn't set the FSR, and it misses some overflow flags. It wasn't tried with CONF3 and CONF5, as it lacks most traps.
 
 `tools/beebium-run.py` runs one program in Beebium, prints the screen, and fetches the log.

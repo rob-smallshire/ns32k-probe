@@ -8,11 +8,34 @@ Both ran on real hardware on 2026-12-17. The answers are in
 [the findings](results/2026-12-17-cruxinc/20261217-cruxinc-probe6-probe7-findings.md).
 
 PROBE8 asks B13 to B22, PROBE9 T11 to T18, and PROBEA T19 to T21. They ran on real hardware on 2026-12-20, and
-[the findings](results/2026-12-20-cruxinc/20261220-cruxinc-probe8-probe9-probea-findings.md) have the answers. Still open:
+[the findings](results/2026-12-20-cruxinc/20261220-cruxinc-probe8-probe9-probea-findings.md) have the answers.
 
-- why `ADDD` and `MOVQD` to a constant upset the next file operation, and why `constant.pointer` hangs (B22);
-- why a Tube access takes about a clock longer than RAM (T13);
-- why the guide's array loop is quicker than the timing model at an even address (T18).
+## Where we draw the line
+
+Decided on 2026-12-20. We pursue a question only if at least one of these is true:
+
+- a manual defines the behaviour, and the chip might differ;
+- working software could plausibly depend on it;
+- it could hang or corrupt an emulated machine that the real one survives.
+
+Everything else is **undefined, not pursued**. So is anything that can hang the real board.
+
+The timing model is finished while its mean error is below 1% and ordinary instructions are within 3%. Larger errors in single loops are known limits, and one is
+reopened only if real software shows a problem. An emulator that passes [CONFORM](docs/conform.md) is good enough.
+
+Other revisions of the chips, and an MMU, would be new projects.
+
+**Undefined, not pursued:**
+
+- **A write to a constant** (B22), such as `MOVD R0, 5`. No assembler should produce one, and some stop the real machine. We know where `MOVD` puts the result, but not why `ADDD` and `MOVQD` upset the
+  next file operation, or why `constant.pointer` hangs. An emulator should not trap. It should discard the result, leave the constant alone, and carry on with the next instruction. A warning in its debugger would help.
+
+**Known limits:**
+
+- a Tube access takes about a clock longer than RAM, and we don't know why (T13);
+- the guide's array loop is quicker than the timing model at an even address (T18);
+- `RETI` takes 28 clocks more than `RETT` in PROBE9, but only 13 more at the end of a real interrupt in PROBEA. The end-of-interrupt cycle reads a byte that nothing on Acorn's board drives. If it reads as
+  negative, the chip should do a second such cycle, so the time may depend on that byte (inferred). Nothing on this board needs `RETI`, as its interrupts aren't vectored.
 
 Add new questions at the end of a table, with `-` in the last column until a probe asks them.
 

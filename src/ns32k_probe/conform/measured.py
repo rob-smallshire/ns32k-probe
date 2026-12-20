@@ -1,25 +1,31 @@
 """What a real board did: an NS32016 Rev. K and an NS32081 Rev. D in an Acorn 32016 second processor.
 
-Most of these tests are PROBE's and PROBE6's, with the outcomes that those programs recorded (data/measured.tsv).
+Most of these tests are PROBE's, PROBE6's and PROBE8's, with the outcomes that those programs recorded (data/measured.tsv).
 `checks` and `conversions` are what CONFORM's own first run found. A test whose outcome a manual gives is of kind M. One that no manual gives, or that a manual contradicts, is of kind B.
 An emulator of some other revision might well differ on those.
 """
 from __future__ import annotations
 
 import csv
+import struct
 from importlib import resources
+from dataclasses import replace
 from itertools import groupby
 
 from ns32k_probe.conform import softfloat as sf
 from ns32k_probe.conform.floating import in_registers, number, specials
-from ns32k_probe.conform.model import SANDBOX, SP0, Case, Group, Test, Timed
+from ns32k_probe.conform.model import FP0, SANDBOX, SB0, SP0, Case, Group, Test, Timed
 from ns32k_probe.model import DEFAULT_REGISTER
 from ns32k_probe.suite import GROUPS as PROBE_GROUPS
 from ns32k_probe.suite6 import GROUPS as PROBE6_GROUPS
+from ns32k_probe.suite8 import GROUPS as PROBE8_GROUPS
+from ns32k_probe.suite8 import MODES
 
 M32 = 0xFFFFFFFF
 CONFORM_RUN = "measured: CONFORM, 2026-12-19"
-OLD_SANDBOX = 0x1738                        # in PROBE6; no test that we take from PROBE gives an address
+#: No test that we take from PROBE gives an address.
+OLD_SANDBOXES = {"PROBE": 0x1738, "PROBE6": 0x1738, "PROBE8": 0x1740}
+USER = 0x0B                                 # the PSR's high byte in user mode: I, S and U
 OLD_SP = 0xFF9B4                            # SP at the start of a test
 
 #: Tests that are not used, and why.
@@ -60,10 +66,10 @@ def _rows(filename: str) -> list[dict[str, str]]:
     return list(csv.DictReader(text.splitlines(), delimiter="\t"))
 
 
-def _moved(value: int) -> int:
-    """An address in PROBE6's sandbox or stack, as the same place in ours."""
-    if OLD_SANDBOX <= value & 0xFFFFFF < OLD_SANDBOX + 32:
-        return value - OLD_SANDBOX + SANDBOX
+def _moved(value: int, old_sandbox: int) -> int:
+    """An address in a probe's sandbox or stack, as the same place in ours."""
+    if old_sandbox <= value & 0xFFFFFF < old_sandbox + 32:
+        return value - old_sandbox + SANDBOX
     if OLD_SP - 64 <= value <= OLD_SP:
         return value - OLD_SP + SP0
     return value
@@ -74,7 +80,7 @@ def _case(test, row: dict[str, str]) -> Case:
     if row["registers"] != "-":
         for change in row["registers"].split(","):
             n, value = change.split("=")
-            registers[int(n)] = _moved(int(value, 16))
+            registers[int(n)] = _moved(int(value, 16), OLD_SANDBOXES[row["probe"]])
     registers.update(ADDRESSES.get(test.id, {}))
     trap = None if row["trap"] == "-" else row["trap"]
     before = test.sandbox.ljust(32, b"\0")
@@ -86,7 +92,8 @@ def _case(test, row: dict[str, str]) -> Case:
         # PROBE6 didn't record these when there was a trap.
         changes = {"any_fsr": M32, "any_f": {n: M32 for n in range(8)}}
     return Case(
-        r=dict(test.registers), flags="".join(f for f in "CLFZN" if test.flags.get(f)), mem={0: before},
+        r=dict(test.registers), flags="".join(f for f in "CLFZN" if test.flags.get(f)),
+        mem={} if row["probe"] == "PROBE8" and not test.sandbox else {0: before},       # ours shows a stray write better
         r_out=registers, flags_out="" if row["flags"] == "-" else row["flags"],
         mem_out={} if row["sandbox"] == "-" else {0: bytes.fromhex(row["sandbox"])},
         trap=trap, mem_length=32 if test.id.startswith(USES_STACK) else 64,
@@ -227,11 +234,134 @@ LOOP_SECONDS = 0.8
 _NAMES = {"": "An empty loop"}
 
 
+def _probe8(*groups: str) -> list:
+    """The tests of PROBE8's groups, and what each one did."""
+    outcomes = {row["id"]: row for row in _rows("measured.tsv") if row["probe"] == "PROBE8"}
+    return [(test, outcomes[test.id]) for group in PROBE8_GROUPS if group.name in groups for test in group.tests]
+
+
+def _together(members, title, kind, *, fpu: bool = False):
+    """Tests with the same code become the cases of one. `members` has pairs of code and case."""
+    codes = {}
+    for code, case in members:
+        codes.setdefault(code, []).append(case)
+    return [Test(title(code), code, tuple(cases), kind=kind, fpu=fpu, source="PROBE8, measured") for code, cases in codes.items()]
+
+
+def subtractions():
+    """CHECKi. Kind M is for results that the manual gives too: inside the bounds, and zero-extended (ISR 5-38)."""
+    agree, differ = [], []
+    for test, row in _probe8("check"):
+        size = test.code[5]
+        n_bytes = {"B": 1, "W": 2, "D": 4}[size]
+        mask = (1 << 8 * n_bytes) - 1
+        _, lower = struct.unpack({"B": "<2b", "W": "<2h", "D": "<2i"}[size], test.sandbox)
+        case = _case(test, row)
+        documented = row["flags"] == "-" and case.r_out[0] == (test.registers[1] & mask) - (lower & mask) & mask
+        (agree if documented else differ).append((test.code, case))
+    yield from _together(agree, lambda code: f"{code.split()[0]}: negative numbers and bounds", "M")
+    yield from _together(differ, lambda code: f"{code.split()[0]}: what is left outside the bounds, or if one is below 0", "B")
+
+
+def oversize():
+    cases = [(test.code, _case(test, row)) for test, row in _probe8("division")]
+    yield from _together(cases, lambda code: f"{code.split()[0]}: quotients far too long (Rev. K)", "B")
+    cases = [(test.code, _case(test, row)) for test, row in _probe8("ffs")]
+    yield from _together(cases, lambda code: f"{code.split()[0]} from starts at and beyond the end of the operand", "B")
+
+
+def inexact():
+    """PROBE8 converted eight numbers in each test, and left the FSR and the result of each in its sandbox."""
+    members = []
+    for test, row in _probe8("trunc", "round"):
+        if test.id.startswith("trunc.ien"):
+            continue
+        kernel, mode, _ = test.id.split(".")
+        values = [float(v) for v in next(line for line in test.code.splitlines() if line.startswith("{t}v:")).split(maxsplit=2)[2].split(",")]
+        sandbox = bytes.fromhex(row["sandbox"])
+        for n, value in enumerate(values):
+            fsr, result = struct.unpack_from("<HH", sandbox, 4 * n)
+            if kernel.endswith("d"):
+                result = result - (result >> 15 << 16) & M32        # the numbers are small, so the low word says it all
+            f = kernel[-2].upper()
+            members.append((f"{kernel.upper()} F0, R0", Case(
+                {0: 0}, f=in_registers(number(value, f), f, 0), fsr=MODES.index(mode) << 7, r_out={0: result}, fsr_out=fsr,
+                note=f"{value:g}, rounding {mode}")))
+    yield from _together(members, lambda code: f"{code.split()[0]} of fractions: is it reported as inexact? (Rev. D)", "B", fpu=True)
+    traps = []
+    for test, row in _probe8("trunc"):
+        if test.id.startswith("trunc.ien"):
+            _, _, mode, value = test.id.split(".", 3)
+            trapped = row["trap"] != "-"
+            traps.append(("TRUNCFD F0, R0", Case(
+                f={0: number(float(value), "F")}, fsr=MODES.index(mode) << 7 | sf.IEN, fsr_out=int(row["fsr"], 16),
+                trap=row["trap"] if trapped else None, r_out={} if trapped else {0: int(row["registers"].split("=")[1], 16)},
+                note=f"{value}, rounding {mode}")))
+    yield from _together(traps, lambda code: "TRUNCFD of 0.25, -0.75 and 1.5 with IEN set (Rev. D)", "B", fpu=True)
+
+
+def ranges():
+    """MOVLF and MOVFL from memory. Reserved operands, denormalized numbers and zeros are where MOVLF departs from the manual."""
+    documented, quirks_, movfl = [], [], []
+    for test, row in _probe8("movlf"):
+        op, name, *uen = test.id.split(".")
+        trapped = row["trap"] != "-"
+        case = Case(mem={0: test.sandbox}, fsr=sf.UEN if uen else 0, fsr_out=int(row["fsr"], 16), trap=row["trap"] if trapped else None,
+                    f_out={} if trapped else dict(enumerate(int(word, 16) for word in row["f"].split(","))),
+                    any_f={0: M32, 1: M32} if trapped else {}, note=name)
+        if op == "movfl":
+            movfl.append(("MOVFL sandbox, F0", case))
+        else:
+            odd = any(word in name for word in ("nan", "infinity", "denormal", "zero"))
+            (quirks_ if odd else documented).append(("MOVLF sandbox, F0", case))
+    yield from _together(documented, lambda code: "MOVLF at the ends of its range", "M", fpu=True)
+    yield from _together(quirks_, lambda code: "MOVLF of NaN, infinity, denormalized numbers and -0 (Rev. D)", "B", fpu=True)
+    yield from _together(movfl, lambda code: "MOVFL of NaN, infinity and denormalized numbers", "M", fpu=True)
+
+
+def widths():
+    """SP, FP, SB and INTBASE keep 24 bits. The proper value goes back at once."""
+    source = "PROBE8, measured"
+    for name, value in (("SP", SP0), ("FP", FP0), ("SB", SB0)):
+        yield Test(f"{name} keeps only 24 bits", f"LPRD {name}, R1\nSPRD {name}, R0\nADDR 0({name}), R3\nLPRD {name}, R2", tuple(
+            Case({1: top << 24 | value, 2: value}, r_out={0: value, 3: value}) for top in (0x5A, 0xFF)), kind="B", source=source)
+    yield Test("INTBASE keeps only 24 bits", "SPRD INTBASE, R5\nMOVD R5, R4\nORD R1, R4\nLPRD INTBASE, R4\nSPRD INTBASE, R0\n"
+               "LPRD INTBASE, R5\nSUBD R5, R0", tuple(Case({1: top << 24}, r_out={0: 0}, any_r=(4, 5)) for top in (0x5A, 0xFF)),
+               kind="B", source=source)
+    yield Test("ADJSPD that carries SP past 24 bits", "ADJSPD -H'1000000\nSPRD SP, R0\nLPRD SP, R2", (
+        Case({2: SP0}, r_out={0: SP0}),), kind="B", source=source)
+
+
+#: Tests in user mode whose outcome the manual gives.
+DOCUMENTED_IN_USER_MODE = ("user.movsuw", "user.movsud", "user.movusw", "user.movusd", "user.bicpsrw", "user.bispsrw", "user.sprw-psr",
+                           "user.lprd-sp", "space.movsu.user", "space.movus.user")
+
+
+def modes():
+    """Privileged instructions in user mode, and MOVSUi and MOVUSi in both."""
+    groups = {"M": [], "B": []}
+    titles = {}
+    for test, row in _probe8("user", "spaces"):
+        if test.id in ("user.nop", "user.ill"):
+            continue                            # checks of PROBE8's own harness
+        code, case = test.code, _case(test, row)
+        if case.trap:
+            # The trap comes from the instruction after BISPSRW, or else from the BPT that ends the test.
+            at = code.rindex("BPT") if case.trap == "BPT" else code.index("BISPSRW H'100\n") + len("BISPSRW H'100\n")
+            code = code[:at] + "{t}x: " + code[at:]
+            case = replace(case, trap_at="{t}x", psr_high=USER)
+        titles.setdefault(code, test.title.replace(" with every flag set", ""))
+        groups["M" if test.id.startswith(("super.", "space.movsu.super", "space.movus.super", *DOCUMENTED_IN_USER_MODE)) else "B"].append(
+            (code, case))
+    for kind, members in groups.items():
+        yield from _together(members, lambda code: titles[code][:64], kind)
+
+
 def timings():
     for row in _rows("timings.tsv"):
         body = row["body"]
         second = "sandbox" if "CMPS" in body else "sandbox+32"          # it must find no difference
-        text = body.replace("; ", "\n").replace("buf1", "sandbox").replace("buf2", second)
+        text = body.replace("; ", "\n").replace("{k}", "{t}").replace("buf1", "sandbox").replace("buf2", second)
         registers = tuple(_relocated(int(row[f"r{n}"], 16)) for n in range(7))
         words = tuple(int(row[f"f{n}"], 16) for n in range(8))
         clocks = float(row["measured"])
@@ -244,8 +374,29 @@ def timings():
             title = "SAVE and RESTORE of four registers"
         if "CMPS" in body or "MOVS" in body:
             title += f", {registers[5]} elements"
+        if row["probe"] == "9":
+            title = TIMED_TITLES.get(row["case"], body)
         yield Timed(title, text, (*registers, 0, *words), int(row["unroll"]), int(row["loop"], 16) % 4, clocks,
-                    round(LOOP_SECONDS * 6_000_000 / clocks), f"PROBE{row['probe']} row {row['row']}", fpu=row["fpu"] != "0")
+                    round(LOOP_SECONDS * 6_000_000 / clocks), f"PROBE{row['probe']} row {row['row']}", fpu=row["fpu"] != "0",
+                    **{part: _timed_code(row[part]) for part in ("setup", "teardown", "data")})
+
+
+#: For PROBE9's loops, whose code says little.
+TIMED_TITLES = {
+    "traps-svc-both": "SVC, with a handler of ADDQD 1, 0(SP) and RETT 0",
+    "traps-und-both": "Undefined instruction, with a handler of ADDQD 3, 0(SP); RETT 0",
+    "traps-rett": "RETT 0, from a frame that is pushed first",
+    "traps-reti": "RETI, from a frame that is pushed first",
+    "check-checkw-1": "CHECKW above the upper bound, the bounds at an odd address",
+    "check-checkd-1": "CHECKD inside the bounds, at an odd address",
+    "float-truncfd": "TRUNCFD of 0.0",
+}
+
+
+def _timed_code(text: str) -> str:
+    """A part of one of PROBE9's kernels. Its handlers were at odd addresses, which makes a difference to the time."""
+    return (text.replace("; ", "\n").replace("{k}handler:", ".align 4, 3\n{k}handler:").replace("buf1", "sandbox+16")
+            .replace("{k}", "{t}"))
 
 
 def _relocated(value: int) -> int:
@@ -263,9 +414,12 @@ QUIRKS = (
     Group("edges", "Ends of ranges (measured)", recorded("PROBE6.edges", "PROBE6.errata")),
     Group("unusual", "Operands and conditions that the manuals leave out (measured)",
           recorded("PROBE.conditions", "PROBE.psr", "PROBE6.psr", "PROBE6.operands")),
+    Group("widths", "How many bits the dedicated registers keep (measured)", tuple(widths())),
+    Group("beyond", "CHECKi, DEIi and FFSi where the manual says little (measured)", (*subtractions(), *oversize())),
+    Group("user", "User mode, and moves between the two address spaces (measured)", tuple(modes())),
     Group("undefined", "Undefined operations (measured)", recorded("PROBE.traps", "PROBE.undefined", "PROBE6.undefined")),
     Group("fpu-quirks", "The NS32081 Rev. D: faults and odd registers (measured)",
-          (*fpu_quirks(), *recorded("PROBE.fpu", "PROBE6.fodd", "PROBE6.undef-fpu"))),
+          (*fpu_quirks(), *recorded("PROBE.fpu", "PROBE6.fodd", "PROBE6.undef-fpu"), *inexact(), *ranges())),
 )
 BOARD = Group("board", "Pandora and the board", tuple(board()))
 TIMINGS = Group("timing", "Timing, with the 6 MHz clock and memory refresh (measured)", tuple(timings()))

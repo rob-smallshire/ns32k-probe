@@ -240,10 +240,19 @@ def generate(groups: tuple[Group, ...], name: str = "CONFORM") -> Generated:
                 allowed = max(2, round(ticks * 0.03))
                 values = [test.loops, ticks, allowed, *test.registers]
                 data.append("        .double " + ", ".join(str(_signed(v)) for v in values))
-                code += [f"        .align  4, {test.align}", f"{label}:"]
+                loop = label
+                if test.setup:
+                    loop = f"{label}_loop"
+                    code += [f"{label}:", *_code_lines(test.setup, label), f"        BR      {loop}"]
+                    catalogue += ["       First:", *(f"         {line}" for line in test.setup.splitlines()), "       Then:"]
+                code += [f"        .align  4, {test.align}", f"{loop}:"]
                 code += _code_lines(test.body, label) * test.unroll
-                code += [f"        ACBD    -1, R7, {label}", "        RET     0"]
+                code += [f"        ACBD    -1, R7, {loop}", *_code_lines(test.teardown, label), "        RET     0",
+                         *_code_lines(test.data, label)]
                 catalogue += [f"       {line}" for line in test.body.splitlines()]
+                if "handler:" in test.data:
+                    handler = test.data.split("handler:")[1].split("\n.align")[0].strip().replace("\n", "; ")
+                    catalogue.append(f"       with this handler: {handler}")
                 catalogue.append(f"       {test.unroll} times, in a loop of {test.clocks:g} clocks, {test.loops} times: "
                                  f"{ticks} hundredths of a second, give or take {allowed}")
             else:

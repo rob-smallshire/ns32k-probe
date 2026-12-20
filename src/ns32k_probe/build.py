@@ -247,6 +247,9 @@ def _check_conform_addresses(assembly) -> None:
                            ("links", model.LINKS), ("translation", model.TRANSLATION)):
         if assembly.symbols[label].value.num != address:
             raise BuildError(f"conform.s: {label} isn't at H'{address:X}, where the tests expect it")
+    for label, symbol in assembly.symbols.items():
+        if label.endswith("_module") and symbol.value.num >= 0x10000:
+            raise BuildError(f"{label} is too high for a trap's descriptor, which has 16 bits for a module's address")
 
 
 def build_timing(output_dirpath: Path, probe, cases, groups, *, only: set[str] | None = None) -> Built2:
